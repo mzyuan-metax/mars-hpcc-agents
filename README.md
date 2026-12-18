@@ -61,8 +61,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | flash-attn-3 | FlashAttention-3 | 计划中 |
 | flash-kda | FlashKDA 注意力算子 | 计划中 |
 
-wheel 版本戳约定：`+mars<HPCC SDK 版本>`（如 `+mars3.10.2.6`）。各框架移植/编译/测试/发布详情见 [hpcc-ai/frameworks-status.md](hpcc-ai/frameworks-status.md)。
-
 ## 目录结构
 
 | 目录 | 说明 |
