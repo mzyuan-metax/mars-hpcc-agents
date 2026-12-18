@@ -34,6 +34,10 @@
 - 源：metax master；产物 wheel：`vllm_mars-0.35.0+hpcc3.10.2.6.torch2.10.0-cp312-cp312-linux_x86_64.whl`
   （构建实录见技能 `references/compile-test-recipe.md`，含 vllm-metax 阻塞分析）。
 - 规则改进项（相对早期分支）：htsml/HCCL/hcoplib/类名/版本后缀转换完善。
+- **真机验证（12-16/17）**：e2e PASS（Qwen3.8-Flash-Next-dummy Qwen4Exp 3 层 TP=2）；
+  Qwen4-35B-A3B 真实权重 106GB TP=2 + MTP 投机解码跑通、生成连贯（commit 17de166）；
+  GitHub Release v0.35.0 + Docker 镜像（insi-tech 命名）。
+- 运行时验证与 0.30/0.32/omni 线全貌见 [../frameworks-status.md](../frameworks-status.md) §3。
 
 ### 规则演进（rules.json 迭代要点）
 

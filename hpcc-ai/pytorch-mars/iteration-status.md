@@ -1,0 +1,72 @@
+# pytorch-mars 工作区状态（dsh-space-torch）
+
+> 面向下轮迭代的工作区全貌：目录、产物、测试、发布、待办。
+> 事实基准：`team/STATUS.md`（2026-12-18 13:45）+ 2026-12-18 工作区核查。
+> 方法论见 [iteration-history.md](iteration-history.md)。
+
+## 1. 总体状态
+
+**2.0 / 2.4 / 2.6 / 2.8 / 2.10 / 2.13 六条版本线全部完成全链发布**
+（移植 → 真机构建 → 真卡测试 → 分支/tag 推送 → GitHub Release），无待发布版本、无硬性阻塞。
+
+- 发布仓库：`github.com/mzyuan-metax/pytorch-mars`（本地工作副本 `pytorch-mars/`）
+- 版本 tag（不带 v）：`2.0.0-mars3.10.2.6` … `2.13.0-mars3.10.2.6` ×6，均已推送
+- 分支 2.0/2.4/2.6/2.8/2.10/2.13/main 与 origin 全部同步（ahead=0）；main 跟踪 2.13
+- 远端默认分支 HEAD→`2.10`（仓库设置，未改动）
+
+## 2. 版本线明细
+
+| 版本 | wheel（统一戳 +mars3.10.2.6） | Python | 发布日 | 归档 |
+|---|---|---|---|---|
+| 2.13.0 | torch-2.13.0…cp312（273MB） | cp312 | 2026-12-17 | `team/release/archive/2.13.0-mars3.10.2.6/` |
+| 2.10.0 | torch-2.10.0…cp312 | cp312 | 2026-12-17 | 同上目录族 |
+| 2.4.0 | torch-2.4.0…cp312 | cp312 | 2026-12-17 | 〃 |
+| 2.0.0 | torch-2.0.0…**cp310** | cp310（上游 ABI 边界） | 2026-12-17 | 〃 |
+| 2.6.0 | torch-2.6.0…cp312 | cp312 | 2026-12-18 | 〃 |
+| 2.8.0 | torch-2.8.0…cp312 | cp312 | 2026-12-18 | 〃 |
+
+各归档目录含：wheel + release-notes + test-evidence + SHA256SUMS（sha256sum -c 全 OK）。
+发布记录：`team/release/release-record{,-old-versions,-2.6,-2.8}.md`。
+
+2.13 门禁史：G0(12-15) → G1(12-16) → G2 算子精度 445 PASS/0 FAIL → G3 框架测试 152/0 →
+G4 三签(12-16/17) → G5 发布。2.13 发布后追加 CI 清理 + README 改进 3 commit（已推送）。
+
+## 3. 测试结论（最近一轮）
+
+- **G2 算子精度（2.13）**：450 测量点，445 PASS / 0 FAIL / 3 SKIP / 2 WARN。
+  `torch.where` P0 迁移回归已修复（9d7f574b，连带治愈 SDPA）；int4mm hctlass 实做 24/24 超参照。
+  报告：`team/operator/reports/g2-accuracy-report-20261216.md`
+- **G3 框架测试（2.13）**：152 passed / 0 failed；P0 102/102、P1 50/50；
+  覆盖率 C1=100%、C2=52.19%（≥50% 门槛）。torch.compile 可用（parity probe-skip，triton 未装）。
+  报告：`team/test/test-report.md`
+- **e2e/功能（全版本）**：真卡功能 27/27 + 分布式 5/5（Mars X201、hccl、TF32 off）。
+  日志存档：`team/test/old-versions/evidence/`、`archive/<tag>/test-evidence/`
+- **G4 一致性**：CA-2.1 torch.ops schema 4362=4362 完美一致；三签通过
+  （`team/quality/approval-record-G4-20261216.md`）
+
+## 4. 工作区目录地图（`~/dsh-space-torch/`）
+
+| 目录/文件 | 角色 |
+|---|---|
+| `pytorch-mars/` | 发布仓库工作副本（当前分支 2.13） |
+| `worktrees/pt-2.0\|2.4\|2.8\|2.10` | 各版本分支的 git worktree（发布锁定 commit，建树/打包用） |
+| `adapted-2.6-work/` | 2.6 适配终态源树（官方 v2.6.0 + mcPytorch 2.4 三方合并 + hpcc 替换；非活跃 git 仓库，仅作源树） |
+| `mcpytorch-2.4/` | MetaX 官方 mcPytorch 2.4 参照树（三方合并 theirs 侧） |
+| `official-pytorch-2.4.0/`、`official-pytorch-2.6.0/` | 官方基线克隆（merge base / 逐字节对照） |
+| `tmp-bundles/` | 多版本中转：子模块 tarball、merge 脚本、patch、`wheel-2.6|wheel-2.8/` 产物副本、py310 依赖 |
+| `offline_bundle/` | 2.13 离线包：src.tar.gz(5.7G) + docker tgz + offline_build.sh + pip_deps(47 wheel) |
+| `hpcc-pytorch2.13-py312-3.10.2.6-x86_64.tar.xz`（5.7G） | 官方参照包（wheel-only，一致性基线） |
+| `hpcc_renamer.py`、`wheel_overlay.py` | 命名替换 / wheel 修补工具 |
+| `.compare-2.6/`、`.dryrun/`、`.branch26*`、`.commit-msgs/` | 2.6/2.8 plumbing 建树与对照的中间产物 |
+
+⚠️ 构建树在**远程真卡机**（`/home/test/mars-build/torch-*`），本地仅源码/wheel/证据。
+
+## 5. 下轮迭代待办
+
+1. **文档化功能缺口**（用户已裁决接收）：AsyncMM（sm90 TMA/hccl 原语缺失）、
+   GroupMM bf16 fast path、RowwiseScaledMM/ScaledGroupMM fp8×fp8、2.0 MHA-BLAS 符号缺口。
+2. **P2×7 已知小问题**清理（task-15，G5 后遗留）。
+3. 远端默认分支 HEAD→2.10 是否改 main/2.13（仓库设置，待决策）。
+4. 文档维护：`team/PLAN.md`、`team/README.md` 快速状态仍是 M0 快照，已过期——
+   最新事实以 `team/STATUS.md` 为准；下轮启动时先刷新。
+5. 版本升级移植（如 2.14+/2.13→新 SDK）：按 iteration-history.md 的 S1~S7 三方合并法执行。
