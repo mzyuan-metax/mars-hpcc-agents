@@ -14,6 +14,16 @@
 - **语言标准拆分**：设备侧 C++17（cu-bridge 呈现的 CUDA 方言上限）、宿主侧 C++20（`-Xcompiler` 透传）。
 - **CMake 目标架构**：`CUCC_TARGETS=htcore1000`（可按机型覆盖）；构建入口统一触发 `USE_HPCC` 门控。
 
+- **htcc asm 约束全谱**（flash-kda 续攻实证）：仅 32 位整型寄存器可用——`=r`/`r` 过，
+  `=f`/`=d`/`=h`/`=l` 全部 invalid；含浮点内联 asm 的 kernel 在编译层即死，移植前先评估。
+- **hcblasLt 版本编码 ≠ cuBLAS**：hcBLAS 版本编码 = MAJOR*10+MINOR（=10），与 `CUBLAS_VERSION>=11600`
+  守卫不可比——原守卫会把整个 cublasLt 融合路径预处理掉；应改 `defined(CUBLAS_VERSION)`
+  （fa-subs fused_dense_lib 实证，改后 RELU/GELU epilogue 经 hcblasLt 可用）。
+- **hcTriton bf16 tl.sum 缺口**：bf16 tile 的 tl.sum → MLIR unrealized_conversion_cast 失败
+  （fp16 正常）；算子内绕开（fp32 累加）、后端缺口仍在（flash-prefill 实证）。
+- **远程构建机 PATH 无 ninja**：torch 构建回退串行 distutils（57 单元 >40min）；
+  解 ninja 二进制进 PATH → 并行 ~6min（fa-subs 实证）。
+
 ## 2. 防假 PASS（产物可信）
 
 真实发生过的坑：make 失败仍 exit 0 并打包空壳 wheel。三步核验缺一不可：

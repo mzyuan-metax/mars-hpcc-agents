@@ -39,6 +39,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 |
 | [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 |
 | [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 |
+| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 |
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 |
@@ -54,12 +55,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
-| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 更新中 |
 | flash-moba | FlashMoBA 注意力算子 | 更新中 |
 | mamba-ssm | Mamba 状态空间模型算子 | 更新中 |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 更新中 |
-| flash-attn-3 | FlashAttention-3 | 计划中 |
+| flash-attn-3 | FlashAttention-3 源码移植 | 更新中 |
 | flash-kda | FlashKDA 注意力算子 | 计划中 |
+| flagtree-mars | FlagTree Triton mars 后端 | 计划中 |
+| llvm-mars | LLVM + HPCC 方言工具链 | 计划中 |
+| qwen_sparse_attn | Qwen4 稀疏分页注意力 | 计划中 |
 
 ## 目录结构
 

@@ -1,6 +1,6 @@
 # Mars HTHPCC 已完成移植框架总表（dsh-space）
 
-> 事实基准：2026-12-18 对 `~/dsh-space/` 工作区 + 各状态文档的核查（调查员报告经抽查验证）。
+> 事实基准：2026-12-18 14:25 盘点 + 16:00 复查（S2 批次与 vllm 0.30 线最新进展已并入）。
 > 详细出处以各文档为准：`MARS_ITERATION_PLANS.md`、`VLLM_OMNI_MARS_STATUS.md`、
 > `VLLM_MARS_E2E_TEST_REPORT.md`、`TRITON_39_PORTING_PLAN.md`、`S2_BATCH_NOTES.md` 等。
 
@@ -10,7 +10,7 @@
 
 | 框架 | 版本 | 移植 | 编译 | 测试 | 发布 |
 |---|---|---|---|---|---|
-| flash-attention | 2.6.3（main）+2.25.2 分支 | ✅ | ✅ 离线 | ✅ 真卡 test_flash_attn.py | ✅ Release v2.6.3 + wheel 附件（12-18 核实） |
+| flash-attention | 2.6.3（main）+2.25.2 分支 | ✅ | ✅ 离线 | ✅ 真卡 test_flash_attn.py；4 子包冒烟 50/50 | ✅ Release v2.6.3 重建：5 附件（主包 + fused_dense_lib/xentropy_cuda_lib/dropout_layer_norm/rotary_emb） |
 | apex | 0.1 | ✅ a0e7f2e | ✅ 12 扩展 | ✅ 真卡 6/6 | ✅ wheel（fa-release）；缺 group_norm/fast_layer_norm（等 htcc） |
 | torchvision | 0.25.0 | ✅ 1a4de39 | ✅ 三扩展 | ✅ 真卡 10/10 | ✅ wheel（fa-release） |
 | torchaudio | 2.4.1 | ✅ 5d482f1 | ✅ 8 库 | ✅ 真卡 6/6（CUCTC 一致） | ✅ wheel（fa-release）；libsox 分发策略待定 |
@@ -18,9 +18,9 @@
 | hcoplib | 0.4.17 | ✅ main=d534fe3 | ✅ wheel 383MB | ✅ 真卡单测 13/14 文件 PASS（103 断言） | ✅ Release v0.4.17（12-18 核实） |
 | vllm_mars | 0.35.0 | ✅ | ✅ 27.5MB wheel+3 原生扩展 | ✅ e2e + Qwen4-35B 真实权重 106GB TP=2 + MTP 投机解码全 PASS | ✅ Release v0.35.0；镜像 rc1839 推送未完成（见 §3.7） |
 | vllm_mars | 0.32.0 | ✅ 重适配 60e9ec6（1586 文件） | 需 torch2.10 匹配环境建 wheel | 未跑 | ✅ Release v0.32.0（prerelease 源码版） |
-| vllm_mars | 0.30.0 | ✅ 树含 3 处转换修复 | ✅ 真机构建 | ✅ 0.30 全栈探针 12/12、CLI rc=0 | wheel +g3af142a（fa-release 12-18）；分支重推待决策 |
-| vllm_omni_mars | 0.30.0+gabb79a | ✅ abb79a7 已推送 | ✅ 纯 Python wheel | ✅ 0.30 venv 探针 12/12 | omni-release/；生成循环 e2e 未做 |
-| vllm_omni_mars | 0.32.0+g1c80511 | ✅ main=1c80511 | ✅ wheel | ⛔ 探针被 host 版本错配阻断（需配套时代 host） | omni-release/ |
+| vllm_mars | 0.30.0 | ✅ 树含 5 处转换修复 | ✅ 真机构建 | ✅ 0.30 全栈探针 12/12、CLI rc=0、生成循环 e2e OK | ✅ 分支重推完成 v0.30.0-dev=3af142a；wheel +g3af142a（fa-release 12-18） |
+| vllm_omni_mars | 0.30.0+gabb79a | ✅ abb79a7 已推送 | ✅ 纯 Python wheel | ✅ 0.30 venv 探针 12/12、生成循环 e2e 通过 | omni-release/ |
+| vllm_omni_mars | 0.32.0+g128ac50 | ✅（新 commit 替换 1c80511） | ✅ wheel | ⛔ 探针被 host 版本错配阻断（需配套时代 host） | omni-release/ |
 | sglang | 0.5.14 | ✅ 6f90b60（分支 0.5.14+main） | ✅ 纯 Python wheel | ✅ /generate 与 /v1/chat/completions 连贯稳定；triton 广度 16/16 maxdiff=0 | ✅ mzyuan-metax/sglang-mars tag v0.5.14（无 Release 对象，wheel 未挂附件） |
 | tilelang | 0.1.13 | ✅ f80f81a | ✅ USE_HPCC=1 源码构建 | ✅ 支撑 tileops 全套 | ✅ mzyuan-metax/tilelang-mars main+tag v0.1.13 |
 | tileops | 0.1.0 | ✅ 37451ea | ✅ | ✅ 真卡 271 passed/1 xfailed/1 xpassed | ✅ main+tag v0.1.0 |
@@ -28,13 +28,16 @@
 | causal-conv1d | 1.7.0 | ✅ cu-bridge 构建 | ✅ | ✅ 真卡 9404 passed/81 failed（全部 varlen dweight ~2e-3 已知限制；fwd/dx/dbias <1e-6） | ✅ Release v1.7.0（无 wheel 附件） |
 | fast-hadamard-transform | 1.1.0 | ✅ | ✅ | ✅ 真卡 51 passed，无已知限制 | ✅ Release v1.1.0（无 wheel 附件） |
 | block-sparse-attn | 0.0.2 | ✅ 深度移植（htcore 64-lane/16x16x16 MMA 执行模型重写，非改名） | ✅ wheel 54MB（.bsa-cmp/dist） | FWD 432 用例（ledger 截断，完整结果未确认） | ✅ Release v0.0.2 + wheel 附件 |
-| flash-attn-3（FA3/FA4） | — | 🔄 缺口分析 | — | — | —（厂商参考 wheel 在 hpcc-pytorch2.13-pkg） |
+| flash-attn-3（FA3/FA4） | — | ❌ 缺口分析定论（ISA 级不兼容，FA3_GAP_ANALYSIS.md）；🔄 **源码移植轨进行中**（fa3-port 已派） | — | 厂商 wheel 验证过（API 6 函数 + 真卡 e2e 全 PASS + 审计净；fp8 需 htcore1600） | 方向定调：厂商 wheel = 源码移植蓝图，非直接产物 |
 | flash-mla | 1.0.1 | ✅ 孤儿提交 76fdfc7（setup.py 含 hpcc） | 未确认 | 未确认 | —（厂商参考 wheel 存在） |
-| flash-moba | 2.0.0 | 🔄（HEAD=e9f8481 上游，未转换） | — | — | — |
-| flash-prefill | 1.0 | 🔄（上游克隆 baa6120） | — | — | — |
-| mamba-ssm | 2.2.4 | 🔄（95d8aba，已删 .github/publish） | — | — | — |
-| flash-kda | 0.0.1 | ❌ 结构性不兼容：SM90 TMA+WGMMA 专属，htcore1000 无支持 | 不可编译 | — | 不发布；唯一出路=htcore 原生重写（超移植范围） |
+| flash-moba | 2.0.0 | 🔄 进行中（厂商 wheel 参照情报已送达） | — | — | — |
+| flash-prefill | 1.0.0 | ✅（纯 Python+hcTriton，6 项适配） | ✅ py3-none-any wheel 11.9KB | ✅ 真卡全绿（fp16/bf16/GQA/varlen） | ✅ flash-prefill-mars v1.0.0 + release + wheel 附件（12-18） |
+| mamba-ssm | 2.2.4 | 🔄 进行中（厂商 wheel 参照情报已送达） | — | — | — |
+| flash-kda | 0.0.1 | ❌ cu-bridge 续攻证实死路（flag 层通/指令层死：htcc asm 仅 32 位整型寄存器/硬件层无 TMA/WGMMA 单元） | 不可编译 | — | 不发布；厂商 wheel=轻量原生实现（561KB）可 binary_only；原生重写可行（wmma 16x16x16 atom 与 KDA 结构对齐） |
 | tvm-ffi | 0.1.11 | 参考 wheel `apache_tvm_ffi-0.1.11+hpcc`（tvm-deps-wheels）；独立移植树未确认 | — | — | — |
+| flagtree-mars | 0.5.0 | 🔄 侦察中（FlagOS FlagTree=triton fork 含 mars 后端；driver.c 三重 md5 一致已证实） | — | — | 新增源码条目（用户定调重点） |
+| llvm-mars | 22.0git | 🔄 源码可得性排查（LLVM + MetaX HPCC 方言厂商 fork；HPCCOps.td 已在 triton-mars 仓） | — | — | 新增源码条目（用户定调重点） |
+| qwen_sparse_attn | 1.0.1 | 排队立项评估（FlashMLA 适配的稀疏分页 GQA；关联 vLLM-mars qsa_indexer） | — | — | — |
 
 上游对齐线：`vLLM-metax`（fork）master=f1ff4b68 对齐 vLLM v0.35.0，为 vLLM-mars 的源。
 `qwen4-mars-work` 非框架移植：Qwen4 e2e 资产（dummy 4 层 config、真实 config、e2e-model-qwen4moe）。
@@ -51,7 +54,9 @@
 | vllm_mars-0.35.0+hpcc3.10.2.6.torch2.13.0-cp312（另 +g4d38627/+g17de166/-qwen4moe 变体） | 27MB | 12-17 |
 | vllm_mars-0.30.0+g3af142a.hpcc3.10.2.6.torch2.13.0-cp312 | 17MB | 12-18 |
 | vllm_omni-0.30.0 / 0.32.0-py3（官方 wheel 构建） | 6.4/9.7MB | 12-18 |
-| vllm_omni_mars-0.30.0+gabb79a / 0.32.0+g1c80511（纯 Python） | 63/61KB | 12-18 |
+| vllm_omni_mars-0.30.0+gabb79a / 0.32.0+g128ac50（纯 Python；0.32 新 commit 替换 g1c80511） | 63/61KB | 12-18 |
+| fa-subs 4 子包：fused_dense_lib-2.6.3 / xentropy_cuda_lib-0.1 / dropout_layer_norm-0.1（137.5MB，57 kernel）/ rotary_emb-0.1 | 117KB~137.5MB | 12-18 |
+| flash_prefill-1.0.0+mars3.10.2.6-py3-none-any | 11.9KB | 12-18 |
 
 旧版 vllm_mars-0.30.0+g01d2695 已移 `backups/superseded-wheels/`。
 厂商参考轮：`hpcc-pytorch2.13-pkg/extracted/3.10.2.6/wheel/` 31 个（torch/flash_attn_3/flash_mla/
@@ -61,10 +66,12 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 ## 3. vLLM / omni 线要点（下轮迭代直接相关）
 
 1. **0.35.0 是最完整线**：Release + wheel + 真机 e2e/真实权重/MTP 全 PASS + Docker 镜像。
-2. **0.30.0 线（omni 配套）**：真 0.30.0 分支 abb79a7 已推送；真机构建含 3 处转换修复
+2. **0.30.0 线（omni 配套）——已收尾（12-18）**：v0.30.0-dev 分支重推完成=3af142a
+   （红线 Metax/maca 清零，替换旧 01d2695）；真机构建含 **5 处转换修复**
    （`-maxmregcount`→`-maxrregcount`、184 处 `__builtin_mxc_*`→`__builtin_htc_*`、
-   `libmcruntime`→`libhcruntime`）；0.30 全栈独立 venv 探针 12/12 全绿。
-   **待决策**：修复树与分支 01d2695 分歧（是否重推 v0.30.0-dev）、GitHub Release、0.32 线是否同修。
+   `libmcruntime`→`libhcruntime`、`VLLM_METAX_*`→`VLLM_MARS_*` 49 处、`macamem`→`hcmem`）；
+   0.30 全栈探针 12/12 全绿，**生成循环 dummy e2e 通过（OMNI030_E2E_OK）**；
+   vLLM-omni-mars 0.30 线 abb79a7 已推送。剩余：GitHub Release、0.32 是否同修、镜像重建。
 3. **host 时代匹配是硬约束**：0.32 omni 栈骑 0.35 host 失败（`VllmConfig.use_v2_model_runner`
    不存在，vllm-core API 漂移，非转换缺陷）——omni 必须配时代一致的 host 独立 venv。
 4. **joy_image 回移植**：0.30 线必须保留（0.32 才进上游 PR #4112）；thinker capture patch 0.30 必需。
@@ -75,6 +82,15 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 7. 镜像：`vllm-mars:0.35.0-hpcc.ai3.10.2.6-torch2.13-py312-ubuntu24.04-amd64`（-rc1839）
    **推送未完成**——12-18 核实 registry 无此 manifest（crane 止于 blob 上传）；本地 docker 无该镜像、
    离线 tar.xz（11.26GB）未在工作区找到 → 重推需先重建镜像或找回 tar。
+
+## 3.5 厂商预编 wheel 库与方向重定调（12-18）
+
+- 厂商库 `/home/test/pkgs/3.10.2.6/wheel/` 31 件，全部 `+mars3.10.2.6torch2.13cp312`，
+  与自建栈 ABI 完美匹配；S2/S4/S5 全系在列，另含清单外新包 ×2：flagtree-0.5.0、qwen_sparse_attn-1.0.1。
+- **用户重定调（15:44）**：wheel = 源码移植的目标参照，非直接使用；新增源码条目
+  **flagtree-mars、llvm-mars** 是重点；FA3 转「以厂商 wheel 为蓝图的源码移植轨」。
+- mars_llvm tarball（865MB）= LLVM 22.0.0git + MetaX HPCC 方言/HTCore 内建厂商 fork
+  （19 条 hpcc 添加物，含 IntrinsicsHTCore.h/.td 源文件；soname 22.0git 与机上已解包一致）。
 
 ## 4. 基础设施
 
@@ -91,11 +107,13 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - ~~发布确认补账~~：13 个仓库 Release 已核实（见 §1 表与 §3.7）；
 - flash-kda 决策留档：结构性不兼容定论已记录（§1 表）。
 
-**实施类待办（记录移交，非经验性会话执行）：**
-1. **S2 批次**：fa-subs（4 子包 wheel）、fa3（缺口分析已完成，见 flash-attn-3-mars-work/FA3_GAP_ANALYSIS.md）、
-   mamba-ssm 2.2.4、flash-moba 2.0.0、flash-prefill 1.0——四路均停在上游克隆未转换。
-2. **vllm 0.30 线收尾**：分支重推决策（修复树 vs 01d2695）、GitHub Release、0.32 是否同修、
-   生成循环 e2e、镜像重建重推（本地无镜像、离线 tar 缺失）。
-3. **发布遗留缺口**：sglang 补 Release 对象、causal-conv1d/fast-hadamard 补 wheel 附件。
-4. **镜像依赖重建**：按 MARS_SOURCE_REBUILD_LIST 波次推进（41 包，18 个需上游重建）。
-5. **pytorch-mars P2 清理提交**：本地 `790de7d4`（分支 2.13，已验证）待推送决策。
+**实施类待办（记录移交，非经验性会话执行；12-18 16:00 更新）：**
+1. **S2 批次**：fa-subs ✅ 已发布（v2.6.3 Release 重建为 5 附件）、flash-prefill ✅ 已发布（v1.0.0）；
+   mamba-ssm 2.2.4、flash-moba 2.0.0 进行中（厂商 wheel 参照情报已送达）。
+2. **新方向（用户定调）**：flagtree-mars（侦察中）、llvm-mars（源码可得性排查）、
+   fa3-port（源码移植轨，厂商 wheel 为蓝图）、qwen_sparse_attn（排队立项评估）。
+3. **vllm 0.30 线**：已收尾（分支重推 3af142a + 生成循环 e2e 通过）；
+   剩余 = GitHub Release、0.32 是否同修、镜像重建重推（本地无镜像、离线 tar 缺失）。
+4. **发布遗留缺口**：sglang 补 Release 对象、causal-conv1d/fast-hadamard 补 wheel 附件。
+5. **镜像依赖重建**：按 MARS_SOURCE_REBUILD_LIST 波次推进（41 包，18 个需上游重建）。
+6. **pytorch-mars**：P2 清理提交本地 `790de7d4` 待推送决策；**2.15 版本线已启动**（见 iteration-status.md）。

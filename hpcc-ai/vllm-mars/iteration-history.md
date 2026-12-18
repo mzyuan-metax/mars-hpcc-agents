@@ -29,6 +29,14 @@
 
 ## 关键迭代记录
 
+### 0.30.0（omni 配套线，12-18 收尾）
+
+- 分支 v0.30.0-dev **重推完成 = 3af142a**（红线 Metax/maca 清零，替换旧 01d2695）；
+- 真机构建 5 处转换修复：`-maxmregcount`→`-maxrregcount`、184 处 `__builtin_mxc_*`→`__builtin_htc_*`、
+  `libmcruntime`→`libhcruntime`、`VLLM_METAX_*`→`VLLM_MARS_*`（49 处）、`macamem`→`hcmem`；
+- 真机 0.30 全栈探针 12/12 全绿，生成循环 dummy e2e 通过（OMNI030_E2E_OK）；
+- wheel：`vllm_mars-0.30.0+g3af142a`；配套 vLLM-omni-mars 0.30 线 = abb79a7（已推送）。
+
 ### 0.35.0（最新，2026-12）
 
 - 源：metax master；产物 wheel：`vllm_mars-0.35.0+hpcc3.10.2.6.torch2.10.0-cp312-cp312-linux_x86_64.whl`
