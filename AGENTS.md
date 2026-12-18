@@ -13,7 +13,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `hpcc-dev/` | mars-hpcc 平台开发经验（坑/决策/复盘） | 踩坑、复盘、决策产生时 |
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
-| `README.md` | 介绍、安装提示词、更新说明 | 结构/安装方式变更时 |
+| `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §8） | 结构/安装方式变更时 |
 
 ## 2. 技能包规范（skills/）
 
@@ -78,3 +78,10 @@ cp -a <技能名> ~/.dsh/skills/
 - **镜像发布核实**：`docker manifest inspect <image>`——crane/push 日志止于 blob 上传不代表成功，
   registry 无 manifest 即推送未完成；
 - **状态文档时效**：快照类文档（PLAN/STATUS/README 快速状态）在里程碑变更时同步刷新，过期快照须标注。
+
+## 8. 更新记录
+
+- **2026-12-18**：README 增加已支持 AI 框架清单；README 的「核心结论/更新记录/安全」三节移除
+  （核心结论归 skills/mars-hpcc-convert 等技能正文，安全归本文件 §3，更新记录归本节）。
+- **v0.1.0（2026-12-18）**：初始版本。14 个现行技能 + 5 个存档；DSH 技能经验总结；
+  hpcc-dev 关键经验；hpcc-ai 迭代历史。全部入库前已脱敏。

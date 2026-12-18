@@ -30,10 +30,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 需要配置的技能：`mars-metax-docker-image` 安装后复制 `config.example.json` 为 `config.json` 填入真实配置（勿提交 git）。
 
-## 核心结论
-
-Mars HTHPCC 与沐曦 MXMACA 同源同构，唯一差异是命名空间前缀（mc/mx/maca → hc/ht/hpcc）；迁移 = 系统化命名替换 + 构建对齐 + 门禁验证。技能分工详见 [skills/README.md](skills/README.md)。
-
 ## 已支持的 AI 框架
 
 ### 已发布（Release/tag 已核实，2026-12-18）
@@ -67,12 +63,3 @@ Mars HTHPCC 与沐曦 MXMACA 同源同构，唯一差异是命名空间前缀（
 | flash-kda | ❌ SM90 结构性不兼容，不发布 |
 
 wheel 版本戳约定：`+mars<HPCC SDK 版本>`（如 `+mars3.10.2.6`）。各框架移植/编译/测试/发布详情见 [hpcc-ai/frameworks-status.md](hpcc-ai/frameworks-status.md)。
-
-## 更新记录
-
-- **2026-12-18（二）**：README 新增「已支持的 AI 框架」清单（16 个已发布 + 4 个进行中/定论），含版本戳约定。
-- **v0.1.0（2026-12-18）**：初始版本。14 个现行技能 + 5 个存档；DSH 技能经验总结；hpcc-dev 关键经验；hpcc-ai 迭代历史。全部入库前已脱敏。
-
-## 安全
-
-本仓库不含任何真实凭据；服务器地址、密码一律为占位符。真实配置仅存于使用者本机（`~/.dsh/skills/<技能>/config.json`），永不提交。
