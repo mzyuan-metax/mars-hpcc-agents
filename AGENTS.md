@@ -1,0 +1,72 @@
+# AGENTS.md —— 仓库约定与规则
+
+本仓库（mars-hpcc-agents）是 mars-hpcc 生态的**技能与经验资产库**，供 DSH / workbuddy 等
+Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
+
+## 1. 目录职责
+
+| 目录 | 职责 | 更新时机 |
+|---|---|---|
+| `workbuddy/` | workbuddy 专家包 | workbuddy 侧技能/专家包变更 |
+| `dsh/` | DSH 插件包 + DSH 平台经验文档 | DSH 技能机制、插件变更 |
+| `skills/` | DSH 技能包权威存档（`~/.dsh/skills/` 的 git 镜像） | 技能新增/迭代后同步 |
+| `hpcc-dev/` | mars-hpcc 平台开发经验（坑/决策/复盘） | 踩坑、复盘、决策产生时 |
+| `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
+| `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
+| `README.md` | 介绍、安装提示词、更新说明 | 结构/安装方式变更时 |
+
+## 2. 技能包规范（skills/）
+
+1. **结构**：`<技能名>/SKILL.md`（必需，YAML frontmatter：`name` + `description` 含触发词）
+   + 可选 `references/`、`scripts/`、`config.example.json`。
+2. **description 三要素**：做什么 + 适用场景 + 触发词（覆盖口语说法）。
+3. **命名**：`mars-hpcc-*`（Mars/HTHPCC 侧）、`mars-metax-*`（MetaX/MACA 侧）、
+   `mars-hpcc-dev-*`（平台知识）。
+4. **技能间分工**：正文须有「技能 | 角色」分工表；旧版技能被取代时在 README 标注 ⚠️ 并保留存档。
+5. **规则表驱动**：映射/命名规则放 `references/*.json`，脚本只做引擎；规则迭代须可 diff。
+6. **真机校准标注**：结论注明验证版本（如 3.10.2.6）；未验证标「待真机确认」。
+
+## 3. 安全规则（铁律，入库前必查）
+
+1. 真实 `config.json`/凭据**永不入库**，只留 `config.example.json`；
+2. 服务器 IP/内网 IP 用 `<占位符>`；
+3. 脚本禁止硬编码密码默认值，凭据走环境变量；
+4. 提交前扫描：
+   ```bash
+   grep -rInE "([0-9]{1,3}\.){3}[0-9]{1,3}" . | grep -vE "版本号样式"
+   grep -rInE "(password|passwd|token|secret)\s*=\s*['\"][^'\"]{4,}" . | grep -v example
+   ```
+
+## 4. 安装说明
+
+### DSH 技能安装（用户侧）
+
+```bash
+git clone git@github.com:mzyuan-metax/mars-hpcc-agents.git
+cd mars-hpcc-agents/skills
+# 只装现行技能（清单见 skills/README.md），拷入 DSH 技能目录：
+cp -a <技能名> ~/.dsh/skills/
+# 新开会话生效
+```
+
+### workbuddy 技能安装
+
+见 `workbuddy/README.md` 各包说明（当前为空位规范）。
+
+### DSH 插件安装
+
+插件 bundle 用 DSH 的 `plugin_manager` 安装（install_bundle），或按 dsh-doc
+技能 plugin-development 文档手动安装；本仓库 `dsh/` 下插件包须注明 `engines.dsh` 兼容版本。
+
+## 5. 提交约定
+
+- 单行信息：`<type>: <简短描述>`，type ∈ {init, feat, fix, docs, chore}；
+- 信息不写长细节（细节放正文或相关文档）；
+- 一次提交只做一类事；
+- 发版用附注标签：`vX.Y.Z` + 一句话说明。
+
+## 6. 经验记录格式（hpcc-dev/、hpcc-ai/）
+
+- 坑点条目：现象 / 根因 / 处置 / 实证来源（四要素齐全才可入库）；
+- 迭代记录：版本号 + 状态（✅/🔄/⏸）+ 关键产物 + 遗留问题；
+- 可固化为规则/脚本的经验 → 升级为技能，文档留指针。

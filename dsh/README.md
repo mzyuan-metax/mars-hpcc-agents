@@ -1,0 +1,14 @@
+# dsh/ —— DSH 相关包
+
+存放 DeepSeek Harness（DSH）相关的插件包与平台经验文档。
+
+| 文件/目录 | 内容 |
+|---|---|
+| `dsh-skills-experience.md` | **DSH 技能体系经验总结**：技能机制、编写 8 规则、19 技能生态盘点、演进史、适配规则要点 |
+| `<插件包目录>/` | DSH 插件/bundle 包（按 bundle 规范：package.json + cordis.patch.yml + docs/ 等） |
+
+## 插件包收录规范
+
+- 遵循 DSH bundle 结构（参考 dsh-doc 技能的 plugin-development 文档）；
+- 注明兼容的 DSH 版本（`engines.dsh`）；
+- 含配置项的插件提供 example 配置，真实凭据不入库。

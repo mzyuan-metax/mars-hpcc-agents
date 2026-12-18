@@ -1,0 +1,411 @@
+{
+  "_comment": "maca → hpcc 命名替换规则表。规则按「先长后短」严格排序，避免子串误伤。替换器会按数组顺序依次执行，因此必须保证：长 token 在前，短 token 在后。",
+  "_design_note": "两类规则：1) 'exact' 精确字符串替换（大小写敏感，直接 str.replace；可选 'not_followed_by' 负向先行断言，存在时按正则 from(?!...) 替换）；2) 'prefix' 前缀替换（词首为 mc/mx 且后跟大写字母时，把前缀换成 hc/ht）。prefix 类由脚本按正则边界匹配，不靠纯字符串替换，防止把 memory cache、compute 等单词里的 mc 误替换。 保护 token：mxn（矩阵 m×n 术语，如 transpose_mxn/total_mxn_blocks，上游 PyTorch 原生，与沐曦 mx 命名无关；prefix 规则 \\bmx(?=[A-Z]) 本不匹配小写 n，列此处防更宽规则集误伤，task-3 P1 教训 2026-12-15）；maca 后接小写字母的英文单词（macaw/macaque 等 ImageNet 类别名，torchvision-mars 教训 2026-12-16，已由 maca 规则 not_followed_by 根治）。",
+  "exact": [
+    {
+      "from": "__builtin_mxc_",
+      "to": "__builtin_htc_",
+      "boundary": "blind",
+      "_note": "旧栈编译器内建函数前缀（如 __builtin_mxc_rcpf 快倒数），hpcc 工具链对应 __builtin_htc_*（torchvision-mars roi_align_kernel.cu 案例，2026-12-16）"
+    },
+    {
+      "from": "XCORE",
+      "to": "HTCORE",
+      "boundary": "blind"
+    },
+    {
+      "from": "Xcore",
+      "to": "Htcore",
+      "boundary": "blind"
+    },
+    {
+      "from": "xcore",
+      "to": "htcore",
+      "boundary": "blind"
+    },
+    {
+      "from": "MCFLASHATTN",
+      "to": "HCFLASHATTN",
+      "boundary": "blind"
+    },
+    {
+      "from": "mcflashattn",
+      "to": "hcflashattn",
+      "boundary": "blind"
+    },
+    {
+      "from": "mcr",
+      "to": "hcr",
+      "_note": "裸 mcr→hcr 规则原为 blind 边界，会命中词内子串：vllm_mars 0.35.0 转换中 'memcreate'→'mehcreate'（csrc/cumem_allocator.cpp）、tokenizer 词表 'hamcrest'→'hahcrest'（tools/models/*/tokenizer.json，致 vocab/merges 不一致、公共 tokenizers 加载报错，2026-12-17 e2e 发现）。改为词边界感知（mcr 须位于 token 起始）；libmcruntime 等嵌入形式由更长的 mcruntime→hcruntime 精确规则覆盖。"
+    },
+    {
+      "from": "mcft",
+      "to": "hcft",
+      "boundary": "blind"
+    },
+    {
+      "from": "make_mcComplex",
+      "to": "make_hcComplex",
+      "boundary": "blind"
+    },
+    {
+      "from": "make_mcFloatComplex",
+      "to": "make_hcFloatComplex",
+      "boundary": "blind"
+    },
+    {
+      "from": "make_mcDoubleComplex",
+      "to": "make_hcDoubleComplex",
+      "boundary": "blind"
+    },
+    {
+      "from": "mxmaca",
+      "to": "hthpcc",
+      "boundary": "blind"
+    },
+    {
+      "from": "Mctlass",
+      "to": "Hctlass",
+      "boundary": "blind"
+    },
+    {
+      "from": "MCTlass",
+      "to": "HCTlass",
+      "boundary": "blind"
+    },
+    {
+      "from": "mctlass",
+      "to": "hctlass",
+      "boundary": "blind"
+    },
+    {
+      "from": "MACACC",
+      "to": "HTCC",
+      "boundary": "blind"
+    },
+    {
+      "from": "mcruntime",
+      "to": "hcruntime",
+      "boundary": "blind"
+    },
+    {
+      "from": "macahalf",
+      "to": "hpcchalf",
+      "boundary": "blind"
+    },
+    {
+      "from": "mcFlashAttn",
+      "to": "hcFlashAttn",
+      "boundary": "blind"
+    },
+    {
+      "from": "MXMACA",
+      "to": "HTHPCC"
+    },
+    {
+      "from": "MXSMLEX",
+      "to": "HTSMLEX"
+    },
+    {
+      "from": "MCCL",
+      "to": "HCCL"
+    },
+    {
+      "from": "MCTLASS",
+      "to": "HCTLASS"
+    },
+    {
+      "from": "MCOPLIB",
+      "to": "HCOPLIB"
+    },
+    {
+      "from": "mcoplib",
+      "to": "hcoplib"
+    },
+    {
+      "from": "Metax-C500",
+      "to": "X201"
+    },
+    {
+      "from": "Metax",
+      "to": "mars",
+      "_note": "混合大小写变体（如 author=\"Metax PyTorch Team\"，torchvision-mars setup.py 案例，2026-12-16）；必须排在 Metax-C500 之后"
+    },
+    {
+      "from": "MetaX",
+      "to": "mars"
+    },
+    {
+      "from": "metax",
+      "to": "mars"
+    },
+    {
+      "from": "MACA_CLANG_PATH",
+      "to": "HPCC_CLANG_PATH"
+    },
+    {
+      "from": "MACA_PATH",
+      "to": "HPCC_PATH"
+    },
+    {
+      "from": "MACA_INSTALL_TARGET_DIR",
+      "to": "HPCC_INSTALL_TARGET_DIR"
+    },
+    {
+      "from": "MACA",
+      "to": "HPCC"
+    },
+    {
+      "from": "maca_kernellib",
+      "to": "hpcc_kernellib"
+    },
+    {
+      "from": "maca_mathlib_host",
+      "to": "hpcc_mathlib_host"
+    },
+    {
+      "from": "maca_mathlib",
+      "to": "hpcc_mathlib"
+    },
+    {
+      "from": "mxgpu_llvm",
+      "to": "htgpu_llvm"
+    },
+    {
+      "from": "mxcc",
+      "to": "htcc"
+    },
+    {
+      "from": "mxsml",
+      "to": "htsml"
+    },
+    {
+      "from": "/opt/maca",
+      "to": "/opt/hpcc"
+    },
+    {
+      "from": "/dev/mxcd",
+      "to": "/dev/htcd"
+    },
+    {
+      "from": "mx-smi",
+      "to": "ht-smi"
+    },
+    {
+      "from": "mx-diagease",
+      "to": "ht-diagease"
+    },
+    {
+      "from": "mx-report",
+      "to": "ht-report"
+    },
+    {
+      "from": "maca-pytorch",
+      "to": "hpcc-pytorch"
+    },
+    {
+      "from": "maca-python",
+      "to": "hpcc-python"
+    },
+    {
+      "from": "maca-native",
+      "to": "hpcc-native"
+    },
+    {
+      "from": "maca-c500-container",
+      "to": "hpcc-x201-container"
+    },
+    {
+      "from": "-maca-path",
+      "to": "-hpcc-path"
+    },
+    {
+      "from": "-maca-link",
+      "to": "-hpcc-link"
+    },
+    {
+      "from": "-maca-device-lib",
+      "to": "-hpcc-device-lib"
+    },
+    {
+      "from": "-maca-host-lib",
+      "to": "-hpcc-host-lib"
+    },
+    {
+      "from": "-maca-device-lib-path",
+      "to": "-hpcc-device-lib-path"
+    },
+    {
+      "from": "-maca-host-lib-path",
+      "to": "-hpcc-host-lib-path"
+    },
+    {
+      "from": "-maca-host-input",
+      "to": "-hpcc-host-input"
+    },
+    {
+      "from": "-maca-device-input",
+      "to": "-hpcc-device-input"
+    },
+    {
+      "from": "-maca-device-only",
+      "to": "-hpcc-device-only"
+    },
+    {
+      "from": "-maca-host-only",
+      "to": "-hpcc-host-only"
+    },
+    {
+      "from": "-Xmaca-device-linker",
+      "to": "-Xhpcc-device-linker"
+    },
+    {
+      "from": "use_existing_maca",
+      "to": "use_existing_mars"
+    },
+    {
+      "from": "use_existing_touch",
+      "to": "use_existing_torch"
+    },
+    {
+      "from": "mc_runtime.h",
+      "to": "hc_runtime.h"
+    },
+    {
+      "from": "mc_common.h",
+      "to": "hc_common.h"
+    },
+    {
+      "from": "mcblas",
+      "to": "hcblas"
+    },
+    {
+      "from": "mcdnn",
+      "to": "hcdnn"
+    },
+    {
+      "from": "mccub",
+      "to": "hccub"
+    },
+    {
+      "from": "mcsparse",
+      "to": "hcsparse"
+    },
+    {
+      "from": "mcsolver",
+      "to": "hcsolver"
+    },
+    {
+      "from": "mcrand",
+      "to": "hcrand"
+    },
+    {
+      "from": "mcfft",
+      "to": "hcfft"
+    },
+    {
+      "from": "mcjpeg",
+      "to": "hcjpeg"
+    },
+    {
+      "from": "mcthrust",
+      "to": "hcthrust"
+    },
+    {
+      "from": "mcapex",
+      "to": "hcapex"
+    },
+    {
+      "from": "mcconnect",
+      "to": "hcconnect"
+    },
+    {
+      "from": ".maca",
+      "to": ".hpcc"
+    },
+    {
+      "from": ".mcfb",
+      "to": ".hcfb"
+    },
+    {
+      "from": "maca",
+      "to": "hpcc",
+      "not_followed_by": "[a-z]",
+      "_note": "负向先行断言：maca 后跟小写字母时不替换——保护 ImageNet 类别名等英文单词（macaw/macaque/macaque/macadamia/macaarena，torchvision-mars _meta.py 案例，2026-12-16）。真实厂商标识 maca 后接 _ / 数字 / . / - / 结尾或大写，均不受影响"
+    },
+    {
+      "from": "mcc_global",
+      "to": "hcc_global",
+      "boundary": "blind",
+      "_note": "SDK 头文件名 mcc_global.h→hcc_global.h（tilelang hpcc 后端编译案例，2026-12-17）"
+    },
+    {
+      "from": "mcc/",
+      "to": "hcc/",
+      "boundary": "blind",
+      "_note": "SDK 头目录 <mcc/...>→<hcc/...>（同上案例）"
+    },
+    {
+      "from": "mxc/",
+      "to": "htc/",
+      "boundary": "blind",
+      "_note": "SDK 头目录 <mxc/...>→<htc/...>（同上案例；mx→ht 系）"
+    },
+    {
+      "from": "mxc.h",
+      "to": "htc.h",
+      "boundary": "blind",
+      "_note": "SDK 头文件名 mxc.h→htc.h（同上案例）"
+    },
+    {
+      "from": "mc_runtime_api",
+      "to": "hc_runtime_api",
+      "boundary": "blind",
+      "_note": "runtime 头文件名 mc_runtime_api.h→hc_runtime_api.h（hcr/ 目录下，同上案例）"
+    }
+  ],
+  "prefix": [
+    {
+      "from": "mc",
+      "to": "hc"
+    },
+    {
+      "from": "mx",
+      "to": "ht"
+    }
+  ],
+  "_do_not_replace": [
+    "cuda",
+    "cucc",
+    "CUDA",
+    "sm_80",
+    "sm80",
+    "threadIdx",
+    "blockDim",
+    "warpSize",
+    "__device__",
+    "__host__",
+    "__global__",
+    "__threadfence",
+    "mtreg",
+    "streg",
+    "cu-bridge",
+    "CUDA_PATH",
+    "CUCC_PATH",
+    "mxn",
+    "macaw",
+    "macaque",
+    "macaco",
+    "macadamia",
+    "macarena",
+    "mx_alignment",
+    "mx_scale",
+    "mx_block",
+    "mxfp8",
+    "mxfp4",
+    "mxfp6",
+    "mqa_logits_use_mx_scales",
+    "swizzle_mx_scale"
+  ],
+  "_do_not_replace_note": "上游 vLLM 的 OCP Microscaling(MX) 格式标识符——mx_alignment/mx_scale/mx_block/mxfp8/mxfp4 等是上游 API/dtype 名（vllm_mars 0.35.0 e2e 实测：patch 函数参数 mx_alignment 被 mx→ht 前缀规则误改为 ht_alignment，宿主以 mx_alignment= 调用即 TypeError，2026-12-17）。MX 大写格式名(MXFP8/MX_SCALE)同理不替换。判别法：标识符若存在于上游 vllm 源码，一律不替换。"
+}

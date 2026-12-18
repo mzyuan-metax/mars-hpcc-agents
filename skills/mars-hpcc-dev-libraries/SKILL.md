@@ -1,0 +1,99 @@
+---
+name: mars-hpcc-dev-libraries
+description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSolverIT（AMGX 风格迭代求解器）、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy。每个库的定位、头文件/链接、数据布局与命名约定、主要 API 索引与常见坑，并指向对应手册摘要。触发词：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy、hcdnn、hcblasGemm、hcfftPlan。
+---
+
+# mars-hpcc-dev-libraries —— HTHPCC 计算库总览
+
+所有库随 HTHPCC SDK 安装到 `/opt/hpcc`：头文件 `/opt/hpcc/include/...`，库 `/opt/hpcc/lib/`，编译时设置 `HPCC_PATH=/opt/hpcc` 并用 `htcc` 链接。各库详细摘要见 `references/<lib>.md`（概述 + 大纲 + API 符号索引）。
+
+## 选型表
+
+| 库 | 对应 CUDA 生态 | 定位 | 头文件/库（文档所见） | 详细 |
+|---|---|---|---|---|
+| **hcBLAS** | cuBLAS | 稠密线性代数 BLAS：Level1/2/3、batched/strided-batched、BLAS-Like 扩展（geam/dgmm/getrfBatched/matinvBatched/gemmEx…）、hourglass C99 API | 链接 `-lhcblas`（库名以 `/opt/hpcc/lib` 为准）；类型 `hcblasHandle_t`、`hcblas_int`、`hcblas_half`、`hcComplex` | `references/hcblas.md` |
+| **hcDNN** | cuDNN | 深度神经网络算子：推理/训练、CNN/RNN/CTC/归一化/激活/池化/张量变换等；API 按 `hcdnn_ops_infer`、`hcdnn_ops_train`、`hcdnn_cnn_infer`、`hcdnn_cnn_train`、`hcdnn_adv_infer`、`hcdnn_adv_train` 分模块 | `hcdnn.h` / `hcdnn_ops_infer.h` 等；`hcdnn*` 前缀 | `references/hcdnn.md` |
+| **hcFFT** | cuFFT | 1D/2D/3D FFT、批量、实数/复数变换（`hcfftReal`/`hcfftComplex` 等） | `hcfft.h` 类；`hcfftHandle`、`hcfftPlan*`、`hcfftExec*` | `references/hcfft.md` |
+| **hcRAND** | cuRAND | 伪随机/准随机数：XORWOW、MRG32k3a、MTGP32、Philox_4x32_10；主机 `hcrand.h` + 设备 `hcrand_kernel.h`；均匀/正态等分布 | `libhcrand.so` / `libhcrand_static.a`，`include/hcrand/hcrand.h` | `references/hcrand.md` |
+| **hcSOLVER** | cuSOLVER | 稠密 LAPACK 类：LU/QR/SVD/LDLT、三角求解、特征值；`hcsolverDN`（单卡，legacy + 新式）、`hcsolverSP`（稀疏 QR）、`hcsolverMG`（多 GPU，**当前版本不支持**）；基于 hcBLAS+hcSPARSE | `libhcsolver`；`hcsolverDn*`/`hcsolverSp*` | `references/hcsolver.md` |
+| **hcSolverIT** | AMGX | 稀疏线性系统**迭代求解器与预条件子**：经典/聚合 AMG、Gauss-Seidel/Jacobi、Chebyshev、Krylov（CG/GMRES 变体）、不完全 LU、PCG 等 | `amgx_c.h` 风格接口；`HCSOLVERIT_*`（initialize/finalize/solve/RC/Mode…） | `references/hcsolverit.md` |
+| **hcSPARSE** | cuSPARSE | 稀疏矩阵 BLAS：COO/CSR/CSC/BSR/BSRX 格式、格式转换、SpMV/SpMM、预处理、重排序、辅助函数；`hcsparseStatus_t` | `hcsparse.h`、`hcComplex.h`、`library_types.h`；`hcsparse*`、`hcThomas` | `references/hcsparse.md` |
+| **hcCUB** | CUB | 块/束/设备级并行原语模板库：WarpExchange/Load/MergeSort/Reduce、BlockLoad、DeviceHistogram/MergeSort/Reduce/Scan… | 头文件模板（`<cub/cub.cuh>` 风格） | `references/hccub.md` |
+| **hcThrust** | Thrust | STL 风格并行算法与迭代器：copy/transform/reduce/sort/scan/…；执行策略 | 头文件模板 `thrust/*.h` | `references/hcthrust.md` |
+| **hcEigen** | Eigen | 纯头文件线性代数；启用 GPU：在包含 Eigen 头文件**之前**定义宏 `EIGEN_USE_GPU`；头文件位于 `/opt/hpcc/include/Eigen` 与 `unsupported/Eigen` | `references/hceigen.md` |
+| **hcFaiss** | Faiss | 向量检索：IVF/LSH/PQ/HNSW 等索引；Python/C++ 接口；可编译源码补丁 | `references/hcfaiss.md` |
+| **hcJPEG** | nvJPEG | JPEG 解码/编码：Baseline & Progressive、色度子采样 4:4:4/4:2:2/4:2:0/4:4:0/4:1:1/4:1:0；解码输入主机内存、输出设备内存；支持用户自定义内存分配器；多 GPU | `hcjpeg*`（如 `hcjpegGetProperty`、`hcjpegGetHpccrtProperty`） | `references/hcjpeg.md` |
+| **hcDF** | cuDF/pandas | GPU DataFrame：API 类似 pandas（load/join/agg/filter 等）；`hcDF-c` C++ 库；`Dask-hcDF` 分布式 | Python 包 `hcdf`（文档示例 `import hcdf`）；依赖 hcPy、pyarrow 等 | `references/hcdf.md` |
+| **hcPy** | CuPy/NumPy | NumPy 兼容的 GPU 数组库：ndarray、dtype、广播/索引、当前设备/流、数据传输、CPU/GPU 无关代码、自定义 kernel（ElementwiseKernel/RawKernel/ReductionKernel） | 文档示例 `import cupy as cp`（CuPy 兼容模块名），请以实际包为准 | `references/hcpy.md` |
+
+## 通用约定
+
+- **命名空间前缀**：`cuda*`→`hc*`，`cudaMalloc`→`hcMalloc`，`cublas*`→`hcblas*`，`cudnn*`→`hcdnn*`，`cufft*`→`hcfft*`，`curand*`→`hcrand*`，`cusolver*`→`hcsolver*`，`cusparse*`→`hcsparse*`；类型后缀 `_t` 保留。注意部分函数用 **驼峰+前缀**（`hcblasGemmEx`、`hcdnnActivationForward`、`hcfftCreate`），部分用**模板占位**（`hcblas<t>gemm`、`hcsolverDn<T>gesv`、`hcdnn` 文档里的 `hcdnn` 泛型）。
+- **流**：库句柄通常绑定流（`hcblasHandle_t` + `hcStream_t`；`hcfft` 的 plan 执行带 stream）；默认流同步语义遵循 `mars-hpcc-dev-runtime` 的 `behavior-and-sync.md`。
+- **数据布局**：hcBLAS/hcDNN 等为**列主序**（column-major，BLAS 惯例）；用行主序数据要按转置规则换算（hcBLAS 文档「数据布局」一节）。
+- **内存**：矩阵/张量需先在设备内存分配（`hcMalloc`），结果传回主机用 `hcMemcpy`；许多文档示例用 `hcMallocManaged`（托管内存）。
+- **精度/类型**：支持 `half`、`bfloat16`、`int8` 等（视库与版本）；`hcblas<t>` 中 `<t>` 为 s/d/c/z 或 half 等类型前缀。
+- **错误码**：各库有独立状态枚举（`hcblasStatus_t`、`hcsparseStatus_t`、`HCSOLVERIT_RC` 等），不要当 `hcError_t` 用。
+- **示例**：每个手册都有 "Hello <lib>" 起步代码与安装/卸载/环境变量章节，先看各自的 `references/<lib>.md` 概述与大纲。
+
+## 各库要点速记
+
+### hcBLAS（`references/hcblas.md`）
+- 结构：`[Helper]`、`[Level1]`、`[Level2]`、`[Level3]`、`[BLAS-Like]`；含 batched 与 strided-batched 版本。
+- BLAS-Like 扩展：`hcblas<t>geam`、`dgmm`、`getrfBatched`、`getrsBatched`、`getriBatched`、`matinvBatched`、`geqrfBatched`、`gelsBatched`、`tpttr`、`trttp`、`hcblasGemmEx`、`hcblasGemmBatchedEx`、`hcblasGemmStridedBatchedEx`、`hcblasCsyrkEx`、`hcblasCsyrk3mEx`、`hcblasCherkEx`、`hcblasCherk3mEx`、`hcblasNrm2Ex`、`hcblasAxpyEx` 等。
+- 数据类型：`hcblasHandle_t`、`hcblas_int`、`hcblas_stride`、`hcblas_half`、`hcComplex`、`hcDoubleComplex`、`hcblasStatus_t`、`hpccDataType_t`、`hcblasOperation_t`、`hcblasFillMode_t`、`hcblasDiagType_t`、`hcblasSideMode_t`、`hcblasPointerMode_t`、`hcblasAtomicsMode_t`、`hcblasGemmAlgo_t`、`hcblasMath_t`。
+- 成败判断用 `hcblasStatus_t == HCBLAS_STATUS_SUCCESS`；按文档「Hello hcBLAS」顺序：create handle → set stream → 准备设备数据 → 调用 → 取回。
+
+### hcDNN（`references/hcdnn.md`）
+- 头文件分工：`hcdnn.h` 汇总；`hcdnn_ops_infer.h` / `hcdnn_ops_train.h` / `hcdnn_cnn_infer.h` / `hcdnn_cnn_train.h` / `hcdnn_adv_infer.h` / `hcdnn_adv_train.h`。
+- 类型：不透明描述符指针（`hcdnnTensorDescriptor_t`、`hcdnnFilterDescriptor_t`、`hcdnnConvolutionDescriptor_t`、`hcdnnPoolingDescriptor_t`、`hcdnnActivationDescriptor_t`、`hcdnnDropoutDescriptor_t`、`hcdnnRNNDescriptor_t`、`hcdnnCTCLossDescriptor_t`、`hcdnnReduceTensorDescriptor_t`、`hcdnnOpTensorDescriptor_t`、`hcdnnLRNDescriptor_t`、`hcdnnSpatialTransformerDescriptor_t`、`hcdnnTensorTransformDescriptor_t` 等）；枚举如 `hcdnnActivationMode_t`（`HCDNN_ACTIVATION_SIGMOID/RELU/TANH/CLIPPED_RELU`…）。
+- 文档体量最大（499 个 API 符号），需要具体算子时按 `references/hcdnn.md` 的符号索引 grep 定位，或到原 docx 查。
+
+### hcFFT（`references/hcfft.md`）
+- 类型：`hcfftHandle`、`hcfftReal`(float)、`hcfftDoubleReal`、`hcfftComplex`、`hcfftDoubleComplex`、`hcfftLibraryPropertyType`；辅助 `hcComplex`/`hcDoubleComplex`。
+- 流程：`hcfftPlan1d/2d/3d`→`hcfftExecC2C/R2C/C2R/Z2Z/...`→`hcfftDestroy`；文档亦有 `hcfftEstimate1d/2d`（plan 估算）。
+
+### hcRAND（`references/hcrand.md`）
+- 生成器：XORWOW、MRG32k3a、MTGP32、Philox_4x32_10；概念：Seed / Offset / Order；分布示例。
+- 主机 API（`hcrand.h`）创建/销毁/设置生成器、生成；设备 API（`hcrand_kernel.h`，如 `hcrand_init`、`hcrand_uniform`/`hcrand_normal` 等）在 kernel 内使用；需链接 `libhcrand.so`。
+
+### hcSOLVER（`references/hcsolver.md`）
+- 两大模块：`hcsolverDN`（单 GPU 稠密：LU/QR/SVD/LDLT/三角求解/特征值等，含 legacy 与新式两套 API）与 `hcsolverSP`（稀疏 QR）；`hcsolverMG` 多 GPU **当前版本不支持**。
+- 基于 hcBLAS + hcSPARSE；异步执行；命名约定与库属性、`hcsolverDnCreateParams`/`DestroyParams`/`SetAdvOptions` 等。
+- 模板占位 API：`hcsolverDn<T1><T2>gesv/gels/...`（按数据类型实例化）。
+
+### hcSolverIT（`references/hcsolverit.md`）
+- 迭代求解器/预条件子（AMGX 风格）：AMG（经典/聚合，循环 CG/CGF/F/V/W）、松弛（Gauss-Seidel/Jacobi 及其变体）、Chebyshev、Krylov（CG/GMRES 及变体）、不完全 LU、PCG 等。
+- 接口：`HCSOLVERIT_initialize()`、`HCSOLVERIT_finalize()`、`HCSOLVERIT_initialize_plugins()`、`HCSOLVERIT_finalize_plugins()`、`HCSOLVERIT_get_api_version()`、`HCSOLVERIT_get_error_string()`、`HCSOLVERIT_get_build_info_strings()`、`HCSOLVERIT_Mode`、`HCSOLVERIT_RC`、`HCSOLVERIT_SOLVE_STATUS` 等；完整列表见摘要符号索引（99+ 个 `HCSOLVERIT_*`/`amgx*` 符号）。
+
+### hcSPARSE（`references/hcsparse.md`）
+- 格式：COO、CSR、CSC、BSR、BSRX + 稠密；索引基准（0-based）；`hcsparseStatus_t`。
+- 功能类：辅助/转换/BLAS1/2/3/预处理/重排序/矩阵操作/泛型；`hcThomas` 三角求解。
+
+### hcCUB / hcThrust / hcEigen
+- 均为模板/头文件库（类似 CUB/Thrust/Eigen 在 CUDA 生态的位置），包含 Warp/Block/Device 级原语或算法/迭代器；hcEigen 要 `#define EIGEN_USE_GPU` 后再包含头文件；详见各自摘要（hcCUB 含 33+ 个 `cub::*` 类、hcThrust 含 269 个 `thrust::*` 符号）。
+
+### hcFaiss / hcDF / hcJPEG / hcPy
+- **hcFaiss**：Faiss 的 HTHPCC 实现，支持 IVF/LSH/PQ/HNSW 索引与 Python/C++ 接口；编译需要 OpenBLAS 注意（coredump FAQ）；文档有 "Common problems / 环境变量设置" 章节。
+- **hcDF**：DataFrame on GPU（pandas 风格 API），含 `hcdf` Python 包、hcDF-c C++、Dask-hcDF；常见问题：numbax 报错、pyarrow 版本依赖、glibc 版本配套。
+- **hcJPEG**：JPEG 编解码 GPU 加速；解码输入主机内存、输出设备内存；支持自定义分配器接口；多 GPU 支持；API 如 `hcjpegGetProperty()`、`hcjpegGetHpccrtProperty()` 等（53 个 `hcjpeg*` 符号）。
+- **hcPy**：NumPy 兼容 GPU 数组库；概念：N 维数组基础、当前设备、当前流、数据传输、CPU/GPU 无关代码、用户自定义 kernel（Elementwise/Raw/ReductionKernel）；文档示例 `import cupy as cp`（见 `references/hcpy.md` 与原文确认模块名）。
+
+## 真机校准（3.10.2.6，/opt/hpcc 实测安装清单）
+
+- 真机已安装的库（`/opt/hpcc/lib`）：`libhcblas.so`（HCBLAS 1.0）、`libhcdnn.so`（HCDNN 1.1.1）、`libhcfft.so`（HCFFT 1.0.0）、`libhcrand.so`（HCRAND 1.0.0）、`libhcsolver.so`（HCSOLVER 1.0.0）、`libhcsolverIt.so`、`libhcsolverMg.so`、`libhcsparse.so`、`libhcjpeg.so`、`libhctensor.so`、`libhctlassEx.so`、`libhcpti.so`、`libhcblasLt.so`。
+- 头文件：`/opt/hpcc/include/{hcblas,hcdnn,hcdnnLt,hcfft,hcrand,hcsolver,hcsolverIt,hcsparse,hccub,hcjpeg,hcpti,hctensor,hctlass,hctlassEx,hcflashinfer,hcmpp,hckl}` 以及 `cub/`、`cute/`、`thrust/`。
+- **本轮真机安装包中未找到**：`hcFaiss`、`hcEigen`、`hcDF`、`hcPy` 的库或头文件目录（`/opt/hpcc/include` 无 `hcfaiss`/`hceigen`/`hcdf`/`hcpy`；`/opt/hpcc/lib` 无对应 `.so`）。对应 `references/hcfaiss.md`、`hceigen.md`、`hcdf.md`、`hcpy.md` 仍为手册摘要，使用前需确认这些组件是否单独提供/另行安装。
+- `hcsolverMG`：`libhcsolverMg.so` 在真机存在，但手册称当前版本多 GPU 求解不支持，是否可用需实测。
+- 编译/链接在真机进行：`htcc -x hpcc ... --hpcc-path=/opt/hpcc`；本机（Windows）无法运行这些库。
+
+## 常见坑
+
+1. 行主序/列主序：BLAS/hcDNN 默认列主序，直接按行主序传参会算错，需要转置参数或转置数据。
+2. 状态码与 `hcError_t` 混淆：库均返回自己的状态类型（`hcblasStatus_t`/`hcsparseStatus_t`/`HCSOLVERIT_RC` 等）。
+3. 忘记流同步：库调用是异步的（在当前流排队），读取结果前要 `hcStreamSynchronize`/`hcDeviceSynchronize`。
+4. 句柄与数据生命周期：先 create handle，用后 destroy；设备指针要 `hcFree`。
+5. `hcsolverMG` 当前版本不支持（想多 GPU 求解需自行拆分或改用其他方案）。
+6. hcEigen 未定义 `EIGEN_USE_GPU` 会走 CPU 路径（编得过但没用到 GPU）。
+7. hcPy 的模块导入名（`cupy` vs `hcPy`）和 wheel 版本要与 Python 版本匹配（手册列有 3.8/3.10 等配套）。
+8. 本机 Windows 无法编译/运行这些库，需真机 Linux + `/opt/hpcc`。

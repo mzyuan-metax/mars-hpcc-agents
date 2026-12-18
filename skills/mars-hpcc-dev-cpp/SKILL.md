@@ -1,0 +1,142 @@
+---
+name: mars-hpcc-dev-cpp
+description: Mars HTHPCC C++ 编程指南（设备端语言扩展与 Cooperative Groups）。覆盖 __global__/__device__/__host__ 执行空间、__device__/__constant__/__shared__/__managed__ 存储空间、half/bfloat16/向量类型、内置变量、内存栅栏与同步、数学/内建/原子/warp 函数、纹理、异步拷贝 memcpy_async、assert/trap/printf、执行配置 <<<>>>、launch bounds、#pragma unroll、内联汇编，以及协作组（thread_block/grid_group/tile/partition/sync/reduce/scan）。触发词：__global__、__shared__、__syncthreads、warpSize、atomicAdd、cooperative_groups、tiled_partition、memcpy_async、launch bounds、HTHPCC C++。
+---
+
+# mars-hpcc-dev-cpp —— HTHPCC C++ 语言扩展与协作组
+
+> 源：《X 系列通用计算 GPU HTHPCC C++ 编程指南》CN_V04（`references/cpp-guide.md` 有概述/大纲/符号索引）。
+> **重要**：该 docx 的提取文本中双下划线被 Word 排版吞掉（例如正文写成 `global`、`device`、`syncthreads`、`launch_bounds`）。实际源码标识符与 CUDA C++ 一致：`__global__`、`__device__`、`__host__`、`__shared__`、`__constant__`、`__managed__`、`__syncthreads()`、`__syncwarp()`、`__launch_bounds__()`、`__restrict__`、`__ldg()` 等，以 `htcc` 与头文件为准。
+
+## 与 CUDA C++ 的关系
+
+HTHPCC C++ 是 C++ 的最小扩展集（`__global__/__device__/__host__`、`__shared__`、`<<<>>>`、内置变量、数学/原子/warp 原语、Cooperative Groups），命名空间前缀由 `cuda*` 换成 `hc*`；**waveSize = 64**（不是 32）。源文件含扩展语法必须用 `htcc` 编译。
+
+## 一、执行空间标识符
+
+| 标识符 | 语义 | 约束 |
+|---|---|---|
+| `__global__` | kernel 函数：设备端执行，可被 host 调用、也可被 device 调用 | **返回类型必须 void**；不能是类成员函数；默认调用异步 |
+| `__device__` | device 函数：设备端执行，只能被 `__device__`/`__global__` 调用 | 与 `__global__` 不能同时修饰同一函数 |
+| `__host__` | host 函数：主机端执行，只能被 host 调用 | 与 `__global__` 不能同时用；**`__device__` + `__host__` 可同时使用**（双端编译） |
+| 宏 `HPCC_ARCH` | 区分 host/device 编译路径（对应 CUDA 的 `__CUDA_ARCH__`） | 未定义时按 host 编译；不可依赖未定义行为 |
+
+- `__noinline__` / `__forceinline__` 控制内联（与 CUDA 同名）。
+
+## 二、变量存储空间标识符
+
+| 标识符 | 存储空间 / 作用域 | 要点 |
+|---|---|---|
+| `__device__` | 全局内存（设备侧）；可带常量数组 | 全局唯一，kernel 间共享；可被 host API `hcMemcpyToSymbol`/`hcMemcpyFromSymbol` 读写 |
+| `__constant__` | 常量内存，只读 | 主机端写入（`hcMemcpyToSymbol`），设备端只读；全局可见 |
+| `__shared__` | 线程块内共享内存（WSM） | 块内线程可见；静态或 `extern __shared__` 动态（启动时 `sharedMemBytes` 指定） |
+| `__managed__` | 托管（统一）内存 | 可由 host 与 device 直接访问，由统一内存系统迁移；需要设备支持 |
+
+## 三、内置类型与向量类型
+
+- **半精度**：`half`、`half2`（IEEE 754 binary16 语义、指数编码、转换/算术/比较/数学函数齐全）；**bfloat16**：`hpcc_bfloat16`、`hpcc_bfloat162`（`hpcc_bfloat162` 与 `hpcc_bfloat16` 的关系同 half2/half）。
+- 支持 bfloat16 的算术、比较、精度转换与数据移动、数学函数。
+- **内置向量类型**：`char/short/int/long/longlong/float/double` 的向量（如 `float2/float4/int4` 等）以及 `dim3`（3 维维度类型，用于 grid/block 配置）。
+
+## 四、内置变量
+
+`gridDim`、`blockIdx`、`blockDim`、`threadIdx`、`warpSize`（X 系列 GPU 为 **64**）。
+
+## 五、同步与内存序
+
+| 类别 | 函数（文档写法） |
+|---|---|
+| 线程块/束内同步 | `syncthreads()`（= `__syncthreads`）、`syncwarp()`（= `__syncwarp`） |
+| 内存栅栏（Memory Fence） | `threadfence()`、`threadfence_block()`、`threadfence_system()`（文档「Memory Fence 函数」章节） |
+| 系统/设备同步（主机 API） | `hcDeviceSynchronize`、`hcStreamSynchronize`、`hcEventSynchronize` |
+| 组内同步 | `g.sync()`、`cooperative_groups::sync(g)`（见下） |
+
+## 六、数学、内建与特化函数（指南第 1.8 / 1.9 等节）
+
+- 单精度/双精度数学函数、整数型数学函数；单/双精度 intrinsic（如 `__sinf`/`__expf` 类快速intrinsic，文档按单/双精度与整数分类）；类型转换 intrinsic；SIMD intrinsic。
+- **半精度/bf16 函数族**：half/half2 与 bfloat16/bfloat162 的算术、比较、转换与数据移动、数学函数（数量很大，按类型分节）。
+- **Warp 级**：`Warp Vote`（ballot/any/all）、`Warp Shuffle`（`shfl*` 系列）、`Warp Reduce`、`Warp Match`（`match_*`）、`Nanosleep`（`nanosleep`）、**Warp matrix（`wmma` 类矩阵片段 API）**。
+- **Texture 函数**：Texture Object API（`tex1Dfetch()`、`tex1D()` 等）与 Texture Reference API；只读数据缓存区加载函数（`__ldg` 风格）；使用缓存提示的加载/存储函数。
+- **时间函数**：`clock()`/`clock64()` 类。
+- **Atomic 函数**：算术 `atomicAdd/atomicSub/atomicExch/atomicMin/atomicMax/atomicInc/atomicDec/atomicCAS`；位运算 `atomicAnd/atomicOr/atomicXor`；`atomicAdd_system` 等系统级变体。
+- **地址空间谓词**：`isGlobal()`、`isShared()`、`isLocal()`；**地址空间转换**：`cvta_generic_to_global/shared/constant/local()` 与反向 `cvta_*_to_generic()`。
+- **Alloca**：`alloca()`。
+- **编译器优化提示**：`builtin_assume_aligned()`、`builtin_assume()`、`assume()`、`builtin_expect()`、`builtin_unreachable()`（有使用限制）。
+
+## 七、异步数据拷贝（1.25）
+
+- `memcpy_async` API（配合 `cooperative_groups::memcpy_async` / barrier 使用）；对比"没有 memcpy_async"的写法，以及流水线/双缓冲场景（与 `pipeline` 相关的 async copy）。
+- 约束与语义见指南 1.25 各小节（源/目标地址空间、对齐、barrier 完成语义）。
+
+## 八、断言、Trap、调试辅助
+
+| 函数 | 用途 |
+|---|---|
+| `assert()` | 设备端断言（失败触发 trap/打印） |
+| `trap()` | 主动触发 trap（调试/不可恢复错误） |
+| `breakpoint()` | 调试断点 |
+| 格式化输出 | `printf`-风格设备端输出；Format Specifiers 支持与限制、示例（同一 wave 内 64 线程顺序打印，wave 之间顺序不保证） |
+
+## 九、动态 Global 内存操作（1.30）
+
+- 设备端堆分配（`malloc`/`new`/`free`）；与 host 内存交互的 API；**Per-Thread 分配** 与 **Per-Block 分配** 模式及示例；受 `hcLimitMallocHeapSize` 限制（见 `mars-hpcc-dev-runtime` 的 `dynamic-parallelism.md`）。
+
+## 十、执行配置与编译提示
+
+- 启动语法：`kernel<<<gridDim, blockDim, sharedMemBytes, stream>>>(args...)`；`gridDim`/`blockDim` 可为 `dim3`。
+- **Launch Bounds（启动边界）**：`__launch_bounds__(maxThreadsPerBlock, minBlocksPerMultiprocessor)` 告知编译器每块最大线程数/每 SM 最少块数，影响寄存器分配。
+- **`#pragma unroll`**：循环展开提示（可带展开因子）。
+- **内联汇编**：支持（有约束，见指南 1.34）。
+- **C++ 语言支持**：C++98/11/14/17 及之后标准支持状态（末尾章节给出各标准特性支持表；如 `memcpy_async`/`reduce`/`scan` 需 C++11 及以上，`htcc --std=c++11`）。
+
+## 十一、Cooperative Groups（第 2 章）
+
+头文件：`#include <cooperative_groups.h>`，命名空间 `cooperative_groups`（常 `namespace cg = cooperative_groups;`）。需 `htcc` 正常编译；使用 `memcpy_async/reduce/scan` 且 host 编译器默认方言低于 C++11 时加 `--std=c++11`。
+
+### 组类型
+| 类别 | 类型 / 获取方式 |
+|---|---|
+| 隐式组 | `thread_block`（`this_thread_block()`）、`grid_group`（`this_grid()`）、`multi_grid_group`（多设备协同启动时 `this_multi_grid()`） |
+| 显式组 | `thread_block_tile<N>`（`tiled_partition<N>(group)`，编译期 tile 大小）、`coalesced_group`（`coalesced_threads()`） |
+| 动态划分 | `tiled_partition(group, tileSize)`（运行期）、`labeled_partition(group, label)`、`binary_partition(group, predicate)` |
+
+- 隐式组句柄创建是集体操作：所有线程都要参与，且不要在分支内创建（可能死锁/数据损坏）；建议在内核早期统一创建并全程使用。
+- 专门化的 group 编译优化更好（通用 `thread_group` 损失优化）。
+
+### 组操作
+| 操作 | 接口 |
+|---|---|
+| 同步 | `g.sync()`、`cooperative_groups::sync(g)`、`thread_block::sync()`（等价 `__syncthreads` 语义，粒度=块/束/组）；grid 级 `grid.sync()`；多设备 `multi_grid.sync()` |
+| 查询 | `g.size()`、`g.thread_rank()`、`g.is_valid()`；block 组另有 `g.thread_index()`（blockIdx 等价）、`g.group_index()`、`g.group_dim()`、`g.dim_threads()` |
+| 数据移动 | `cooperative_groups::memcpy_async(group, dst, src, size, alignment)` + `wait(group)`；`memcpy_async` 配合 barrier |
+| 集体算法 | `reduce(group, ...)`、`reduce_sum(group, ...)`、`scan`/`inclusive_scan`/`exclusive_scan`、`reduce_sum`（runtime 指南示例里出现 `reduce_sum(g, temp, my_sum)`） |
+| 划分 | `tiled_partition<32>(g)`、`tiled_partition(g, n)`、`labeled_partition(g, label)`、`binary_partition(g, pred)` |
+| 低层硬件加速 | `thread_block_tile` 内置 shuffle（`shfl_down` 等） |
+
+- 网格级同步必须用 **协作启动**：`hcLaunchCooperativeKernel`（运行时 API，见 `mars-hpcc-dev-runtime`）；跨设备用 `hcLaunchCooperativeKernelMultiDevice`。
+- 同步/集体操作要求组内所有线程都到达同一调用点，注意分支一致性。
+
+## 真机校准（3.10.2.6 / 2×Mars X201）
+
+- 编译命令 `htcc -x hpcc -offload-arch native <src.cpp> -o <out> --hpcc-path=/opt/hpcc`（先 `source /etc/profile.d/hpcc.sh`）实测可用；`vectorAdd`、`dynamicParallelism` 样例均编译运行通过。
+- 设备端 kernel 内读取 `warpSize` 实测返回 **64**（`hcDeviceProp.warpSize == waveSize == 64`、`hcDeviceAttributeWarpSize == 64`）；`<<<grid, block, shmem, stream>>>` 与 `blockIdx/threadIdx` 语义工作正常。
+- 真机 `hcGetDeviceProperties().arch.hasDynamicParallelism == 0`，但 `dynamicParallelism` 样例（kernel 内 `child<<<...>>>(...)`）实际运行输出 `dynamic parallelism test passed`：**不要用该 arch 位判断动态并行是否可用**，以实测为准。
+- X201 关键规格：104 个 MP、CC 10.0、每块共享内存 64 KiB、每块最多 1024 线程、每 SM 最多 2048 线程、每块寄存器 131072。
+- 真机头文件 `/opt/hpcc/include/hcr/*.h`；`half`/`bfloat16`/`fp8` 相关类型头文件在 `/opt/hpcc/include/common/`（`hpcc_fp16.h`、`hpcc_bfloat16.h`、`hpcc_fp8.h`）。
+
+## 常见坑
+
+1. `__global__` 函数返回非 void / 写成类成员函数 → 编译错误。
+2. 在 `if` 分支里创建隐式组句柄或调用 `sync()` → 死锁或未定义行为。
+3. 把 `__shared__`/私有地址传给子内核或异步 memcpy（动态并行）→ 未定义；用 `isGlobal()` 检查。
+4. 以为 wave 是 32 → 块大小/束内操作按 64 设计（`warpSize`/`waveSize=64`）。
+5. 忘记 `__syncthreads()`：`__shared__` 写后读跨线程需要同步；共享内存声明 `extern __shared__` 时启动配置要传动态共享内存字节数。
+6. `__constant__` 在设备端写入/运行中修改 → 非法；必须先主机写入。
+7. `__launch_bounds__` 过紧导致寄存器溢出/编译失败；先看 `hcFuncGetAttributes` 的寄存器/共享内存占用。
+8. 文本提取丢下划线是文档转换产物，不要按提取文本里的无下划线写法编码。
+
+## 与其它 skills 的配合
+
+- 运行时 API 签名/语义/枚举：`mars-hpcc-dev-runtime`
+- 库函数：`mars-hpcc-dev-libraries`；集合通信：`mars-hpcc-dev-hccl`
+- 性能剖析工具：`mars-hpcc-dev-profiling`

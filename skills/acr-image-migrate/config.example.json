@@ -1,0 +1,22 @@
+{
+  "server": {
+    "host": "你的阿里云服务器公网IP",
+    "port": 22,
+    "username": "root",
+    "password": "SSH登录密码",
+    "key_file": "",
+    "timeout": 30
+  },
+  "acr": {
+    "registry_public": "registry.cn-shanghai.aliyuncs.com",
+    "registry_vpc": "registry-vpc.cn-shanghai.aliyuncs.com",
+    "namespace": "insi-tech",
+    "username": "ACR账户",
+    "password": "ACR固定密码"
+  },
+  "private": {
+    "registry": "pub-registry1.metax-tech.com",
+    "username": "私有仓库账户",
+    "password": "私有仓库密码"
+  }
+}
