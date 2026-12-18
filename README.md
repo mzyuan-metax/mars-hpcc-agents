@@ -22,7 +22,9 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 **方式二：提示词**（复制给 Agent 平台）
 
 ```text
-克隆 github.com/mzyuan-metax/mars-hpcc-agents，把 skills/ 下的 mars-hpcc-* 和 mars-metax-* 目录复制到 ~/.dsh/skills/，新会话生效。
+克隆 github.com/mzyuan-metax/mars-hpcc-agents
+把 skills/ 下的 mars-hpcc-* 和 mars-metax-* 目录复制到 ~/.dsh/skills/
+新开会话生效
 ```
 
 共安装 14 个技能，清单见 [skills/README.md](skills/README.md)。
