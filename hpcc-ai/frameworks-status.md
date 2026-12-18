@@ -85,16 +85,17 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - **MARS_SOURCE_REBUILD_LIST.md**：41 包源码重编清单，构建波次 S0 底座→S6 镜像。
 - **hcoplib-work**：hcoplib 0.4.17 线源码（vLLM/SGLang/LMDeploy 推理算子库，abi3）。
 
-## 5. 下轮迭代待办（汇总自各状态文档）
+## 5. 待办清单（2026-12-18 状态）
 
-1. **S2 批次进行中**（S2_BATCH_NOTES.md）：fa-subs（4 子包 wheel）、fa3（hopper 缺口分析）、
-   mamba-ssm 2.2.4、flash-moba 2.0.0、flash-prefill 1.0。
-2. **vllm 0.30 线收尾**：分支重推决策、GitHub Release、0.32 线是否同修、生成循环 e2e、镜像。
-3. **发布确认补账**（✅ 12-18 已核实）：13 个仓库 Release 确认——hcoplib v0.4.17、
-   causal-conv1d v1.7.0、fast-hadamard v1.1.0、block-sparse-attn v0.0.2（含 wheel）、
-   flash-attention v2.6.3（含 wheel）、apex v0.1、torchvision v0.25.0、torchaudio v2.4.1、
-   triton v3.9.0/v3.6.0、tileops v0.1.0、tvm v0.27.0/v0.18.0、vLLM-mars v0.35.0/v0.32.0、
-   tilelang v0.1.13。**遗留缺口**：sglang 无 Release 对象（仅 tag）；causal-conv1d/fast-hadamard
-   Release 无 wheel 附件；vllm-mars 镜像 manifest 缺失（重推需重建镜像）。
+**已完成（本会话）：**
+- ~~发布确认补账~~：13 个仓库 Release 已核实（见 §1 表与 §3.7）；
+- flash-kda 决策留档：结构性不兼容定论已记录（§1 表）。
+
+**实施类待办（记录移交，非经验性会话执行）：**
+1. **S2 批次**：fa-subs（4 子包 wheel）、fa3（缺口分析已完成，见 flash-attn-3-mars-work/FA3_GAP_ANALYSIS.md）、
+   mamba-ssm 2.2.4、flash-moba 2.0.0、flash-prefill 1.0——四路均停在上游克隆未转换。
+2. **vllm 0.30 线收尾**：分支重推决策（修复树 vs 01d2695）、GitHub Release、0.32 是否同修、
+   生成循环 e2e、镜像重建重推（本地无镜像、离线 tar 缺失）。
+3. **发布遗留缺口**：sglang 补 Release 对象、causal-conv1d/fast-hadamard 补 wheel 附件。
 4. **镜像依赖重建**：按 MARS_SOURCE_REBUILD_LIST 波次推进（41 包，18 个需上游重建）。
-5. **flash-kda 决策留档**：结构性不兼容已定论（不发布），后续若做=htcore 原生重写立项。
+5. **pytorch-mars P2 清理提交**：本地 `790de7d4`（分支 2.13，已验证）待推送决策。

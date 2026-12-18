@@ -70,3 +70,11 @@ cp -a <技能名> ~/.dsh/skills/
 - 坑点条目：现象 / 根因 / 处置 / 实证来源（四要素齐全才可入库）；
 - 迭代记录：版本号 + 状态（✅/🔄/⏸）+ 关键产物 + 遗留问题；
 - 可固化为规则/脚本的经验 → 升级为技能，文档留指针。
+
+## 7. 发布核实方法（约定）
+
+- **GitHub Release 核实**：`GET /repos/<org>/<repo>/releases` 查 Release 对象与 assets（wheel 附件）；
+  `GET .../tags` 查 tag。仓库名以 git remote 为准（曾有 flash-attn-mars vs flash-attention-mars 类拼写陷阱）；
+- **镜像发布核实**：`docker manifest inspect <image>`——crane/push 日志止于 blob 上传不代表成功，
+  registry 无 manifest 即推送未完成；
+- **状态文档时效**：快照类文档（PLAN/STATUS/README 快速状态）在里程碑变更时同步刷新，过期快照须标注。

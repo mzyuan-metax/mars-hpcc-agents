@@ -30,7 +30,8 @@
 - **必须边界感知**：盲替换会伤自然词（`Obamacare→Obahpccre` 真实事故）、tokenizer 词表、
   `mxn` 矩阵术语。规则分 exact/camel/prefix 三类，长串优先。
 - **DNR 清单常驻**：`cuda/cucc/sm_80/threadIdx/__device__` 等 CUDA 兼容语义两栈共用，永不替换；
-  `MX_SCALE`/`dsml` 等非厂商 token 不替换。
+  `MX_SCALE`/`dsml` 等非厂商 token 不替换；**行业标准格式名也不替换**——`MX`（OCP microscaling，
+  如 MXFP4/quack `mx_utils`）是格式标准术语非厂商 token（pytorch-mars 2.13 教训：误改 `ht_utils`，P2 回退）。
 - **verify + 人工审查**：替换后跑残留扫描，已知误报逐条确认；全大写 `MC_*/MX_*` 宏需人工过。
 
 ## 4. 验证门禁范式（框架移植）
