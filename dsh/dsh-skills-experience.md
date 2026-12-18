@@ -104,9 +104,10 @@ description: <一句话定位：做什么 + 管线概要 + 关键产出>。触�
 `mars-hpcc-dev-*` = 平台开发知识库（与迁移工具链分开）。
 
 **遗留问题（已于 2026-12-18 处置）**：新旧 5 对技能曾同时装在 `~/.dsh/skills/`，
-触发词完全相同，造成选择噪音。已从 `~/.dsh/skills/` 移除 5 个旧技能（19→14，
-本仓库 skills/ 保留存档），并同步修复依赖：`~/.local/bin/maca2hpcc` 入口重定向到
-`mars-hpcc-convert/scripts/migrate.py`、`mars-hpcc-vllm` 正文旧路径 `~/.dsh/skills/mars` 已修正。
+触发词完全相同，造成选择噪音。已从 `~/.dsh/skills/` 移除 5 个旧技能（19→14）；
+仓库工作区同样只保留现行技能，旧版需要时从 git 历史恢复。并同步修复依赖：
+`~/.local/bin/maca2hpcc` 入口重定向到 `mars-hpcc-convert/scripts/migrate.py`、
+`mars-hpcc-vllm` 正文旧路径 `~/.dsh/skills/mars` 已修正。
 
 ## 4. hpcc 适配规则体系要点（技能群的核心知识）
 

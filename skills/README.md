@@ -2,25 +2,22 @@
 
 本目录是 DSH 技能包（`~/.dsh/skills/` 的 git 存档）的权威存储。每个子目录一个技能。
 
-## 技能清单（19 个，2026-12-18）
+## 技能清单（14 个，2026-12-18）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
-| 技能 | 状态 | 用途 |
-|---|---|---|
-| `mars-hpcc-convert` | ✅ 现行 | 通用 maca→hpcc 符号替换 CLI（scan/apply/verify），规则表驱动 |
-| `mars-hpcc-vllm` | ✅ 现行 | vLLM 专属迁移管线：规则表+边界感知转换+孤儿分支发布约定 |
-| `mars-hpcc-torch` | ✅ 现行 | 框架级（PyTorch 范式）移植方法论 S1~S7 + 验证门禁 |
-| `mars-metax-vllm` | ✅ 现行 | 上游适配：vLLM 官方 → vLLM-metax（沐曦侧） |
-| `mars-hpcc-offline-build` | ✅ 现行 | 离线真卡机 venv 编译 + 真卡功能测试 |
-| `mars-metax-docker-image` | ✅ 现行 | 阿里云 ACR 镜像迁移（SSH 调度 + 命名规则 + 留痕） |
-| `maca2hpcc` | ⚠️ 旧版 | 被 `mars-hpcc-convert` 取代，仅存档 |
-| `mars` | ⚠️ 旧版 | 被 `mars-hpcc-vllm` 取代，仅存档 |
-| `metax` | ⚠️ 旧版 | 被 `mars-metax-vllm` 取代，仅存档 |
-| `offline-hpcc-build` | ⚠️ 旧版 | 被 `mars-hpcc-offline-build` 取代，仅存档 |
-| `acr-image-migrate` | ⚠️ 旧版 | 被 `mars-metax-docker-image` 取代，仅存档 |
+| 技能 | 用途 |
+|---|---|
+| `mars-hpcc-convert` | 通用 maca→hpcc 符号替换 CLI（scan/apply/verify），规则表驱动 |
+| `mars-hpcc-vllm` | vLLM 专属迁移管线：规则表+边界感知转换+孤儿分支发布约定 |
+| `mars-hpcc-torch` | 框架级（PyTorch 范式）移植方法论 S1~S7 + 验证门禁 |
+| `mars-metax-vllm` | 上游适配：vLLM 官方 → vLLM-metax（沐曦侧） |
+| `mars-hpcc-offline-build` | 离线真卡机 venv 编译 + 真卡功能测试 |
+| `mars-metax-docker-image` | 阿里云 ACR 镜像迁移（SSH 调度 + 命名规则 + 留痕） |
 
-> ⚠️ 旧版技能与新技能触发词相同，**不要同时安装**；本机 `~/.dsh/skills/` 建议移除旧版。
+> 更名历史：`maca2hpcc`→`mars-hpcc-convert`、`mars`→`mars-hpcc-vllm`、`metax`→`mars-metax-vllm`、
+> `offline-hpcc-build`→`mars-hpcc-offline-build`、`acr-image-migrate`→`mars-metax-docker-image`。
+> 旧版目录已删除，需要时从 git 历史恢复（初始提交 929e8fe）。
 
 ### 平台开发知识库（mars-hpcc-dev-*，Mars X201 / HTHPCC 3.10.2.6 真机校准）
 
@@ -38,17 +35,9 @@
 ## 安装方法（DSH）
 
 ```bash
-# 安装全部现行技能（跳过旧版存档）
 git clone git@github.com:mzyuan-metax/mars-hpcc-agents.git
-cd mars-hpcc-agents/skills
-for s in mars-hpcc-convert mars-hpcc-vllm mars-hpcc-torch mars-metax-vllm \
-         mars-hpcc-offline-build mars-metax-docker-image \
-         mars-hpcc-dev-overview mars-hpcc-dev-runtime mars-hpcc-dev-cpp \
-         mars-hpcc-dev-frameworks mars-hpcc-dev-hccl mars-hpcc-dev-libraries \
-         mars-hpcc-dev-apps mars-hpcc-dev-profiling; do
-  cp -a "$s" ~/.dsh/skills/
-done
-# 新开会话生效；wsl 路径注意：Windows 侧访问 \\wsl$\... 或直接在本 WSL 内操作
+cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~/.dsh/skills/
+# 新开会话生效
 ```
 
 含凭据的技能（`mars-metax-docker-image`）安装后需自建 `config.json`：
