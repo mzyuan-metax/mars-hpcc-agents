@@ -6,7 +6,7 @@ Mars HTHPCC 生态的 Agent 技能与经验仓库：DSH 技能包存储、开发
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | DSH 技能包：14 个现行 + 5 个旧版存档 |
+| [`skills/`](skills/) | DSH 技能包（14 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |
@@ -15,20 +15,23 @@ Mars HTHPCC 生态的 Agent 技能与经验仓库：DSH 技能包存储、开发
 
 ## 安装（DSH）
 
+把技能包复制到 DSH 技能目录 `~/.dsh/skills/`，新开会话生效。
+
+**方式一：命令行**
+
 ```bash
 git clone git@github.com:mzyuan-metax/mars-hpcc-agents.git
 cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~/.dsh/skills/
 ```
 
-新开会话生效。skills/ 下的旧版（maca2hpcc、mars、metax、offline-hpcc-build、acr-image-migrate）仅为存档，不安装。
-
-**提示词版**（复制给 Agent 平台）：
+**方式二：提示词**（复制给 Agent 平台）
 
 ```text
 克隆 github.com/mzyuan-metax/mars-hpcc-agents，把 skills/ 下的 mars-hpcc-* 和 mars-metax-* 目录复制到 ~/.dsh/skills/，新会话生效。
 ```
 
-需要配置的技能：`mars-metax-docker-image` 安装后复制 `config.example.json` 为 `config.json` 填入真实配置（勿提交 git）。
+共安装 14 个技能，清单见 [skills/README.md](skills/README.md)。
+其中 `mars-metax-docker-image` 需补配置：复制其 `config.example.json` 为 `config.json` 填入真实凭据（勿提交 git）。
 
 ## 已支持的 AI 框架
 
