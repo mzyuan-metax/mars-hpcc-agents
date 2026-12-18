@@ -53,10 +53,12 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 |
 
-### Feature
+### Features
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
+| pytorch-mars 2.15.0 | PyTorch 主框架 | 更新中 |
+| vllm-omni-mars 0.34.0 / 0.35.0rc1 | vLLM Omni 多模态插件 | 更新中 |
 | flash-moba | FlashMoBA 注意力算子 | 更新中 |
 | mamba-ssm | Mamba 状态空间模型算子 | 更新中 |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 更新中 |

@@ -21,6 +21,7 @@
 | vllm_mars | 0.30.0 | ✅ 树含 5 处转换修复 | ✅ 真机构建 | ✅ 0.30 全栈探针 12/12、CLI rc=0、生成循环 e2e OK | ✅ 分支重推完成 v0.30.0-dev=3af142a；wheel +g3af142a（fa-release 12-18） |
 | vllm_omni_mars | 0.30.0+gabb79a | ✅ abb79a7 已推送 | ✅ 纯 Python wheel | ✅ 0.30 venv 探针 12/12、生成循环 e2e 通过 | omni-release/ |
 | vllm_omni_mars | 0.32.0+g128ac50 | ✅（新 commit 替换 1c80511） | ✅ wheel | ⛔ 探针被 host 版本错配阻断（需配套时代 host） | omni-release/ |
+| vllm_omni_mars | 0.34.0 / 0.35.0rc1 | 🔄 新版本线进行中（12-18 16:30 ls-remote 核实分支未建） | — | — | — |
 | sglang | 0.5.14 | ✅ 6f90b60（分支 0.5.14+main） | ✅ 纯 Python wheel | ✅ /generate 与 /v1/chat/completions 连贯稳定；triton 广度 16/16 maxdiff=0 | ✅ mzyuan-metax/sglang-mars tag v0.5.14（无 Release 对象，wheel 未挂附件） |
 | tilelang | 0.1.13 | ✅ f80f81a | ✅ USE_HPCC=1 源码构建 | ✅ 支撑 tileops 全套 | ✅ mzyuan-metax/tilelang-mars main+tag v0.1.13 |
 | tileops | 0.1.0 | ✅ 37451ea | ✅ | ✅ 真卡 271 passed/1 xfailed/1 xpassed | ✅ main+tag v0.1.0 |
@@ -72,6 +73,8 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
    `libmcruntime`→`libhcruntime`、`VLLM_METAX_*`→`VLLM_MARS_*` 49 处、`macamem`→`hcmem`）；
    0.30 全栈探针 12/12 全绿，**生成循环 dummy e2e 通过（OMNI030_E2E_OK）**；
    vLLM-omni-mars 0.30 线 abb79a7 已推送。剩余：GitHub Release、0.32 是否同修、镜像重建。
+   **新版本线**：vllm-omni-mars 0.34.0 / 0.35.0rc1 进行中（分支未建）；pytorch-mars 2.15.0
+   三方合并进行中（adapted-2.15-work + .compare-2.15）。
 3. **host 时代匹配是硬约束**：0.32 omni 栈骑 0.35 host 失败（`VllmConfig.use_v2_model_runner`
    不存在，vllm-core API 漂移，非转换缺陷）——omni 必须配时代一致的 host 独立 venv。
 4. **joy_image 回移植**：0.30 线必须保留（0.32 才进上游 PR #4112）；thinker capture patch 0.30 必需。
@@ -110,7 +113,8 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 **实施类待办（记录移交，非经验性会话执行；12-18 16:00 更新）：**
 1. **S2 批次**：fa-subs ✅ 已发布（v2.6.3 Release 重建为 5 附件）、flash-prefill ✅ 已发布（v1.0.0）；
    mamba-ssm 2.2.4、flash-moba 2.0.0 进行中（厂商 wheel 参照情报已送达）。
-2. **新方向（用户定调）**：flagtree-mars（侦察中）、llvm-mars（源码可得性排查）、
+2. **新版本线**：pytorch-mars 2.15.0（三方合并进行中）、vllm-omni-mars 0.34.0 / 0.35.0rc1（分支未建）。
+3. **新方向（用户定调）**：flagtree-mars（侦察中）、llvm-mars（源码可得性排查）、
    fa3-port（源码移植轨，厂商 wheel 为蓝图）、qwen_sparse_attn（排队立项评估）。
 3. **vllm 0.30 线**：已收尾（分支重推 3af142a + 生成循环 e2e 通过）；
    剩余 = GitHub Release、0.32 是否同修、镜像重建重推（本地无镜像、离线 tar 缺失）。
