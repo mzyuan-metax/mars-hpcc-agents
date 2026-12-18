@@ -1,6 +1,12 @@
 # mars-hpcc-agents
 
-Mars HTHPCC 生态的 Agent 技能与经验仓库：DSH 技能包存储、开发经验总结、AI 框架（xxx-mars）移植迭代记录。
+Mars HTHPCC 生态的 Agent 技能与经验仓库。
+
+仓库沉淀三类资产：
+
+- **Agent 技能**：14 个 DSH 技能，覆盖框架迁移、离线真卡构建、镜像迁移全流程与平台开发知识库，可通过下方提示词一键安装到 DSH；
+- **开发经验**：跨项目关键经验与坑点记录（编译链、命名替换、验证门禁、离线工程）；
+- **框架迭代记录**：PyTorch、vLLM、SGLang、Triton 及注意力/算子类库等 20+ AI 框架的移植历史、版本、产物与状态。
 
 ## 安装（DSH）
 
@@ -20,7 +26,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 ```
 
 共安装 14 个技能，清单见 [skills/README.md](skills/README.md)。
-其中 `mars-metax-docker-image` 需补配置：复制其 `config.example.json` 为 `config.json` 填入真实凭据（勿提交 git）。
 
 ## AI 框架
 
@@ -47,12 +52,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ### Feature
 
-| 框架 | 状态 |
-|---|---|
-| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) / flash-moba / mamba-ssm | 更新中 |
-| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | 更新中 |
-| flash-attn-3 | 计划中 |
-| flash-kda | 计划中 |
+| 框架 | 简要说明 | 状态 |
+|---|---|---|
+| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 更新中 |
+| flash-moba | FlashMoBA 注意力算子 | 更新中 |
+| mamba-ssm | Mamba 状态空间模型算子 | 更新中 |
+| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 更新中 |
+| flash-attn-3 | FlashAttention-3 | 计划中 |
+| flash-kda | FlashKDA 注意力算子 | 计划中 |
 
 wheel 版本戳约定：`+mars<HPCC SDK 版本>`（如 `+mars3.10.2.6`）。各框架移植/编译/测试/发布详情见 [hpcc-ai/frameworks-status.md](hpcc-ai/frameworks-status.md)。
 
