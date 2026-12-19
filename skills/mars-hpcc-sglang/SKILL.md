@@ -1,0 +1,80 @@
+---
+name: mars-hpcc-sglang
+description: 维护 sglang-mars 仓库（sgl-project/sglang 0.5.14 → Mars HTHPCC）：边界感知命名转换（mcoplib→hcoplib 等）、厂商专有 import try/except 守护、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装。
+---
+
+# mars-hpcc-sglang —— sglang-mars 仓库维护
+
+> 维护 `mzyuan-metax/sglang-mars`（sgl-project/sglang 0.5.14，release/v0.5.14 分支 →
+> Mars HTHPCC）。构建基线：SDK 3.10.2.6 + torch 2.13 + Python 3.12。
+
+## 仓库与发布约定
+
+| 项 | 约定 |
+|---|---|
+| 仓库 | mzyuan-metax/sglang-mars（分支 0.5.14 + main） |
+| 发布 | tag v0.5.14（**当前无 Release 对象、wheel 未挂附件——遗留缺口**） |
+| wheel 版本 | `<上游版本>+mars<SDK版本>.torch<torch版本>`（后缀由 python/tools/get_version_tag.py 从 torch 构建后缀派生） |
+
+## 依赖关系
+
+**上游/运行依赖**：Mars 版 torch + triton（SDK 构建）；**hcoplib**（编译算子底座，
+`hcoplib._C` 注册 `torch.ops.sgl_kernel.*` 命名空间）；可选 hctlassEx、flash_attn、
+flashinfer、flash_linear_attention、deep_gemm（全部 try/except 守护，缺失时核心服务可用）。
+**离线依赖轮**（本地下载 cp312/manylinux 后 rsync 入机）：numpy==1.26.4、transformers==5.12.0、
+xgrammar==0.1.32、torchao==0.9.0、compressed-tensors==0.15.0.1（+loguru）、pandas==2.2.3、
+IPython 闭包、dill、setuptools-scm<9 等 + torch 运行依赖。
+**技能依赖**：
+
+| 技能 | 角色 |
+|---|---|
+| `mars-hpcc-hcoplib` | 算子底座（sgl_kernel 命名空间的实际提供者） |
+| `mars-hpcc-offline-build` | 离线真卡机安装 runbook |
+| `mars-hpcc-convert` | 命名转换规则参照 |
+| `mars-hpcc-github` | 发布规范（本仓需补 Release 对象） |
+
+## 移植经验
+
+1. **范围**：0.5.14 厂商适配版（75 个携带厂商标识的文件）转换为 hpcc 栈 + 离线安装加固。
+2. **命名转换（边界感知）**：mcoplib→hcoplib、mctlassEx→hctlassEx（env 变量族同理）；
+   平台检测 → `is_hpcc()`（`"mars" in torch.__version__`）；厂商设备门 → `Mars*` 族
+   （不用模型特定名）；SDK 路径 → /opt/hpcc（cu-bridge、cuda home）。
+3. **厂商专有 import 守护**：hctlassEx（EP-MoE int8 grouped GEMM、w8a8 scaled_mm、
+   MLA ScaledGEMM）、hcoplib（custom_ops fused rmsnorm-quant、triton_fused_moe、
+   op/sgl_kernel/sgl_grouped_gemm_cuda）、deep_gemm（runtime-JIT 库）——全部 try/except，
+   缺失时核心服务照常 import/运行，融合路径休眠（env 开关默认关）。
+4. **厂商 kernel 特性 flag 默认关**（其门控的自定义 kernel 路径不在本构建内）。
+5. **清理**：厂商 ops 工具目录、.github/、sgl-kernel-custom/（专有 kernel，不构建）、
+   厂商内部 demo/tutorial/测试脚本、依赖专有 hctlassEx API 的示例——全部移除。
+6. **JIT kernel 宏**：concat_mla.cuh 的旧厂商编译器守卫收敛为 `__HPCC__`（实证 htcc 定义 `__HPCC__`）。
+7. **架构要点：sgl-kernel 是纯 Python API 层**——本栈编译算子来自 hcoplib
+   （真机实证 fused_add_rmsnorm/gelu_and_mul/silu_and_mul/concat_mla_k/
+   rms_norm_dynamic_per_token_quant_custom 等在位）；sgl-kernel/ 目录按**纯 Python wheel**
+   打包（setuptools 后端；不用上游 scikit-build-core CMake 流程）。
+
+## 编译与安装（离线真卡机）
+
+```bash
+# 1. 依赖轮本地下载（cp312/manylinux）→ rsync 入机
+# 2. venv：/opt/conda/bin/python3.12 -m venv <venv>
+# 3. 栈 wheel 离线安装：
+pip install --no-index --find-links <wheelhouse> \
+    torch triton hcoplib hctlassEx flash_attn flashinfer <deps...>
+# 4. 源码包（--no-build-isolation）；wheel 版本后缀经 get_version_tag.py 派生
+```
+
+## 测试与验证
+
+- 真卡生成验证：`/generate` 与 `/v1/chat/completions` 输出连贯、确定性、稳定。
+- triton 广度套件：16/16，maxdiff=0。
+- hcoplib._C 算子在位核验（import 后查 torch.ops.sgl_kernel.* 命名空间）。
+
+## 更新说明与缺口
+
+- v0.5.14（12-18 发布 tag）；**遗留：补 Release 对象 + wheel 附件**（按 mars-hpcc-github 规范）。
+- 新版本线（如 0.5.21/0.5.23 勘察树在工作区）按同管线推进。
+
+## SDK 兼容
+
+换 SDK：hcoplib/torch/triton 栈 wheel 需同 SDK 重配；is_hpcc() 检测口径不变；
+重跑生成验证 + triton 广度套件作门禁。

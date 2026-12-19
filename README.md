@@ -27,7 +27,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 17 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 32 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## AI 框架
 
@@ -72,7 +72,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（17 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（32 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |

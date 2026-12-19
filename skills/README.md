@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（17 个，2026-12-19）
+## 技能清单（32 个，2026-12-19）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -19,6 +19,29 @@
 > 更名历史：`maca2hpcc`→`mars-hpcc-convert`、`mars`→`mars-hpcc-vllm`、`metax`→`mars-metax-vllm`、
 > `offline-hpcc-build`→`mars-hpcc-offline-build`、`acr-image-migrate`→`mars-metax-docker-image`。
 > 旧版目录已删除，需要时从 git 历史恢复（初始提交 929e8fe）。
+
+### 仓库维护技能（一仓一技能：依赖关系 / 移植经验 / 编译 / 测试 / 更新说明）
+
+> pytorch-mars、vLLM-mars、llama.cpp-mars 的维护技能即上表的
+> `mars-hpcc-torch` / `mars-hpcc-vllm` / `mars-hpcc-llamacpp`；其余仓库各有一个：
+
+| 技能 | 维护仓库 |
+|---|---|
+| `mars-hpcc-flash-attention` | flash-attention-mars（含 fa-subs 4 子包） |
+| `mars-hpcc-flash-prefill` | flash-prefill-mars |
+| `mars-hpcc-causal-conv1d` | causal-conv1d-mars |
+| `mars-hpcc-fast-hadamard` | fast-hadamard-transform-mars |
+| `mars-hpcc-block-sparse-attn` | block-sparse-attn-mars |
+| `mars-hpcc-torchvision` | torchvision-mars |
+| `mars-hpcc-torchaudio` | torchaudio-mars |
+| `mars-hpcc-apex` | apex-mars |
+| `mars-hpcc-hcoplib` | hcoplib |
+| `mars-hpcc-triton` | triton-mars（3.6 / 3.9 双线） |
+| `mars-hpcc-tilelang` | tilelang-mars |
+| `mars-hpcc-tileops` | tileops-mars |
+| `mars-hpcc-tvm` | tvm-mars（0.18 / 0.27 双线） |
+| `mars-hpcc-sglang` | sglang-mars |
+| `mars-hpcc-vllm-omni` | vllm-omni-mars |
 
 ### 平台开发知识库（mars-hpcc-dev-*，Mars X201 / HTHPCC 3.10.2.6 真机校准）
 
@@ -37,7 +60,7 @@
 
 | 技能 | 用途 |
 |---|---|
-| `mars-hpcc-gpu-specs` | X201（PCIe 卡）/ X203（OAM1.5 / OAM2.0 模块）产品规格速查：算力、显存、功耗供电、MarsLink 互联、散热与过温保护、环境可靠性、订购料号与选型对照（源规格书为 NDA 文档，本包仅含摘要） |
+| `mars-hpcc-gpu-specs` | X201（PCIe 卡，htcore1000）/ X203（OAM1.5 / OAM2.0 模块，htcore1500）产品规格速查：算力（含 INT4 量化 AWQ/W4A16/GPTQ-INT4）、显存、功耗供电、MarsLink 互联、散热与过温保护、订购料号与选型对照；另含 CUDA kernel 移植与调优优化指南 |
 
 ### GitHub 发布规范（移植仓库通用）
 

@@ -1,0 +1,67 @@
+---
+name: mars-hpcc-hcoplib
+description: 维护 hcoplib 仓库（HTHPCC 平台推理算子库，vLLM/SGLang/LMDeploy 自定义算子内核）：6 个扩展模块（op/_C/_moe_C/sgl_kernel/sgl_grouped_gemm_cuda/lmdeploy，abi3+标准 ABI）、env.sh 环境口径、cmake_hpcc 构建、GPTQ Marlin 开关。触发词：hcoplib 维护、hcoplib 编译、sgl_kernel、_moe_C、cmake_hpcc 构建、GPTQ Marlin 算子。
+---
+
+# mars-hpcc-hcoplib —— hcoplib 仓库维护
+
+> 维护 `mzyuan-metax/hcoplib`（自研库，保持自身名称、不加 -mars 后缀）——面向 HTHPCC 平台的
+> 推理算子库，为 vLLM、SGLang、LMDeploy 提供高性能自定义算子内核；底层基于 hpcc 运行时与
+> hcBLAS/hctlass/hccl，由 htcc 工具链与 cmake_hpcc 构建。
+
+## 仓库与发布约定
+
+| 项 | 约定 |
+|---|---|
+| 仓库 | mzyuan-metax/hcoplib（自研库名，无 -mars 后缀） |
+| 发布 | Release v0.4.17（wheel 383MB） |
+| wheel | `hcoplib-0.4.17+g<commit>.hpcc<SDK版本>.torch<torch版本>-cp312-...whl` |
+| 提交形态 | 注意 tag 与分支同名时 force-push 会断 release 的 tag 关联（0.4.17 教训）——推送用完整 ref |
+
+## 依赖关系
+
+**上游/运行依赖**：Mars 版 torch ≥2.10（hpcc 构建版，安装环境与编译环境一致）；Python 3.10~3.12；
+pyyaml、pydantic≥2.10、pybind11≥2.13.1、triton≥2.0、regex（`hcoplib/__init__.py` 额外导入）。
+**构建依赖**：HPCC SDK ≥3.8.2（默认 /opt/hpcc，版本见 Version.txt；最低兼容由 setup.py
+`MIN_COMPATIBILITY_HPCC_VERSION` 决定）；CMake ≥3.26.1、Ninja ≥1.11.1.4、gcc/g++（C++17）；
+cu-bridge（`~/cu-bridge/CUDA_DIR`，提供 CUDA 兼容头/库与 cmake_hpcc 入口）；
+setuptools≥69.5.1,<80、setuptools-scm≥8、wheel≥0.45.1、packaging≥24.2。
+**硬件**：编译可无卡；运行算子/单测需真实 Mars GPU。
+**技能依赖**：
+
+| 技能 | 角色 |
+|---|---|
+| `mars-hpcc-offline-build` | 离线真卡机编译底座 |
+| `mars-hpcc-dev-libraries` | hcBLAS/hctlass/hccl 底层库背景 |
+| `mars-hpcc-vllm` / `mars-hpcc-sglang` | 下游消费方（hcoplib 为其提供算子） |
+
+## 扩展模块结构
+
+| Python 模块 | 对应框架 | 源码目录 | 产物 ABI |
+|---|---|---|---|
+| `hcoplib.op` | 公共算子 | `op/` | 标准 CPython ABI |
+| `hcoplib._C` | vLLM | `op/vllm/` | 稳定 ABI（abi3） |
+| `hcoplib._moe_C` | vLLM MoE | `op/vllm/moe/` | abi3 |
+| `hcoplib.sgl_kernel` | SGLang | `op/sglang/csrc/` | 标准 CPython ABI |
+| `hcoplib.sgl_grouped_gemm_cuda` | SGLang | `op/sglang/csrc/moe/` | 标准 CPython ABI |
+| `hcoplib.lmdeploy` | LMDeploy | `op/lmdeploy/ops/` | 标准 CPython ABI |
+
+## 移植经验与构建口径
+
+1. **环境一键化**：`source env.sh`（HPCC_PATH、CUDA_PATH=$HOME/cu-bridge/CUDA_DIR、
+   CUCC_PATH、PATH/LD_LIBRARY_PATH、CUCC_CMAKE_ENTRY=2、ENABLE_BUILD_GPTQ_MARLIN_OP=1）；
+   本地开发用 `env_local.sh`（关 GPTQ Marlin 算子缩短编译时间）。
+2. **构建系统**：setuptools + CMake 混合（cmake_hpcc 入口）；多框架算子编译为独立 .so 扩展。
+3. **真机单测**：13/14 文件 PASS（103 断言）；仓库内 `unit_test/`。
+
+## 测试与验证
+
+- 真卡单测（unit_test/）：13/14 文件 PASS（103 断言）。
+- 下游集成验证：vLLM-mars / sglang-mars 推理 e2e（hcoplib 为其算子底座）。
+
+## SDK 兼容
+
+- SDK 最低版本由 `MIN_COMPATIBILITY_HPCC_VERSION` 门控（现 ≥3.8.2）；换 SDK 关注：
+  ① cmake_hpcc 入口行为；② cu-bridge CUDA_DIR 头/库完整性；③ 重跑 unit_test 作门禁。
+- 发布注意：tag 与分支同名时 force-push 会断 release tag 关联——重写后逐个核对 release
+  的 tag_name，变 untagged 用 `PATCH releases/{id}` 恢复（附件不受影响）。

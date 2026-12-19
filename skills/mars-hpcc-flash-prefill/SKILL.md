@@ -1,0 +1,82 @@
+---
+name: mars-hpcc-flash-prefill
+description: 维护 flash-prefill-mars 仓库（FlashPrefill 1.0 → Mars HTHPCC 栈，纯 Python+hcTriton）：6 项源码适配、免 cu-bridge 的 py3-none-any 构建、隔离 venv 安装、dense 参考对拍验证与 hcTriton 后端缺口规避。触发词：flash-prefill-mars、FlashPrefill 维护、flash_prefill Mars、块稀疏 prefill 算子。
+---
+
+# mars-hpcc-flash-prefill —— flash-prefill-mars 仓库维护
+
+> 维护 `mzyuan-metax/flash-prefill-mars`（qhfan/FlashPrefill main@baa6120 → Mars HTHPCC）。
+> 纯 Python + Triton 包（4 类 Triton kernel：块均值/块打分/阈值选块/块稀疏 flash 前向），
+> 无 csrc/native extension——**不需要 cu-bridge 编译链**，wheel 为 py3-none-any。
+> 详细指南见 mars-hpcc-agents 仓库 `hpcc-ai/flash-prefill-mars/README.md`。
+
+## 仓库与发布约定
+
+| 项 | 约定 |
+|---|---|
+| 仓库 | mzyuan-metax/flash-prefill-mars（孤儿单提交 + tag v1.0.0 + release） |
+| wheel | `flash_prefill-1.0.0+mars<SDK版本>-py3-none-any.whl`（11.9KB） |
+| 提交形态 | 孤儿单提交（作者 flash-prefill-mars <dev@flash-prefill-mars.org>） |
+
+## 依赖关系
+
+**上游/运行依赖**：Mars 版 torch（hcPyTorch）+ hcTriton（基线 3.6.0+mars）；Python 3.12。
+**构建依赖**：setuptools（任何有 setuptools 的机器可构建，无需 GPU）。
+**技能依赖**：
+
+| 技能 | 角色 |
+|---|---|
+| `mars-hpcc-offline-build` | 离线真卡机 venv 安装运行 runbook（本包安装模式即其范式） |
+| `mars-hpcc-dev-frameworks` | hcTriton 后端知识（tl.sum 缺口、autotune 行为背景） |
+| `mars-hpcc-github` | 发布规范 |
+
+## 移植经验（6 项适配）
+
+1. **fla.utils 内联化**：上游依赖 flash-linear-attention（离线不可得）→ `flash_prefill/_compat.py`
+   等价内联（autocast_custom_fwd = torch.amp.custom_fwd(device_type='cuda')；contiguous 透传）。
+2. **包更名 ops → flash_prefill**：避免顶层命名空间冲突；patches/ruler 导入同步。
+3. **移除 torch.compile 装饰器**（deal_output_score/normalize_scores）：mars torch inductor 不完整
+   （`ImportError: cannot import name 'hpcc' from torch._inductor.config`）→ 回退 eager，语义一致。
+4. **bf16 tile tl.sum 缺口绕行**：hcTriton 对 bf16 tile 的 tl.sum lowering 失败（fp16 正常）
+   → compute_mean_vector(_varlen) 改 fp32 累加，store 隐式回转。
+5. **autotune 配置裁剪**：Q_TILE=K_TILE=128 且 num_stages>=4 的 8 配置在 X201 private memory 溢出
+   （5–6KB/thread > 4KB）→ 剔除该 band（sweep 72 配置证实其余全好）。
+6. **死导入清理**：删 `from numpy import dtype`。
+
+## 编译
+
+```bash
+cd <tree-root> && python3 setup.py bdist_wheel -d dist
+```
+
+**离线真卡机安装**（不污染共享 venv）：
+
+```bash
+~/fa-venv/bin/python -m venv --system-site-packages ~/venv-prefill
+~/venv-prefill/bin/pip install --no-index --no-deps <wheel>
+export HPCC_PATH=/opt/hpcc PATH=/opt/hpcc/bin:$PATH
+export LD_LIBRARY_PATH=/opt/hpcc/ompi/lib:/opt/hpcc/lib:/opt/hpcc/lib64
+export PYTHONPATH=$HOME/fa-venv/lib/python3.12/site-packages   # 借共享 venv 的 torch/hcTriton
+export HTCC_TOOLCHAIN_PROGRAM_TIMEOUT=1200
+```
+
+注意：`--system-site-packages` 只暴露基座解释器 site-packages，不含 fa-venv 的——必须 PYTHONPATH 显式带上。
+
+## 测试与验证
+
+`tests/test_flash_prefill_mars.py`（上游无测试，本树新增）：dense causal fp32 参考 + 稀疏阈值放宽到
+全选（alpha=0/window 全覆盖/sink=0）→ 块稀疏 kernel 必须还原 dense attention。
+判过：输出全有限，max|diff| fp16 ≤ 2e-2、bf16 ≤ 5e-2。
+真卡实测：native fp16 9.77e-4 / bf16 7.81e-3、GQA(Hq8/Hk2,D128) fp16 1.95e-3、varlen(384/256) 全 PASS。
+
+## 更新说明
+
+- v1.0.0（12-18 发布）：孤儿单提交 + tag + release + wheel 一次完成；真卡全绿后发布。
+
+## 已知限制与 SDK 兼容
+
+仅前向（上游固有 no_grad）；torch.compile 不可用（栈限制）；bf16 tl.sum 后端缺口仍在；
+大 tile 高 stage autotune 配置被裁（后端修复后可恢复）；算子约束——自注意力 prefill
+（key_len==query_len）、varlen 路径 block_size==k_stride、native 路径 block_size 建议 2 的幂。
+HCR `private memory` 告警 → 先疑 autotune 大 tile 配置（单配置 sweep 排查）。
+换 SDK：版本后缀随 SDK；重跑 tests/ 脚本复核 tl.sum 与 autotune 限制是否变化。
