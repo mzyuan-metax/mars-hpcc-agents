@@ -1,6 +1,6 @@
 # publish-sop.md —— GitHub 发布全流程 SOP（含工具链教训）
 
-> 配套 SKILL.md §6。适用：新仓首次发布、新版本发布、force-push 修正。
+> 配套 SKILL.md §7。适用：新仓首次发布、新版本发布、force-push 修正。
 > 凭据：GitHub token 存于 git credential store（`~/.git-credentials`），
 > 经 `git credential fill` 读取；任何脚本不得把 token 写进命令行/文件/日志。
 

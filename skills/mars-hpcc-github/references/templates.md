@@ -1,6 +1,6 @@
 # templates.md —— README / AGENTS.md / commit / Release notes 模板
 
-> 配套 SKILL.md §1–§5。所有模板默认满足总铁律：零厂商标识、零运维信息；
+> 配套 SKILL.md §1–§6。所有模板默认满足总铁律：零厂商标识、零运维信息；
 > commit 与 release notes 正文额外满足**零版本号、零 GPU 型号标识**（SKILL.md §0.2/§0.6）。
 
 ## 1. README.md 模板（简化版，六段）

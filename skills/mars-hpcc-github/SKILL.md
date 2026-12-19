@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 简化规则（保持清洁、注意事项/标注全部入 AGENTS.md）、AGENTS.md 规则（重要事项/踩坑/验证数据/已知限制的标准载体）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、README 简化、README 约定、AGENTS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
+description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 简化规则（保持清洁、注意事项/标注全部入 AGENTS.md）、AGENTS.md 规则（重要事项/踩坑/验证数据/已知限制的标准载体）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 简化、README 约定、AGENTS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -16,7 +16,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | `mars-hpcc-convert` / `mars-hpcc-vllm` / `mars-hpcc-torch` / `mars-hpcc-offline-build` | 迁移、转换、构建、真卡验证（本技能的上游） |
 | `mars-hpcc-llamacpp` / `mars-hpcc-vllm` | 各含单项目专属发布约定（本技能是其通用化超集；冲突时项目约定优先） |
 | `mars-metax-*` | 厂商侧（MetaX/MACA）适配，与对外发布无关 |
-| **本技能** | GitHub 侧：commit / README / AGENTS.md / Release notes / mars 版本命名 + 发布 SOP + 红线审计 |
+| **本技能** | GitHub 侧：仓库命名/描述 / commit / README / AGENTS.md / Release notes / mars 版本命名 + 发布 SOP + 红线审计 |
 
 ## 0. 总铁律（先于一切细则）
 
@@ -144,13 +144,39 @@ Port <Project> to Mars HTHPCC
 **边界**：mars 版本标识属「版本承载层」（与 tag/标题/分支/wheel 同级），**不违反**
 commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文依旧不得出现它。
 
-## 4. README 规则（简化——保持清洁）
+## 4. 仓库命名与描述（2026-12-19 确立）
+
+### 4.1 仓库名称
+
+- **`<开源仓库名称>-mars`**（全小写、连字符；org = `mzyuan-metax`）。
+  例：`flash-attention-mars`、`pytorch-mars`、`triton-mars`。
+- **仓库名跟随上游仓库名，而非 wheel 包名**：即使迁移中 wheel 包名有改动
+  （如 `cupy` 改名 `hcpy`），仓库名仍为 `cupy-mars`；whl 包名以实际依赖/包名
+  为准（hcpy 情形产出 `hcpy` 包）。
+- 例外：自研库（如 `hcoplib`）保持自身名称、不加 `-mars` 后缀。
+
+### 4.2 仓库描述（About 字段，固定模板）
+
+```
+<开源仓库名称> on Mars HTHPCC Platform, supports X201 and X203 GPUs.
+```
+
+例：`PyTorch on Mars HTHPCC Platform, supports X201 and X203 GPUs.`
+
+- `<开源仓库名称>` 用上游项目通行名（与 commit message 的 `Port <Project>` 同口径），
+  如 `FlashAttention`、`SGLang`、`vLLM`。
+- **仓库描述是 GPU 型号的例外位**：X201/X203 按用户规定在此明确允许出现
+  （§0.6 的型号限制只覆盖 commit/notes/README）；其余位置 GPU 型号仍按 §0.6。
+- 描述同样禁厂商标识（§0.1）与运维信息（§0.4）。设置用
+  `PATCH /repos/{org}/{repo} {"description": ...}`，设置后回读核验。
+
+## 5. README 规则（简化——保持清洁）
 
 **原则**：README 是给人看的门面，只记录最重要的事；**注意事项、标注、踩坑、已知限制、
 环境变量细节、测试数据一律放 AGENTS.md**。（取代 2026-12-19 之前的六节详版约定——
 旧六节内容不删，迁入 AGENTS.md。）
 
-### 4.1 结构（六段，短）
+### 5.1 结构（六段，短）
 
 1. **标题 + 一段定位**：`<项目>` 的 Mars HTHPCC（hpcc）源码移植版，一句话说明保持什么、适配什么。
 2. **上游来源 + mars 版本**：上游 org/repo 链接 + 许可证；**mars 版本标识**（§3，如
@@ -162,16 +188,16 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
    仅供研究测试 + 风险自担（系统异常/GPU 硬件损坏/数据丢失）+ 使用即同意。
    该文案已核验不含厂商标识/GPU 型号/版本号，不违反 §0 铁律。
 
-### 4.2 禁止事项（README）
+### 5.2 禁止事项（README）
 
 - ✗ 厂商标识（红线）；✗ 内网 IP/路径/凭据/运维细节；✗ CI 徽章/工作流引用；
 - ✗ GPU 型号/架构编号（`X201` / `htcore1000` 等 → 泛称 "Mars GPU"，§0.6）；
 - ✗ 大段环境变量清单、编译踩坑、已知限制明细、逐项测试数据（→ AGENTS.md）；
-- ✗ 版本号堆砌（仅 §4.1.2 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
+- ✗ 版本号堆砌（仅 §5.1.2 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
 
 模板见 `references/templates.md` §1。
 
-## 5. AGENTS.md 规则（重要事项的标准载体）
+## 6. AGENTS.md 规则（重要事项的标准载体）
 
 遵循 [agents.md](https://agents.md/) 开放标准：README for humans，AGENTS.md for agents——
 构建步骤、约定、踩坑等「可能 clutter README 或对人类贡献者无关」的细节都放这里。
@@ -191,7 +217,7 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 **内容红线**：不含厂商源码细节与厂商标识；不含运维凭据/IP/密码；取证结论（厂商 wheel 缺陷等）
 一律入台账 + 本文件。模板见 `references/templates.md` §2。
 
-## 6. 发布 SOP（概览；全文见 references/publish-sop.md）
+## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
@@ -209,13 +235,14 @@ S=~/.dsh/skills/mars-hpcc-github
 API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`（附件上传）、
 `scripts/audit.sh`（推送前审计）。token 经 `git credential fill` 读取，不落命令行。
 
-## 7. 推送前检查清单
+## 8. 推送前检查清单
 
 - [ ] 禁串审计零真命中（子串级、大小写不敏感；误报逐条人工确认）
 - [ ] commit message 与 release notes 正文**零版本号**、零厂商标识、零 GPU 型号编号
 - [ ] README 零 GPU 型号编号（X201/htcore1000 等 → "Mars GPU"；audit.sh 有专项检查）
 - [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
 - [ ] **mars 版本标识就位**：README 版本线 + AGENTS.md §1 + 新 wheel 本地版本段（§3）
+- [ ] 仓库名称=`<开源仓库名称>-mars`（§4.1）；仓库描述=固定模板（§4.2，GPU 型号例外位）
 - [ ] README 清洁（六段，Disclaimer 固定文案置底），注意事项/标注已全部在 AGENTS.md
 - [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位）
 - [ ] CI/治理文件已清（`.github/` 等），dependabot 分支已删
@@ -223,7 +250,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] tag 与上游同名、force 重打；Release 正文从简；附件上传成功且大小核对
 - [ ] force-push 场景：forks=0 已确认、双分支+tag 同步、release 重复项已清
 
-## 8. 已知坑（GitHub 工具链，全部实测）
+## 9. 已知坑（GitHub 工具链，全部实测）
 
 1. **bash 传输层 redact 凭据关联模式**（`TOKEN=$(...)` → `***`）→ API 操作一律走脚本文件
    （`scripts/gh_api.sh` 模式），不在命令行内联 token 提取。
@@ -245,7 +272,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     release 的 `tag_name`；若变 untagged，`PATCH releases/{id} {"tag_name": ...}` 恢复
     （附件不受影响）。推送 `src:dst` 时用完整 ref（`refs/heads/<branch>`）避免歧义。
 
-## 9. 存量仓库整改（可选，高风险操作）
+## 10. 存量仓库整改（可选，高风险操作）
 
 现存 22+ 仓的旧提交含版本号/旧风格信息（如 `Mamba-SSM 2.2.4 port for ...`）、旧六节 README、
 旧版式 wheel（`+mars<SDK>` 等）、README 含 GPU 型号编号（`X201` / `htcore1000` 等）。
