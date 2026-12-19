@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（14 个，2026-12-18）
+## 技能清单（15 个，2026-12-19）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -31,6 +31,12 @@
 | `mars-hpcc-dev-libraries` | hcBLAS/hcDNN/hcFFT 等计算库与算子库 |
 | `mars-hpcc-dev-apps` | 应用开发与部署（HpccRT、推理栈、VPU/FFmpeg、科学计算） |
 | `mars-hpcc-dev-profiling` | hcProfiler / hcTracer 性能分析与调试 |
+
+### 硬件产品规格（产品规格书 V02 摘要）
+
+| 技能 | 用途 |
+|---|---|
+| `mars-hpcc-gpu-specs` | X201（PCIe 卡）/ X203（OAM1.5 / OAM2.0 模块）产品规格速查：算力、显存、功耗供电、MarsLink 互联、散热与过温保护、环境可靠性、订购料号与选型对照（源规格书为 NDA 文档，本包仅含摘要） |
 
 ## 安装方法（DSH）
 
