@@ -13,6 +13,7 @@
 | torch 2.8.0 + hpcc 3.10.2.6 | ✅ 已发布（12-18） | cp312，补完发布（工具链适配+构建+测试） |
 | torch 2.10.0 + hpcc 3.10.2.6 | ✅ 已发布（12-17） | cp312，与官方参照包命名精确一致（CA-1） |
 | torch 2.13.0 + hpcc 3.10.2.6 | ✅ 已发布（12-17） | 首发版本，G0–G5 全门禁；参照包 hpcc-pytorch2.13-py312-3.10.2.6-x86_64.tar.xz |
+| torch 2.15.0 + hpcc 3.10.2.6 | ✅ 已发布（12-18） | 七版本齐；MetaX 2.13 适配层三方合并；同日补完分布式（ProcessGroupNCCL + hccl 5/5、功能 27/27） |
 
 发布仓库 `mzyuan-metax/pytorch-mars`：tag `<版本>-mars3.10.2.6` ×6（不带 v）+ GitHub Release ×6。
 工作区全貌（目录/产物/测试/待办）见 [iteration-status.md](iteration-status.md)。

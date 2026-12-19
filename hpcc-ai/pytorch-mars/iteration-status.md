@@ -6,8 +6,9 @@
 
 ## 1. 总体状态
 
-**2.0 / 2.4 / 2.6 / 2.8 / 2.10 / 2.13 六条版本线全部完成全链发布**
+**2.0 / 2.4 / 2.6 / 2.8 / 2.10 / 2.13 / 2.15 七条版本线全部完成全链发布**
 （移植 → 真机构建 → 真卡测试 → 分支/tag 推送 → GitHub Release），无待发布版本、无硬性阻塞。
+2.15.0 于 12-18 发布，同日补完分布式（传统 ProcessGroupNCCL + hccl 5/5，功能 27/27）。
 
 - 发布仓库：`github.com/mzyuan-metax/pytorch-mars`（本地工作副本 `pytorch-mars/`）
 - 版本 tag（不带 v）：`2.0.0-mars3.10.2.6` … `2.13.0-mars3.10.2.6` ×6，均已推送
@@ -18,6 +19,7 @@
 
 | 版本 | wheel（统一戳 +mars3.10.2.6） | Python | 发布日 | 归档 |
 |---|---|---|---|---|
+| 2.15.0 | torch-2.15.0…cp312（281MB，sha256 d907caa1…） | cp312 | 2026-12-18 | `team/release/archive/2.15.0-mars3.10.2.6/` |
 | 2.13.0 | torch-2.13.0…cp312（273MB） | cp312 | 2026-12-17 | `team/release/archive/2.13.0-mars3.10.2.6/` |
 | 2.10.0 | torch-2.10.0…cp312 | cp312 | 2026-12-17 | 同上目录族 |
 | 2.4.0 | torch-2.4.0…cp312 | cp312 | 2026-12-17 | 〃 |
@@ -26,7 +28,7 @@
 | 2.8.0 | torch-2.8.0…cp312 | cp312 | 2026-12-18 | 〃 |
 
 各归档目录含：wheel + release-notes + test-evidence + SHA256SUMS（sha256sum -c 全 OK）。
-发布记录：`team/release/release-record{,-old-versions,-2.6,-2.8}.md`。
+发布记录：`team/release/release-record{,-old-versions,-2.6,-2.8,-2.15}.md`。
 
 2.13 门禁史：G0(12-15) → G1(12-16) → G2 算子精度 445 PASS/0 FAIL → G3 框架测试 152/0 →
 G4 三签(12-16/17) → G5 发布。2.13 发布后追加 CI 清理 + README 改进 3 commit（已推送）。
@@ -61,20 +63,20 @@ G4 三签(12-16/17) → G5 发布。2.13 发布后追加 CI 清理 + README 改�
 
 ⚠️ 构建树在**远程真卡机**（`/home/test/mars-build/torch-*`），本地仅源码/wheel/证据。
 
-## 4.5 版本线更新（12-18 下午）
+## 4.5 版本线更新（12-19）
 
-- **2.15 版本线已启动**：`adapted-2.15-work/`（适配树已物化）+ `.compare-2.15/`
-  （merge dry-run/reapply、子模块物化、树传输脚本与日志）——沿用三方合并法
-  （base=上一版上游 / ours=2.15 上游 / theirs=上一版适配成品）。
-- **P2 清理提交**：`790de7d4`（分支 2.13，fix: P2×5 迁移遗留清理）领先 origin 1 个提交，
-  待推送决策。
+- **2.15.0 已发布（12-18）**：分支 `2.15`（plumbing 6 commit，非 FF 新建）+ tag
+  `2.15.0-mars3.10.2.6`（HEAD `41e5e8ed`）+ GitHub Release + 归档；基线=官方 v2.15.0
+  （`31a77fc9`），MetaX 2.13 适配层三方合并 + hpcc 命名替换 + 工具链适配；
+  同日补完分布式（传统 ProcessGroupNCCL + hccl 5/5，功能 27/27）。
+  发布记录 `team/release/release-record-2.15.md`。
+- **P2 清理提交**：`790de7d4`（分支 2.13，fix: P2×5 迁移遗留清理）——推送状态待确认。
 
 ## 5. 下轮迭代待办
 
 1. **文档化功能缺口**（用户已裁决接收）：AsyncMM（sm90 TMA/hccl 原语缺失）、
    GroupMM bf16 fast path、RowwiseScaledMM/ScaledGroupMM fp8×fp8、2.0 MHA-BLAS 符号缺口。
-2. **P2×7 已知小问题**清理（task-15，G5 后遗留）。
+2. **P2×5 清理提交推送**：`790de7d4` 推送决策（P2 修复已完成并验证，未推送）。
 3. 远端默认分支 HEAD→2.10 是否改 main/2.13（仓库设置，待决策）。
-4. 文档维护：`team/PLAN.md`、`team/README.md` 快速状态仍是 M0 快照，已过期——
-   最新事实以 `team/STATUS.md` 为准；下轮启动时先刷新。
-5. 版本升级移植（如 2.14+/2.13→新 SDK）：按 iteration-history.md 的 S1~S7 三方合并法执行。
+4. 版本升级移植（如 2.16+/新 SDK）：按 iteration-history.md 的 S1~S7 三方合并法执行
+   （2.15 先例：官方 tag 基线 + 上一版适配层三方合并 + plumbing 建树发布）。
