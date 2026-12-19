@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 简化规则（保持清洁、注意事项/标注全部入 AGENTS.md）、AGENTS.md 规则（重要事项/踩坑/验证数据/已知限制的标准载体）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 简化、README 约定、AGENTS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
+description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 七节规范（概述/特性/编译/验证/运行/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -170,38 +170,38 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 - 描述同样禁厂商标识（§0.1）与运维信息（§0.4）。设置用
   `PATCH /repos/{org}/{repo} {"description": ...}`，设置后回读核验。
 
-## 5. README 规则（简化——保持清洁）
+## 5. README 规则（七节规范，2026-12-19）
 
-**原则**：README 是给人看的门面，只记录最重要的事；**注意事项、标注、踩坑、已知限制、
-环境变量细节、测试数据一律放 AGENTS.md**。（取代 2026-12-19 之前的六节详版约定——
-旧六节内容不删，迁入 AGENTS.md。）
+**原则**：README 是仓库主入口文档，**尽量丰富、放重要内容**；能引用其他文件的就引用
+（如算子相关可新建 `OPS.md`，README 引用之）；**约束、条件、过程描述放 AGENTS.md**（§6）。
 
-### 5.1 结构（六段，短）
+### 5.1 结构（七节）
 
-1. **标题 + 一段定位**：`<项目>` 的 Mars HTHPCC（hpcc）源码移植版，一句话说明保持什么、适配什么。
-2. **上游来源 + mars 版本**：上游 org/repo 链接 + 许可证；**mars 版本标识**（§3，如
-   `torch2.15-hpcc3.10.2.6`）在此记录（这是 README 中唯一的版本信息位）。
-3. **构建**：3–6 行核心命令（环境变量/包装目录/资源要求等细节 → AGENTS.md）。
-4. **验证**：一句话——真卡（Mars GPU）功能测试通过；数据与已知限制 → AGENTS.md。
-5. **Release / 许可与引用**：Release 附 wheel 产物说明；LICENSE + 上游引用（bibtex 可留）。
-6. **Disclaimer / 免责声明**（**置底、固定文案逐字见 `references/templates.md` §1，措辞不得增删改**）：
-   仅供研究测试 + 风险自担（系统异常/GPU 硬件损坏/数据丢失）+ 使用即同意。
-   该文案已核验不含厂商标识/GPU 型号/版本号，不违反 §0 铁律。
+1. **概述**：描述参考是做什么的——可取材对应开源仓库（上游 README 定位段），
+   上游没有的根据项目作用生成。带上游源链接 + 许可证 + **mars 版本标识（§3，README 唯一版本信息位）**。
+2. **特性**：列举**支持项与不支持项**；**分支要对应版本特性**（分支 | 版本 | 特性要点 表）。
+3. **编译**：编译命令、前置条件（核心命令 + 一句前置；完整环境细节在 AGENTS.md）。
+4. **验证**：测试命令、测试条件（硬件/环境/数据条件；测试数据与逐项结果在 AGENTS.md）。
+5. **运行**：部署命令、Demo 案例、模型、算子性能（算子相关可新建 `OPS.md` 并引用）。
+6. **Release 情况**：tag + 预编译 wheel 附件说明、Releases 页链接；许可与引用（LICENSE + 上游 bibtex 可留）在此带一句。
+7. **免责声明**（置底、固定文案逐字见 `references/templates.md` §1，
+   **含联系邮箱 labelnet@foxmail.com**；措辞不得增删改）。
 
 ### 5.2 禁止事项（README）
 
 - ✗ 厂商标识（红线）；✗ 内网 IP/路径/凭据/运维细节；✗ CI 徽章/工作流引用；
 - ✗ GPU 型号/架构编号（`X201` / `htcore1000` 等 → 泛称 "Mars GPU"，§0.6）；
-- ✗ 大段环境变量清单、编译踩坑、已知限制明细、逐项测试数据（→ AGENTS.md）；
-- ✗ 版本号堆砌（仅 §5.1.2 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
+- ✗ 环境变量全量 export 块、编译踩坑说明、逐项测试数据、wheel 大小表（→ AGENTS.md / 专项文档）；
+- ✗ 版本号堆砌（仅 §5.1.1 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
 
 模板见 `references/templates.md` §1。
 
 ## 6. AGENTS.md 规则（重要事项的标准载体）
 
-遵循 [agents.md](https://agents.md/) 开放标准：README for humans，AGENTS.md for agents——
-构建步骤、约定、踩坑等「可能 clutter README 或对人类贡献者无关」的细节都放这里。
-无必填字段，但本工作区固化以下节骨架（22 仓实践合并）：
+**定位（2026-12-19 强化）**：**约束、条件、过程描述一律放 AGENTS.md**——README 放重要内容与
+入口命令，凡是「可能 clutter README 或对人类贡献者无关」的细节（构建步骤、约定、踩坑、
+环境要求、验证过程、已知限制）都放这里；专项细节可拆专项文档（如 `OPS.md`）并由本文件引用。
+遵循 [agents.md](https://agents.md/) 开放标准。无必填字段，但本工作区固化以下节骨架（22 仓实践合并）：
 
 | 节 | 内容 |
 |---|---|
@@ -243,7 +243,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
 - [ ] **mars 版本标识就位**：README 版本线 + AGENTS.md §1 + 新 wheel 本地版本段（§3）
 - [ ] 仓库名称=`<开源仓库名称>-mars`（§4.1）；仓库描述=固定模板（§4.2，GPU 型号例外位）
-- [ ] README 清洁（六段，Disclaimer 固定文案置底），注意事项/标注已全部在 AGENTS.md
+- [ ] README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明；免责声明含联系邮箱、
+      固定文案置底），约束/条件/过程描述在 AGENTS.md（专项内容如 OPS.md 已建并引用）
 - [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位）
 - [ ] CI/治理文件已清（`.github/` 等），dependabot 分支已删
 - [ ] 无运维信息（IP/密码/内网路径/凭据）

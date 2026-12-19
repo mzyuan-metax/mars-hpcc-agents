@@ -3,58 +3,85 @@
 > 配套 SKILL.md §1–§6。所有模板默认满足总铁律：零厂商标识、零运维信息；
 > commit 与 release notes 正文额外满足**零版本号、零 GPU 型号标识**（SKILL.md §0.2/§0.6）。
 
-## 1. README.md 模板（简化版，六段）
+## 1. README.md 模板（七节规范，2026-12-19）
 
 ````markdown
 # <repo-name>
 
-**<上游项目名>**（<一句话功能定位>）的 **Mars HTHPCC（hpcc）源码移植版**：
-保持 <上游项目> 算法与接口，完成到 hpcc 工具链（`htcc` 编译器 + `cu-bridge` CUDA 兼容层）
-的适配，并已在真实 Mars GPU 上完成编译与功能验证。
+## 概述
+
+<参考是做什么的、解决什么问题——取材对应开源仓库（上游 README 定位段）；
+上游没有的，根据项目作用生成。2–4 句。>
 
 > 上游源：[<org>/<repo>](https://github.com/<org>/<repo>)（<许可证>）。
 > **Mars 版本**：`<框架名称><框架版本>-hpcc<SDK版本>`（如 `torch2.15-hpcc3.10.2.6`）——
 > 本仓发布版本标识；其余版本线信息见 tags 与 [AGENTS.md](AGENTS.md)。
 
-## 构建
+## 特性
+
+**支持**：
+- <支持项逐条：功能/算子/格式/模型/接口，与上游能力对齐的写明版本范围>
+
+**不支持 / 已知限制**：
+- <不支持项与限制逐条（简列；细节在 AGENTS.md）>
+
+**分支与版本特性**：
+
+| 分支 | 版本 | 特性要点 |
+|---|---|---|
+| `main` | <上游版本> | <当前版本线特性> |
+| `<版本分支>` | <上游版本> | <该分支特性> |
+
+## 编译
+
+前置条件：<一句级前置（SDK/工具链/依赖概述；完整环境与包装目录在 AGENTS.md）>
 
 ```bash
-<3–6 行核心构建命令，只留最短可跑路径>
+<核心编译命令，最短可跑路径>
 ```
 
 完整构建环境、依赖与实机注意事项见 [AGENTS.md](AGENTS.md)。
 
 ## 验证
 
-Mars GPU 真卡功能测试通过（<一句结论，如：前向/反向与参考实现在精度内一致>）。
-测试数据、已知限制与规避方法见 [AGENTS.md](AGENTS.md)。
+```bash
+<测试命令>
+```
 
-## Release
+测试条件：<硬件（Mars GPU）/环境/数据条件；逐项测试数据在 AGENTS.md>
+
+## 运行
+
+```bash
+<部署/运行命令>
+```
+
+- Demo 案例：<demo 运行方式/示例命令>
+- 模型：<支持/验证过的模型>
+- 算子性能：<性能概要；算子专项见 [OPS.md](OPS.md)（如有）>
+
+## Release 情况
 
 各版本以 tag 发布，预编译 wheel 见附件；见 [Releases](../../releases) 页。
-
-## 许可与引用
-
-见 [LICENSE](LICENSE)（<上游许可证>）。若本项目对您的研究有帮助，请引用原始工作：
-
-```bibtex
-<上游引用，可留可删>
-```
+许可与引用：见 [LICENSE](LICENSE)（<上游许可证>）；若对您的研究有帮助，请引用原始工作
+（bibtex 可留）。
 
 ## Disclaimer / 免责声明
 
-本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。
+本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
 
-The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer.
+The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer. Contact: labelnet@foxmail.com.
 ````
 
-> **免责条款为固定文案**（置 README 最末）：措辞不得增删改、不得移除；已核验不含
-> 厂商标识/GPU 型号/版本号，不违反总铁律。
+> **免责条款为固定文案**（置 README 最末，**含联系邮箱 labelnet@foxmail.com**）：
+> 措辞不得增删改、不得移除；已核验不含厂商标识/GPU 型号/版本号，不违反总铁律。
 
-**反面清单（写进 README 即违规）**：环境变量全量 export 块、编译踩坑说明、已知限制明细、
+**专项文档引用**：算子相关内容可新建 `OPS.md`（算子清单/性能/使用），README「运行」节引用之；
+其余专项（部署、调优）同理拆文档，由 AGENTS.md 汇总索引。
+
+**仍属 AGENTS.md / 专项文档（不写进 README）**：环境变量全量 export 块、编译踩坑说明、
 逐项测试数据、wheel 大小表、内网/SDK 内部路径、CI 徽章/工作流引用、厂商标识、
-GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、多处版本号。
-（以上全部属于 AGENTS.md。）
+GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、多处版本号堆砌。
 
 ## 2. AGENTS.md 模板（八节骨架）
 

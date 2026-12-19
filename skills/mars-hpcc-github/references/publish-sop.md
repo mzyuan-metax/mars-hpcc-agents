@@ -10,7 +10,7 @@
    大小写不敏感）+ CI 文件检查 + README GPU 型号检查；命中逐条人工定性（误报清单见脚本内注释）。
 2. commit message / release notes 正文零版本号、零 GPU 型号标识复核（见 SKILL.md §0.2 / §0.6）；
    文本审计：`bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh --text <信息文件>`。
-3. README 清洁六段（含 Disclaimer 固定文案置底）、AGENTS.md 八节在位（见 references/templates.md）。
+3. README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明，Disclaimer 含联系邮箱置底）、AGENTS.md 八节在位、专项文档（如 OPS.md）已引用（见 references/templates.md）。
 4. 运维信息复核：`grep -rn "RH=\|RU=\|RP=\|password\|sshpass" <repo>` 类自查 + 人工过一遍。
 
 ## 1. 孤儿单提交（标准序列）
