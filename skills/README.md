@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（32 个，2026-12-19）
+## 技能清单（40 个，2026-12-19）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -42,6 +42,14 @@
 | `mars-hpcc-tvm` | tvm-mars（0.18 / 0.27 双线） |
 | `mars-hpcc-sglang` | sglang-mars |
 | `mars-hpcc-vllm-omni` | vllm-omni-mars |
+| `mars-hpcc-flash-attn-3` | flash-attn-3-mars（FA3 Python API 适配层） |
+| `mars-hpcc-flash-mla` | flash-mla-mars |
+| `mars-hpcc-flash-moba` | flash-moba-mars |
+| `mars-hpcc-flash-kda` | flash-kda-mars（纯 Python 实现轨） |
+| `mars-hpcc-mamba-ssm` | mamba-ssm-mars |
+| `mars-hpcc-flash-linear-attention` | flash-linear-attention-mars |
+| `mars-hpcc-qwen-sparse-attn` | qwen-sparse-attn-mars |
+| `mars-hpcc-flagtree` | flagtree-mars |
 
 ### 平台开发知识库（mars-hpcc-dev-*，Mars X201 / HTHPCC 3.10.2.6 真机校准）
 

@@ -27,7 +27,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 32 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 40 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## AI 框架
 
@@ -41,16 +41,16 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
 | [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 | [mars-hpcc-triton](skills/mars-hpcc-triton/) |
-| [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | — |
+| [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | [mars-hpcc-flagtree](skills/mars-hpcc-flagtree/) |
 | [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
-| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | — |
-| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | — |
-| [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | — |
-| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | — |
-| [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | — |
-| [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | — |
-| [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | — |
+| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
+| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
+| [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | [mars-hpcc-flash-moba](skills/mars-hpcc-flash-moba/) |
+| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | [mars-hpcc-flash-kda](skills/mars-hpcc-flash-kda/) |
+| [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | [mars-hpcc-mamba-ssm](skills/mars-hpcc-mamba-ssm/) |
+| [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | [mars-hpcc-flash-linear-attention](skills/mars-hpcc-flash-linear-attention/) |
+| [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | [mars-hpcc-qwen-sparse-attn](skills/mars-hpcc-qwen-sparse-attn/) |
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 | [mars-hpcc-torchvision](skills/mars-hpcc-torchvision/) |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 | [mars-hpcc-torchaudio](skills/mars-hpcc-torchaudio/) |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
@@ -72,7 +72,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（32 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（40 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |
