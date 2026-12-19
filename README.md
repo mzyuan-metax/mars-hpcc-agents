@@ -37,12 +37,20 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 |---|---|---|---|
 | [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
 | [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.35.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
-| [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
+| [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
 | [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 | [mars-hpcc-triton](skills/mars-hpcc-triton/) |
+| [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | — |
 | [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
+| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | — |
+| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | — |
+| [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | — |
+| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | — |
+| [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | — |
+| [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | — |
+| [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | — |
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 | [mars-hpcc-torchvision](skills/mars-hpcc-torchvision/) |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 | [mars-hpcc-torchaudio](skills/mars-hpcc-torchaudio/) |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
@@ -58,16 +66,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
-| vllm-omni-mars 0.34.0 / 0.35.0 | vLLM Omni 多模态插件 | 更新中 |
-| flash-linear-attention | 线性注意力算子族 | 更新中 |
-| flash-moba | FlashMoBA 注意力算子 | 更新中 |
-| mamba-ssm | Mamba 状态空间模型算子 | 更新中 |
-| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 更新中 |
-| flash-attn-3 | FlashAttention-3 源码移植 | 更新中 |
-| flash-kda | FlashKDA 注意力算子 | 更新中 |
-| flagtree-mars | FlagTree Triton mars 后端 | 计划中 |
-| llvm-mars | LLVM + HPCC 方言工具链 | 计划中 |
-| qwen_sparse_attn | Qwen4 稀疏分页注意力 | 计划中 |
+| llvm-mars | LLVM + HPCC 方言工具链 | 计划中（源码可得性排查：无公开 fork 则走厂商请求） |
 
 ## 目录结构
 
