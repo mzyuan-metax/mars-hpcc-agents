@@ -1,0 +1,258 @@
+---
+name: mars-hpcc-github
+description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 简化规则（保持清洁、注意事项/标注全部入 AGENTS.md）、AGENTS.md 规则（重要事项/踩坑/验证数据/已知限制的标准载体）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、README 简化、README 约定、AGENTS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
+---
+
+# mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
+
+Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一切文本内容**
+（commit message、release notes、README、AGENTS.md、源码注释）的统一规范。
+迁移/转换/构建本身见上游技能（见分工表）；本技能只管「推到 GitHub 长什么样」。
+
+与其他技能的分工：
+
+| 技能 | 角色 |
+|---|---|
+| `mars-hpcc-convert` / `mars-hpcc-vllm` / `mars-hpcc-torch` / `mars-hpcc-offline-build` | 迁移、转换、构建、真卡验证（本技能的上游） |
+| `mars-hpcc-llamacpp` / `mars-hpcc-vllm` | 各含单项目专属发布约定（本技能是其通用化超集；冲突时项目约定优先） |
+| `mars-metax-*` | 厂商侧（MetaX/MACA）适配，与对外发布无关 |
+| **本技能** | GitHub 侧：commit / README / AGENTS.md / Release notes / mars 版本命名 + 发布 SOP + 红线审计 |
+
+## 0. 总铁律（先于一切细则）
+
+1. **禁串红线**：推送到 git 的一切内容（源码、README、AGENTS、注释、release notes、
+   commit message、分支名以外的元数据）**不得出现**厂商与源栈标识：
+   `metax` / `maca` / `MetaX` / `MXMACA` / `沐曦` / `metax-tech` / `MetaX-MACA` / `mxgpu` 等。
+   - **子串级、大小写不敏感**审计（词边界审计会漏：`EMACallback` 含 "MACa" 真实案例；
+     `gpuDirectRDMACapable` 同族——均已更名）。已知自然词误报清单见 `scripts/audit.sh`。
+   - 对外只呈现**目标栈口径**：`hpcc` / `mars` / `ht` / `htcc` / `hc_runtime` / `htcore`；
+     GPU 一律泛称 `Mars GPU`（型号标识见 §0.6）。
+2. **版本号规则（2026-12-19 确立）**：**commit message 与 release notes 正文不出现任何版本号**
+   ——含上游项目版本（2.6.3 / 0.35.0）、SDK 版本（3.10.2.6）、栈后缀（`+hpcc3.x` / `+mars3.x` /
+   `+maca3.x`）、torch 版本（2.13）、内部代号分支名（`0.25.0_release3.8.0`）等。
+   - 版本信息只由 **tag 名、Release 标题、分支名（`<version>` / `v0.X.Y-dev`）、
+     mars 版本标识（§3）、wheel 文件名**承载。
+   - **专有名词含数字不算版本号**：项目/模型/架构名（`FlashAttention-2`、`Qwen3.5`、`htcore1000`）
+     是名词不是版本标识，允许出现。
+   - README / AGENTS.md 正文**可以**记录版本线信息（含 mars 版本标识）——本条只约束
+     commit 与 release notes。
+3. **零 CI**：推送前移除 `.github/`（workflows / actions / dependabot / ISSUE 模板 / CODEOWNERS）、
+   `.gitlab-ci.yml`、`azure-pipelines.yml`、`.travis.yml`、`.ci/` 等；
+   `git push origin --delete dependabot/*` 清已有分支（防 dependabot 噪音 + 上游 CI 必失败白耗额度）。
+4. **零运维信息**：离线机 IP/密码、内网路径、迁移规则明细、凭据——只放 `~/.dsh/skills/`（本地、
+   不推送），严禁进任何会被 git 提交的文件。凭据经环境变量或 git credential store 注入。
+5. **历史即红线**：已推送内容若违反 1/3/4 → 重写为干净单提交 + force push（forks 会扩散，
+   先确认 forks=0；GitHub 短期按 SHA 保留不可达提交，彻底 404 需等 GC 或联系 Support）。
+6. **GPU 型号标识（2026-12-19 确立）**：commit message、release notes、README **不得出现
+   GPU 型号/架构编号**——X 系型号（`X201` / `X204` 等）、架构编号（`htcore1000` / `1500` /
+   `1600` 等），一律泛称 `Mars GPU` / `Mars HTHPCC`。AGENTS.md、源码、构建资料/脚本保留
+   编译所需技术口径（编译器目标名等），不受本条约束。
+
+## 1. git commit 规则（最严——单行、极简）
+
+### 1.1 提交形态
+
+| 项 | 约定 |
+|---|---|
+| 形态 | 迁移产物 = **孤儿单提交**（`git checkout --orphan`，无父提交、干净历史） |
+| 分支 | `main`（基线/最新）+ `<version>` 版本分支双推；vLLM-mars 线例外：`v0.X.Y-dev` |
+| 作者 | `<repo-name> <dev@<repo-name>.org>`（仓库级身份，如 `triton-mars <dev@triton-mars.org>`）；`vLLM-mars` / `llama.cpp-mars` 沿用 `pytorch-mars <dev@pytorch-mars.org>` |
+| 条数 | 一个移植版本 = 一个提交。多提交工作流最后 squash 进孤儿提交 |
+
+### 1.2 提交信息模板
+
+**移植/导入提交（孤儿单提交）**——祈使句、≤50 字符、无版本号、无厂商标识、无 body：
+
+```
+Port <Project> to Mars HTHPCC
+```
+
+例：`Port FlashAttention to Mars HTHPCC`、`Port flash-linear-attention to Mars HTHPCC`。
+
+**增量提交**（发布后的文档/修复）——Conventional Commits：
+
+```
+<type>(<scope>): <description>
+```
+
+- type：`docs` / `fix` / `chore` / `refactor` / `test` / `build` / `perf` / `style` / `revert` / `ci`。
+- description：祈使句、小写开头、≤50 字符、结尾无句号。例：`docs: standardize README`。
+- 需要 body 时空一行再写，72 字符换行，只讲 what/why 不讲 how（Chris Beams 七规则：
+  主题与 body 空行分隔、主题≤50 字符（硬限 72）、首字母大写、句号结尾、祈使语气、
+  body 72 字符换行、body 讲 what/why）。
+
+### 1.3 禁止事项（commit message）
+
+- ✗ 任何版本号/版本标识（见 §0.2）；✗ 厂商标识（见 §0.1）；✗ 内网 IP/路径/凭据；
+- ✗ GPU 型号/架构编号（见 §0.6）；✗ 徽章/CI 工作流引用（树内不得含 CI 配置，§0.3）；
+- ✗ 超长 message（GitHub UI 72 字符截断、50 字符警告）；✗ 句号结尾；✗ 过去式/进行式。
+
+### 1.4 事后修正
+
+修已推送的源码：`git commit --amend` + force-push **双分支与 tag**（Release 按 tag 引用自动跟随）。
+修前确认 forks=0；重写式发布后必查 release 列表（删 tag 重建后旧 release 可能不自动消失）。
+
+### 1.5 好/坏对照
+
+| 判定 | 示例 | 原因 |
+|---|---|---|
+| ✅ | `Port SageAttention to Mars HTHPCC` | 祈使、短、无版本无厂商 |
+| ✅ | `docs: standardize README` | Conventional、短 |
+| ❌ | `Mamba-SSM 2.2.4 port for Mars X201 / HTHPCC (hpcc/mars) stack` | 含版本号、超长（旧口径，已被 §0.2 取代） |
+| ❌ | `vllm 0.35.0 maca→hpcc 迁移` | 含版本号 + 厂商标识 |
+| ❌ | `Fixed bug` / `update` | 非祈使、无信息量 |
+
+## 2. GitHub Release notes 规则（从简）
+
+| 项 | 约定 |
+|---|---|
+| tag | `v<上游版本>`（与上游 tag 同名，如 `v2.6.3` / `v0.5.0`）；孤儿单提交上强制重打（`git tag -f`） |
+| 标题 | tag 名，或 `v<X.Y.Z> — Mars HTHPCC port`（**标题是版本允许出现处**） |
+| 正文 | **≤3 句，禁版本号、厂商标识、CI/徽章引用、GPU 型号编号（§0.6）**：是什么 + 目标栈 + 验证一句话。环境口径不进 notes |
+| 附件 | 预编译 wheel；本地版本段用 **mars 版本标识**（§3，如 `+torch2.15-hpcc3.10.2.6`）；大文件空响应=瞬态→幂等重试 |
+| 预发布 | 无可用 wheel/需特定环境时标 prerelease |
+| 数量 | 一个 tag 一个 release；重写式发布后核对 release 数、清理重复项 |
+
+正文模板与好/坏例见 `references/templates.md` §3。
+
+## 3. mars 版本命名规则（发布版本标识，2026-12-19 确立）
+
+**每个发布的 mars 版本，其版本标识一律为：**
+
+```
+<框架名称><框架版本>-hpcc<SDK版本>
+```
+
+**示例**：`torch2.15-hpcc3.10.2.6`、`vllm0.35.0-hpcc3.10.2.6`、`flash-attention2.6.3-hpcc3.10.2.6`。
+
+| 组成 | 取值 | 说明 |
+|---|---|---|
+| 框架名称 | 上游项目/包名，照写（`torch`、`vllm`、`flash-attention`、`sglang`…） | 与仓库/上游口径一致 |
+| 框架版本 | 上游版本号照写（`2.15`、`0.35.0`、`2.6.3`…） | 不带 `+`/前缀 |
+| `-hpcc` | 固定字面量 | 目标栈标识（对外口径） |
+| SDK 版本 | hpcc SDK 版本号（现 `3.10.2.6`） | 随构建所用 SDK |
+
+**应用位置**：
+
+1. **README**：引言「版本线」处记录 mars 版本标识（模板见 `references/templates.md` §1）。
+2. **AGENTS.md**：§1 仓库概述的「目标栈/版本」条目记录同一标识。
+3. **wheel 本地版本段**（PEP 440 local segment）：`<pkg>-<框架版本>+<框架名称><框架版本>-hpcc<SDK版本>`，
+   如 `torch-2.15.0+torch2.15-hpcc3.10.2.6-...whl`。**新产物一律新标识**；旧标识
+   （`+mars<SDK>`、`+hpcc<SDK>.torch<torch_ver>`、`+<SDK>.torch<ver>` 等散式）只存量保留、不回填。
+4. **Release 附件说明/台账**：以同一标识指代该次发布（Release 标题仍按 §2 用 tag）。
+
+**边界**：mars 版本标识属「版本承载层」（与 tag/标题/分支/wheel 同级），**不违反**
+commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文依旧不得出现它。
+
+## 4. README 规则（简化——保持清洁）
+
+**原则**：README 是给人看的门面，只记录最重要的事；**注意事项、标注、踩坑、已知限制、
+环境变量细节、测试数据一律放 AGENTS.md**。（取代 2026-12-19 之前的六节详版约定——
+旧六节内容不删，迁入 AGENTS.md。）
+
+### 4.1 结构（六段，短）
+
+1. **标题 + 一段定位**：`<项目>` 的 Mars HTHPCC（hpcc）源码移植版，一句话说明保持什么、适配什么。
+2. **上游来源 + mars 版本**：上游 org/repo 链接 + 许可证；**mars 版本标识**（§3，如
+   `torch2.15-hpcc3.10.2.6`）在此记录（这是 README 中唯一的版本信息位）。
+3. **构建**：3–6 行核心命令（环境变量/包装目录/资源要求等细节 → AGENTS.md）。
+4. **验证**：一句话——真卡（Mars GPU）功能测试通过；数据与已知限制 → AGENTS.md。
+5. **Release / 许可与引用**：Release 附 wheel 产物说明；LICENSE + 上游引用（bibtex 可留）。
+6. **Disclaimer / 免责声明**（**置底、固定文案逐字见 `references/templates.md` §1，措辞不得增删改**）：
+   仅供研究测试 + 风险自担（系统异常/GPU 硬件损坏/数据丢失）+ 使用即同意。
+   该文案已核验不含厂商标识/GPU 型号/版本号，不违反 §0 铁律。
+
+### 4.2 禁止事项（README）
+
+- ✗ 厂商标识（红线）；✗ 内网 IP/路径/凭据/运维细节；✗ CI 徽章/工作流引用；
+- ✗ GPU 型号/架构编号（`X201` / `htcore1000` 等 → 泛称 "Mars GPU"，§0.6）；
+- ✗ 大段环境变量清单、编译踩坑、已知限制明细、逐项测试数据（→ AGENTS.md）；
+- ✗ 版本号堆砌（仅 §4.1.2 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
+
+模板见 `references/templates.md` §1。
+
+## 5. AGENTS.md 规则（重要事项的标准载体）
+
+遵循 [agents.md](https://agents.md/) 开放标准：README for humans，AGENTS.md for agents——
+构建步骤、约定、踩坑等「可能 clutter README 或对人类贡献者无关」的细节都放这里。
+无必填字段，但本工作区固化以下节骨架（22 仓实践合并）：
+
+| 节 | 内容 |
+|---|---|
+| 1. 仓库概述 | 项目是什么、内部版本线、**mars 版本标识（§3）**、目标栈（htcore 架构）、分支布局 |
+| 2. 迁移规则与工具 | 指向本地技能（convert CLI / rules.json / 本包案例），**不赘列规则明细** |
+| 3. 目录结构 | 关键目录一句话一个 |
+| 4. 构建指南 | 完整环境变量、编译器包装目录、构建步骤、内存/资源提示 |
+| 5. 已知问题与规避 | 实机踩坑，每条=现象→规避 |
+| 6. 验证状态 | 真卡实测数据（通过数/精度），✅ 列表 |
+| 7. 已知限制/边界 | 如实记录（硬件门控/功能缺口/回退路径），调用方须知 |
+| 8. 相关技能 | 本地技能名（技能不随仓推送，仅名字无妨） |
+
+**内容红线**：不含厂商源码细节与厂商标识；不含运维凭据/IP/密码；取证结论（厂商 wheel 缺陷等）
+一律入台账 + 本文件。模板见 `references/templates.md` §2。
+
+## 6. 发布 SOP（概览；全文见 references/publish-sop.md）
+
+```bash
+S=~/.dsh/skills/mars-hpcc-github
+# 0) 审计门禁：bash $S/scripts/audit.sh <repo>      （全树：禁串/CI/运维信息/README GPU 型号）
+#    commit/notes 文本审计：bash $S/scripts/audit.sh --text <信息文件>（禁串+GPU 型号+版本号模式）
+# 1) 孤儿单提交：git checkout --orphan publish-orphan && git add -A
+#    git commit -m "Port <Project> to Mars HTHPCC" --author="<repo> <dev@<repo>.org>"
+#    git branch -M main
+# 2) 建仓库（org endpoint）+ 推 main + <version> 双分支 + tag -f v<X.Y.Z>
+# 3) Release（POST releases，标题=tag、正文≤3句无版本）+ wheel 附件（幂等重试；
+#    wheel 本地版本段=mars 版本标识 §3）
+# 4) 验证：release 数核对、禁串复审计、secret-scan 误报清洗（Mistral 类名拆行等）
+```
+
+API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`（附件上传）、
+`scripts/audit.sh`（推送前审计）。token 经 `git credential fill` 读取，不落命令行。
+
+## 7. 推送前检查清单
+
+- [ ] 禁串审计零真命中（子串级、大小写不敏感；误报逐条人工确认）
+- [ ] commit message 与 release notes 正文**零版本号**、零厂商标识、零 GPU 型号编号
+- [ ] README 零 GPU 型号编号（X201/htcore1000 等 → "Mars GPU"；audit.sh 有专项检查）
+- [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
+- [ ] **mars 版本标识就位**：README 版本线 + AGENTS.md §1 + 新 wheel 本地版本段（§3）
+- [ ] README 清洁（六段，Disclaimer 固定文案置底），注意事项/标注已全部在 AGENTS.md
+- [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位）
+- [ ] CI/治理文件已清（`.github/` 等），dependabot 分支已删
+- [ ] 无运维信息（IP/密码/内网路径/凭据）
+- [ ] tag 与上游同名、force 重打；Release 正文从简；附件上传成功且大小核对
+- [ ] force-push 场景：forks=0 已确认、双分支+tag 同步、release 重复项已清
+
+## 8. 已知坑（GitHub 工具链，全部实测）
+
+1. **bash 传输层 redact 凭据关联模式**（`TOKEN=$(...)` → `***`）→ API 操作一律走脚本文件
+   （`scripts/gh_api.sh` 模式），不在命令行内联 token 提取。
+2. **大文件上传空响应=瞬态** → 幂等重试 + 响应落盘诊断；上传后核对 size。
+3. **删 tag 重建后旧 release 可能不自动消失**（双 v2.6.3 教训）→ 重写式发布后必查 release 数并清理。
+4. **推送 secret-scanning 误报**：32 字符类名（`Mistral3ForConditionalGeneration`）触发 Mistral API Key
+   误报 → EntryClass 拆多行 / 导入改模块别名；测试用 sk-key/证书头拆串；`gpuDirectRDMACapable`
+   是已知误报（含 "MACa" 子串）。
+5. **本机 ssh 系统配置损坏** → ssh/scp/rsync 一律 `-F /dev/null`；GitHub 推送用 HTTPS
+   （credential store），SSH key 对 github 时好时坏。
+6. **GitHub API 删仓库 403**（OAuth app 限制，perms.admin=true 也没用）→ 删仓库只能网页端；
+   建 org 仓库/Release 用 token 正常。
+7. **沙箱 /tmp 不跨调用共享** → 跨步骤状态文件放 workspace。
+8. **org endpoint 建仓库偶发空响应** → 重试 3 次、间隔 5s（见 publish-sop）。
+9. **PEP 440 本地版本段**：`+<框架名称><框架版本>-hpcc<SDK版本>` 合法（字母数字段以 `.`/`-`/`_`
+   分隔）；setuptools 生成时注意 `-`/`_` 规范化差异，发布前以 `pip install` 实测可解析为准。
+10. **tag 与分支同名时 force-push 会断 release 的 tag 关联**（hcoplib `0.4.17` 教训）：
+    refspec 歧义 + tag 移动瞬间会使 release 变 `untagged-<旧SHA>`。重写后必逐个核对
+    release 的 `tag_name`；若变 untagged，`PATCH releases/{id} {"tag_name": ...}` 恢复
+    （附件不受影响）。推送 `src:dst` 时用完整 ref（`refs/heads/<branch>`）避免歧义。
+
+## 9. 存量仓库整改（可选，高风险操作）
+
+现存 22+ 仓的旧提交含版本号/旧风格信息（如 `Mamba-SSM 2.2.4 port for ...`）、旧六节 README、
+旧版式 wheel（`+mars<SDK>` 等）、README 含 GPU 型号编号（`X201` / `htcore1000` 等）。
+如需按本规范整改：
+
+1. 逐仓评估收益（公开可见性高、含敏感串者优先）；
+2. 重写=amend/新孤儿提交 + force-push 双分支 + `tag -f` + release 重建 + 重复 release 清理；
+3. 前置：确认 forks=0；告知 GitHub SHA 短期保留行为；整改后跑 `scripts/audit.sh` 复核。
+
+不整改的仓库保持现状即可——本规范自下次发布起强制执行（旧 wheel 不回填新标识）。

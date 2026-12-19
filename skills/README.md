@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（15 个，2026-12-19）
+## 技能清单（17 个，2026-12-19）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -14,6 +14,7 @@
 | `mars-metax-vllm` | 上游适配：vLLM 官方 → vLLM-metax（沐曦侧） |
 | `mars-hpcc-offline-build` | 离线真卡机 venv 编译 + 真卡功能测试 |
 | `mars-metax-docker-image` | 阿里云 ACR 镜像迁移（SSH 调度 + 命名规则 + 留痕） |
+| `mars-hpcc-llamacpp` | llama.cpp → llama.cpp-mars：GGML_USE_HIP+GGML_USE_HPCC 双宏 shim、手工 htcc/CMake 双构建路径、HF→GGUF 量化管线、验证门禁与发布约定 |
 
 > 更名历史：`maca2hpcc`→`mars-hpcc-convert`、`mars`→`mars-hpcc-vllm`、`metax`→`mars-metax-vllm`、
 > `offline-hpcc-build`→`mars-hpcc-offline-build`、`acr-image-migrate`→`mars-metax-docker-image`。
@@ -37,6 +38,12 @@
 | 技能 | 用途 |
 |---|---|
 | `mars-hpcc-gpu-specs` | X201（PCIe 卡）/ X203（OAM1.5 / OAM2.0 模块）产品规格速查：算力、显存、功耗供电、MarsLink 互联、散热与过温保护、环境可靠性、订购料号与选型对照（源规格书为 NDA 文档，本包仅含摘要） |
+
+### GitHub 发布规范（移植仓库通用）
+
+| 技能 | 用途 |
+|---|---|
+| `mars-hpcc-github` | GitHub 侧规范：commit 极简、Release notes、mars 版本命名、README/AGENTS.md 分工、禁串红线审计、secret-scanning 误报清洗、发布工具链（audit/gh_api/gh_upload 脚本） |
 
 ## 安装方法（DSH）
 
