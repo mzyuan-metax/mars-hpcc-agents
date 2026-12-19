@@ -35,7 +35,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
+| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
 | [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.35.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
@@ -58,13 +58,13 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
-| pytorch-mars 2.15.0 | PyTorch 主框架 | 更新中 |
-| vllm-omni-mars 0.34.0 / 0.35.0rc1 | vLLM Omni 多模态插件 | 更新中 |
+| vllm-omni-mars 0.34.0 / 0.35.0 | vLLM Omni 多模态插件 | 更新中 |
+| flash-linear-attention | 线性注意力算子族 | 更新中 |
 | flash-moba | FlashMoBA 注意力算子 | 更新中 |
 | mamba-ssm | Mamba 状态空间模型算子 | 更新中 |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 更新中 |
 | flash-attn-3 | FlashAttention-3 源码移植 | 更新中 |
-| flash-kda | FlashKDA 注意力算子 | 计划中 |
+| flash-kda | FlashKDA 注意力算子 | 更新中 |
 | flagtree-mars | FlagTree Triton mars 后端 | 计划中 |
 | llvm-mars | LLVM + HPCC 方言工具链 | 计划中 |
 | qwen_sparse_attn | Qwen4 稀疏分页注意力 | 计划中 |
