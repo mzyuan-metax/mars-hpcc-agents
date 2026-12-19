@@ -33,34 +33,51 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ### Release（2026-12-19）
 
+#### 推理服务层
+
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
 | [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.35.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
-| [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 | [mars-hpcc-triton](skills/mars-hpcc-triton/) |
-| [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | [mars-hpcc-flagtree](skills/mars-hpcc-flagtree/) |
-| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
-| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
-| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
-| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
-| [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | [mars-hpcc-flash-moba](skills/mars-hpcc-flash-moba/) |
-| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | [mars-hpcc-flash-kda](skills/mars-hpcc-flash-kda/) |
-| [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | [mars-hpcc-mamba-ssm](skills/mars-hpcc-mamba-ssm/) |
-| [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | [mars-hpcc-flash-linear-attention](skills/mars-hpcc-flash-linear-attention/) |
-| [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | [mars-hpcc-qwen-sparse-attn](skills/mars-hpcc-qwen-sparse-attn/) |
+
+#### 主框架层
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 | [mars-hpcc-torchvision](skills/mars-hpcc-torchvision/) |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 | [mars-hpcc-torchaudio](skills/mars-hpcc-torchaudio/) |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
-| [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 因果卷积 1D 算子 | 1.7.0 | [mars-hpcc-causal-conv1d](skills/mars-hpcc-causal-conv1d/) |
+
+#### 算子与内核库层
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
+| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
+| [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
+| [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
+| [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | [mars-hpcc-flash-moba](skills/mars-hpcc-flash-moba/) |
+| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | [mars-hpcc-flash-kda](skills/mars-hpcc-flash-kda/) |
+| [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | [mars-hpcc-flash-linear-attention](skills/mars-hpcc-flash-linear-attention/) |
+| [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | [mars-hpcc-qwen-sparse-attn](skills/mars-hpcc-qwen-sparse-attn/) |
+| [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | [mars-hpcc-mamba-ssm](skills/mars-hpcc-mamba-ssm/) |
 | [block-sparse-attn-mars](https://github.com/mzyuan-metax/block-sparse-attn-mars) | 块稀疏注意力算子 | 0.0.2 | [mars-hpcc-block-sparse-attn](skills/mars-hpcc-block-sparse-attn/) |
+| [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 因果卷积 1D 算子 | 1.7.0 | [mars-hpcc-causal-conv1d](skills/mars-hpcc-causal-conv1d/) |
 | [fast-hadamard-transform-mars](https://github.com/mzyuan-metax/fast-hadamard-transform-mars) | 快速 Hadamard 变换算子 | 1.1.0 | [mars-hpcc-fast-hadamard](skills/mars-hpcc-fast-hadamard/) |
-| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | TileLang kernel DSL | 0.1.13 | [mars-hpcc-tilelang](skills/mars-hpcc-tilelang/) |
-| [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs 算子库 | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
-| [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
+
+#### 编译器与 Kernel DSL 层
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 | [mars-hpcc-triton](skills/mars-hpcc-triton/) |
+| [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | [mars-hpcc-flagtree](skills/mars-hpcc-flagtree/) |
+| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | TileLang kernel DSL | 0.1.13 | [mars-hpcc-tilelang](skills/mars-hpcc-tilelang/) |
+| [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
+| [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 
 ### Features
 
