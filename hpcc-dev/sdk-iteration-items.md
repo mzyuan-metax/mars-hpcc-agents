@@ -14,7 +14,7 @@
 | 1 | 内联汇编浮点寄存器约束（=f/=d/=h/=l invalid） | sglang / triton / apex | 适配层已兜底（triton-mars 兼容重写，bit-exact）；SDK 原生支持待迭代 |
 | 2 | hcTriton lowering 缺口（bf16 tl.sum / shfl.sync / smem 容量 / 报错文案） | flash-linear-attention / flash-prefill / flash-kda / sglang | 各有规避；后端增强待迭代 |
 | 3 | HTCD ringbuf 并发争用（queue block timeout） | 全部多进程 GPU 负载 | 运维纪律规避（ht-smi 前查后停）；驱动侧待迭代 |
-| 4 | NVML 接口缺失 | sglang / vllm 监控路径 | 已守护（告警级）；hc-smi 等价接口待议（低优） |
+| 4 | NVML 接口缺失 | sglang / vllm 监控路径 | **pynvml-mars 适配已交付**（清洁室 API 适配 + libhtsml 底座，真机验证监控面全通）；SDK 原生程序化接口待议（低优） |
 | 5 | SDPA/flash/mem-efficient attention 后端缺失 | sglang diffusion / hcPyTorch | 其他 attention 后端回退；构建选项待迭代 |
 
 ## 1. 内联汇编浮点寄存器约束（主项）
@@ -100,7 +100,7 @@ queue block 分配 contention 处理）。
 
 **验证**：2026-12-20 真机双向实证（争用窗口内挂起、争用解除后 ws=1/ws=2 均通过）。
 
-## 4. NVML 接口缺失（低优）
+## 4. NVML 接口缺失（用户侧适配已交付；SDK 原生接口低优待议）
 
 **现象**：sglang `check-gpu` 报 `NVML Shared Library Not Found`；nvidia-ml-py 在 Mars 无效。
 
@@ -108,9 +108,16 @@ queue block 分配 contention 处理）。
 
 **什么算子或接口**：NVML（设备查询 / 遥测）。
 
-**用户侧实现方式**：已守护（告警级，不影响服务）。
+**用户侧实现方式**：**pynvml-mars 已交付**（2026-12-20）——nvidia-ml-py 13.620.70 API 契约的
+清洁室适配（顶层 `pynvml` 模块 drop-in + `nvml` 别名），底座 libhtsml（pyhtsml 2.3.4 vendor）。
+真机验证（SDK 3.10.2.6）：监控只读面全通——显存（与 ht-smi 基线/增量对拍）、利用率
+（负载 96%）、温度、时钟（SM/MEM/VIDEO）、节流、逐进程显存（字节单位对拍）、功耗、
+PCI/UUID/序列号、错误契约；SGLang-Omni `check-gpu` 由报错变为完整 GPU 清单。管理类写接口
+明确 NOT_SUPPORTED；`GetUtilizationRates().memory` 恒 0（平台无对应物）。wheel：
+`pynvml_mars-13.620.70+pynvml13.620.70.hpcc3.10.2.6-py3-none-any.whl`。
 
-**可在 SDK 侧哪里实现**：hc-smi 等价程序化查询接口（可选，低优先级）。
+**可在 SDK 侧哪里实现**：hc-smi 等价程序化查询接口（可选，低优先级——pynvml-mars 已覆盖
+框架监控面需求；SDK 原生接口可免除 vendor 耦合与逐 SDK 复校准成本）。
 
 ## 5. SDPA/flash/mem-efficient attention 后端缺失
 
