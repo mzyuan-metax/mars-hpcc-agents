@@ -84,6 +84,12 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 
+#### GPU 管理与监控层
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 | —（仓库 AGENTS.md） |
+
 ### Features
 
 | 框架 | 简要说明 | 状态 |
