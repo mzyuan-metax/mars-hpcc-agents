@@ -104,7 +104,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | bitsandbytes-mars | bitsandbytes 4-bit 量化 API 纯 PyTorch 再实现 | 更新中（移植树完成，仓库未建） |
 | DiffSynth-Studio-mars | DiffSynth-Studio 扩散框架（零源码修改） | 更新中（移植树完成，仓库未建） |
 | onnxruntime-mars | ONNX Runtime 移植 | 更新中（进行中） |
-| llvm-mars | LLVM + HPCC 方言工具链 | ✅ 已发布（双版本线：二进制包线 v3.10.2.6 + triton 编译依赖线 v24.0.0-b010a18d；源码仓仍厂商请求） |
+| llvm-mars | LLVM + HPCC 方言工具链 | ✅ 已发布（三版本线：二进制包线 v3.10.2.6 + 编译依赖线 v24.0.0-b010a18d + 源码线 v24.0.0-b010a18d-source；实现层源仍厂商请求） |
 
 ## 目录结构
 
