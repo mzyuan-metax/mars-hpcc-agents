@@ -133,8 +133,12 @@ llama-quantize <out>-f16.gguf <out>-Q4_K_M.gguf Q4_K_M
 
 ## 验证门禁(发布前必跑)
 
-1. `test-backend-ops -b HPCC0 -b HPCC1 -b CPU`:0 失败、backends 全过
-   (2026-12-19 基线:28015/28015;注意日志若为多次运行拼接,核对单次数字)。
+1. `test-backend-ops` 逐后端跑:`-b HPCC0`、`-b HPCC1`、`-b CPU` 各一次,各自 0 失败。
+   **注意:`-b` 为单值参数(后传覆盖先传),且名字不匹配的设备被 Skipping 并计入通过数——
+   `-b HPCC0 -b HPCC1 -b CPU` 连用实际只测 CPU,是假门禁**(2026-12-20 ggml-mars 移植时
+   源码实证;不带 `-b` 跑则测全部 GPU 设备、自动跳过 CPU)。历史基线 28015/28015
+   (2026-12-19) 经复核为 CPU 单后端口径;GPU 后端全算子门禁自 ggml-mars 起补齐
+   (HPCC0/HPCC1 各 23742/0)。
 2. 小模型(Qwen3-0.6B Q4_K_M)GPU vs CPU 贪心输出**逐字节一致**(对拍时 stderr 分离,
    避免日志混入 stdout 造成假 DIFF)。
 3. 目标模型端到端:`llama-cli -ngl 99` 输出合理 + `llama-bench` 记录

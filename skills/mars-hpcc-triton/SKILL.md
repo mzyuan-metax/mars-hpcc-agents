@@ -52,6 +52,23 @@ hpcc_kernellib.bc）。
    backends/mars/bin/mlir-opt）→mlir-translate（LLVM IR：triple "htc-mars-hpcchca"、
    llvm.htc.* intrinsics）→htcc（--fatbin -hpcc-link -input-is-device
    --hpcc-path $HPCC_PATH -mllvm -inputFuncBC=$HPCC_PATH/lib/hpcc_kernellib.bc）→hcfatbin→hc_runtime。
+7. **已知缺口：内联汇编浮点约束**（2026-12-20 真机实证；issue
+   mzyuan-metax/triton-mars#6；**适配层已修复**：3.6 线 `62f32ba`、main `3c09394`，
+   `fix(mars): map f32 inline-asm to mathlib calls`）：`tl.inline_asm_elementwise`
+   约束含 `=f`（fp32）时 llir codegen 失败——`lld: couldn't allocate output register
+   for constraint 'f'` → htcc link 失败 → 运行时 `device kernel image is invalid`
+   （热缓存路径只报后者，llir 错误行仅冷编译打印）。htcc asm 约束仅 32 位整型寄存器
+   （=f/=d/=h/=l 全 invalid）；`=r` + f32 指令文本同样被拒（实证）——SDK 侧原生支持仍开放。
+   **修复机制**：compiler.py `_rewrite_f32_inline_asm()` 在 llir 阶段（extern-lib 链接前）
+   把已知模式重写为 SDK 数学库调用 + declare：mul.rn.f32→`hc_math_func_fmul_rn`、
+   div.rn.f32→`hc_math_func_fdiv_rn`、rsqrt.approx.f32→`hc_math_func_rsqrtf_fast`
+   （定义于 hpcc_mathlib.bc，经 extern_libs['libdevice'] 链接；与 libdevice 绑定同形）。
+   未知 asm 原样放行。真机验证：三模式 vs torch bit-exact（0.0）；sglang MiniMax-H3 VAE
+   融合 norm PASS；MiniMax-H3-Image e2e HTTP 200 无消费侧补丁。重打包 wheel
+   `triton-3.6.0+triton3.6.0.hpcc3.10.2.6-cp312...whl`（版本段点分隔——wheel 文件名字段禁 `-`）。
+   现实案例：sglang `kernels/numerics.py` mul_rn_f32/div_rn_f32/rsqrt_approx_f32 全灭家族，
+   波及 35 个 sglang 文件。最小复现：工作区 `triton-f-constraint-repro/`。
+   **注意**：仓库 3.6/main 线无 hctle 扩展，但已发布 wheel/本地树含之——仓库线重编前需归一。
 
 ## 编译
 

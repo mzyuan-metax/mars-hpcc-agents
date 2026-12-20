@@ -16,6 +16,8 @@
 
 - **htcc asm 约束全谱**（flash-kda 续攻实证）：仅 32 位整型寄存器可用——`=r`/`r` 过，
   `=f`/`=d`/`=h`/`=l` 全部 invalid；含浮点内联 asm 的 kernel 在编译层即死，移植前先评估。
+  用户侧修复（triton-mars 兼容重写 → 数学库调用，bit-exact）与 SDK 实现落点见
+  [sdk-iteration-items.md](sdk-iteration-items.md) 第 1 项。
 - **hcblasLt 版本编码 ≠ cuBLAS**：hcBLAS 版本编码 = MAJOR*10+MINOR（=10），与 `CUBLAS_VERSION>=11600`
   守卫不可比——原守卫会把整个 cublasLt 融合路径预处理掉；应改 `defined(CUBLAS_VERSION)`
   （fa-subs fused_dense_lib 实证，改后 RELU/GELU epilogue 经 hcblasLt 可用）。
