@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-sglang
-description: 维护 sglang-mars 仓库（sgl-project/sglang 0.5.14 → Mars HTHPCC）：边界感知命名转换（mcoplib→hcoplib 等）、厂商专有 import try/except 守护、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装。
+description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0）：边界感知命名转换（mcoplib→hcoplib 等）、厂商专有 import try/except 守护、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装。
 ---
 
 # mars-hpcc-sglang —— sglang-mars 仓库维护
@@ -13,7 +13,7 @@ description: 维护 sglang-mars 仓库（sgl-project/sglang 0.5.14 → Mars HTHP
 | 项 | 约定 |
 |---|---|
 | 仓库 | mzyuan-metax/sglang-mars（分支 0.5.14 + main） |
-| 发布 | tag v0.5.14（**当前无 Release 对象、wheel 未挂附件——遗留缺口**） |
+| 发布 | tags：v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0（12-20 核实；v0.5.14 当时仅 tag 无 Release 对象——后续版本按规范补齐） |
 | wheel 版本 | `<上游版本>+mars<SDK版本>.torch<torch版本>`（后缀由 python/tools/get_version_tag.py 从 torch 构建后缀派生） |
 
 ## 依赖关系
@@ -71,8 +71,9 @@ pip install --no-index --find-links <wheelhouse> \
 
 ## 更新说明与缺口
 
-- v0.5.14（12-18 发布 tag）；**遗留：补 Release 对象 + wheel 附件**（按 mars-hpcc-github 规范）。
-- 新版本线（如 0.5.21/0.5.23 勘察树在工作区）按同管线推进。
+- 版本线（12-20 核实远端 tags）：**v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0**——新版本按同管线推进
+  （0.5.21/0.5.23 勘察树曾在工作区，现已成正式 tag）。
+- 历史遗留：v0.5.14 当时仅 tag 无 Release 对象——后续版本按 mars-hpcc-github 规范补齐 Release+wheel 附件。
 
 ## SDK 兼容
 

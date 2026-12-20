@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-ggml
-description: 维护 ggml-mars（ggml 张量库 v1.3.0 → Mars HTHPCC，在建未发布）：GGML_USE_HIP+GGML_USE_HPCC 双宏 vendor shim（9 文件/309 行，与 llama.cpp-mars shim 同源、单一事实源在 llama.cpp-mars 仓）、基线与 llama.cpp v1.2.0 树内 ggml 子树逐字节一致。触发词：ggml-mars、ggml Mars 移植、ggml shim 补丁、张量库 Mars。
+description: 维护 ggml-mars 仓库（ggml 张量库 v1.3.0 → Mars HTHPCC，已发布 tag v1.3.0+hpcc3.10.2.6）：GGML_USE_HIP+GGML_USE_HPCC 双宏 vendor shim（9 文件/309 行，与 llama.cpp-mars shim 同源、单一事实源在 llama.cpp-mars 仓）、基线与 llama.cpp v1.2.0 树内 ggml 子树逐字节一致。触发词：ggml-mars、ggml Mars 移植、ggml shim 补丁、张量库 Mars。
 ---
 
 # mars-hpcc-ggml —— ggml-mars（已发布）
@@ -9,11 +9,11 @@ description: 维护 ggml-mars（ggml 张量库 v1.3.0 → Mars HTHPCC，在建�
 > 孤儿单提交 02be0e0 `Port ggml to Mars HTHPCC`,tag/Release `v1.3.0+hpcc3.10.2.6`（2026-12-20）。
 > 真卡门禁全过：tbo CPU 28017/0、HPCC0 23742/0、HPCC1 23742/0。
 
-## 仓库与发布约定（建仓时生效）
+## 仓库与发布约定
 
 | 项 | 约定 |
 |---|---|
-| 仓库（待建） | mzyuan-metax/ggml-mars（main 基线） |
+| 仓库 | mzyuan-metax/ggml-mars（main 基线；tag/Release v1.3.0+hpcc3.10.2.6，孤儿单提交 02be0e0） |
 | 上游 | ggml 上游开发位于 llama.cpp monorepo 的 ggml/ 子树，独立仓库为同步镜像；本仓基线 v1.3.0 与 llama.cpp v1.2.0 树内 ggml/ 子树**逐字节一致**（全树 diff 核验） |
 | Mars 版本标识 | `ggml1.3.0-hpcc3.10.2.6` |
 | 目标栈 | htcore1000（X201）/ htcore1500（X203） |
@@ -61,7 +61,28 @@ shim 方案构建（同 llama.cpp-mars 双路径：手工 htcc / CMake+cu-bridge
 4. 产物一致性：与 llama.cpp-mars 的 libggml-cuda.so fattn 内核符号 215:215 一致、
    导出 ggml 符号 1192:1191（唯一差异 ggml_backend_init,见上条）。
 
+## CUDA graphs（2026-12-20 实测启用,构建默认 GGML_CUDA_GRAPHS=ON）
+
+1. **原关闭原因**：移植时保守默认（llama.cpp-mars 技能"已知限制"记录"graphs 未启用"）,
+   并非不可用——本次实测全链路工作。
+2. **实测数据**（经同源 llama.cpp 消费方 + 本仓 tbo 门禁）：
+   - 正确性：Qwen3.5-2B 贪心 48/256 token 输出与 graphs OFF 逐字节一致；
+   - 性能：Qwen3.5-2B tg128 87.69→90.81 t/s（+3.6%）；Qwen4-35B-A3B tg128 31.16→33.38（+7.1%）；
+     pp512 持平；graphs ON 重建后 tbo 三后端（HPCC0/HPCC1/CPU）与 OFF 基线零回归；
+   - 运行时特性位 `USE_GRAPHS = 1`；warmup→capture→instantiate→launch→reuse 全链路正常。
+3. **已知降级**：`cudaGraphExecUpdate` 在 Mars 运行时返回 update failure → ggml 按设计回退
+   destroy+re-instantiate（功能无损,属性变化步进付重实例化代价,后续优化点）。
+4. **运行时基础**：`libruntime_cu.so` 完整映射 capture/instantiate/launch/ExecUpdate →
+   `hcGraph*`（libhcruntime.so 导出 144 个 hcGraph* 符号）；设备 cc=CDNA3（AMD 偏移值）
+   > GGML_CUDA_CC_VOLTA,不触发架构禁用。
+5. **调试口径**：`GGML_CUDA_GRAPH_DEBUG=1` + llama 侧 `-v`（ggml DEBUG 日志需 verbosity ≥ DEBUG
+   才透出,默认被 ERROR 级过滤——曾因此误判"无 graph 事件"）；`GGML_CUDA_DISABLE_GRAPHS=1` 可关。
+6. **vLLM 无关性**：vLLM 不用 ggml；vLLM 的 CUDA graphs 走 torch→cudart(wcuda shim)→hcGraph*
+   同一运行时基础（本实测已证明该基础可用）,启用与否是 vLLM-mars/torch-mars 层的事
+   （如 --enforce-eager）,与 GGML_CUDA_GRAPHS 无关。
+
 ## 已完成
 
 - [x] 建 GitHub 仓库 + 孤儿单提交 + tag + Release（按 mars-hpcc-github 规范,审计通过）
 - [x] 红线审计；与 llama.cpp-mars 的 shim 同步状态核验（同源补丁,去 ggml/ 前缀,双向 apply 校验）
+- [x] CUDA graphs 实测启用 + 验证 + 发布更新（9d7e3d4,amend 重打 tag,Release 关联完好）

@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（49 个，2026-12-20）
+## 技能清单（53 个，2026-12-20）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -56,9 +56,13 @@
 | `mars-hpcc-spconv` | spconv-mars |
 | `mars-hpcc-torchcodec` | torchcodec-mars |
 | `mars-hpcc-xformers` | xformers-mars |
-| `mars-hpcc-deep-gemm` | deep-gemm-mars（在建） |
-| `mars-hpcc-ggml` | ggml-mars（在建） |
-| `mars-hpcc-hstu-attn` | hstu-attn-mars（在建） |
+| `mars-hpcc-deep-gemm` | deep-gemm-mars |
+| `mars-hpcc-ggml` | ggml-mars |
+| `mars-hpcc-hstu-attn` | hstu-attn-mars |
+| `mars-hpcc-flashinfer` | flashinfer-mars |
+| `mars-hpcc-lmcache` | lmcache-mars |
+| `mars-hpcc-mooncake` | mooncake-mars |
+| `mars-hpcc-pynvml` | pynvml-mars |
 
 ### 平台开发知识库（mars-hpcc-dev-*，Mars X201 / HTHPCC 3.10.2.6 真机校准）
 

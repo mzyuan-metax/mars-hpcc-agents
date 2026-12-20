@@ -174,7 +174,10 @@ llama-quantize <out>-f16.gguf <out>-Q4_K_M.gguf Q4_K_M
 ## 已知限制
 
 - FA 仅 f16×f16 KV 组合;`token_embd`(q6_K)回退 CPU(HPCC_Host 缓冲限制);
-  未启用 VMM/CUDA graphs/NCCL;CMake 路径经 cu-bridge 间接编译
+  未启用 VMM/NCCL;CMake 路径经 cu-bridge 间接编译
+- CUDA graphs:构建默认 OFF(保守),但 2026-12-20 已实测可用（ggml-mars 工作：Qwen3.5-2B tg +3.6%、
+  Qwen4-35B-A3B tg +7.1%、输出逐字节一致；`cudaGraphExecUpdate` 走 re-instantiate 回退）——
+  后续可在 build_cmake.sh 开 `-DGGML_CUDA_GRAPHS=ON`（llama.cpp 上游默认即 ON）
   (后续可加 `GGML_HPCC` 选项以 htcc 为自定义编译器语言)。
 
 ## 交付检查清单

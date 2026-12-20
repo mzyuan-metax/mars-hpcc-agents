@@ -1,18 +1,18 @@
 ---
 name: mars-hpcc-hstu-attn
-description: 维护 hstu-attn-mars（HSTU 层次序列转换注意力算子 1.0 → Mars HTHPCC，在建未发布）：参考包为预编译 native wheel 内核源不可得 → 保留 Python API 契约、内核以 hcTriton 重写 varlen 前向/后向（纯 Python py3-none-any）、厂商 wheel 实证反推语义 + 双轨验证。触发词：hstu-attn-mars、HSTU Mars、HSTU 注意力移植、hcTriton 重写内核、生成式推荐算子。
+description: 维护 hstu-attn-mars 仓库（HSTU 层次序列转换注意力算子 1.0 → Mars HTHPCC，已发布 tag v1.0）：参考包为预编译 native wheel 内核源不可得 → 保留 Python API 契约、内核以 hcTriton 重写 varlen 前向/后向（纯 Python py3-none-any）、厂商 wheel 实证反推语义 + 双轨验证。触发词：hstu-attn-mars、HSTU Mars、HSTU 注意力移植、hcTriton 重写内核、生成式推荐算子。
 ---
 
 # mars-hpcc-hstu-attn —— hstu-attn-mars（在建）
 
 > HSTU（Hierarchical Sequential Transduction Unit）注意力算子 1.0 → Mars HTHPCC。
-> **状态：移植树完成（AGENTS.md 齐），GitHub 仓库未建**——建仓发布时按本技能执行。
+> **状态：已发布**（mzyuan-metax/hstu-attn-mars，tag v1.0，12-20 核实）。
 
-## 仓库与发布约定（建仓时生效）
+## 仓库与发布约定
 
 | 项 | 约定 |
 |---|---|
-| 仓库（待建） | mzyuan-metax/hstu-attn-mars（main + 1.0 版本分支） |
+| 仓库 | mzyuan-metax/hstu-attn-mars（main + 1.0 版本分支；tag v1.0） |
 | Mars 版本标识 | `hstu_attn1.0-hpcc3.10.2.6`（setuptools 规范化后以 pip install 实测为准） |
 | 目标栈 | htcore1000（X201） |
 | 工作树 | dsh-space `hstu-port/hstu-attn-mars/` |
@@ -44,10 +44,9 @@ description: 维护 hstu-attn-mars（HSTU 层次序列转换注意力算子 1.0 
 
 - varlen 前向/后向真机验证（双轨判据）；数据见工作树 AGENTS.md。
 
-## 待办（建仓发布时）
+## 发布状态
 
-- [ ] 建 GitHub 仓库 + 孤儿单提交 + tag + Release（按 mars-hpcc-github 规范）
-- [ ] 红线审计（厂商 wheel 取证内容不入仓）
+- ✅ 已发布：hstu-attn-mars tag v1.0（12-20 核实）；发布规范与红线审计按 mars-hpcc-github 执行完毕。
 
 ## 关联
 
