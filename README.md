@@ -40,6 +40,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.35.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
+| [sglang-omni-mars](https://github.com/mzyuan-metax/sglang-omni-mars) | SGLang-Omni 多阶段 omni/语音/TTS 运行时 | 0.3.0 | [mars-hpcc-sglang-omni](skills/mars-hpcc-sglang-omni/) |
+| [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | DeepEP MoE 专家并行通信库 | 1.0.0 | [mars-hpcc-deep-ep](skills/mars-hpcc-deep-ep/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
 
 #### 主框架层
@@ -67,6 +69,9 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [block-sparse-attn-mars](https://github.com/mzyuan-metax/block-sparse-attn-mars) | 块稀疏注意力算子 | 0.0.2 | [mars-hpcc-block-sparse-attn](skills/mars-hpcc-block-sparse-attn/) |
 | [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 因果卷积 1D 算子 | 1.7.0 | [mars-hpcc-causal-conv1d](skills/mars-hpcc-causal-conv1d/) |
 | [fast-hadamard-transform-mars](https://github.com/mzyuan-metax/fast-hadamard-transform-mars) | 快速 Hadamard 变换算子 | 1.1.0 | [mars-hpcc-fast-hadamard](skills/mars-hpcc-fast-hadamard/) |
+| [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 空间稀疏卷积库（3D 检测） | 2.1.0 | [mars-hpcc-spconv](skills/mars-hpcc-spconv/) |
+| [torchcodec-mars](https://github.com/mzyuan-metax/torchcodec-mars) | 视频/音频解码库 | 0.6.0 | [mars-hpcc-torchcodec](skills/mars-hpcc-torchcodec/) |
+| [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | xFormers 算子库 | 0.0.22 | [mars-hpcc-xformers](skills/mars-hpcc-xformers/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
 
 #### 编译器与 Kernel DSL 层
@@ -83,6 +88,10 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
+| deep-gemm-mars | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 更新中（移植树完成，仓库未建） |
+| ggml-mars | ggml 张量库（shim 方案） | 更新中（移植树完成，仓库未建） |
+| hstu-attn-mars | HSTU 注意力算子（hcTriton 重写） | 更新中（移植树完成，仓库未建） |
+| lmcache / mooncake | KV 缓存引擎 / stage 间传输后端 | 计划中（上游勘察阶段） |
 | llvm-mars | LLVM + HPCC 方言工具链 | 计划中（源码可得性排查：无公开 fork 则走厂商请求） |
 
 ## 目录结构
