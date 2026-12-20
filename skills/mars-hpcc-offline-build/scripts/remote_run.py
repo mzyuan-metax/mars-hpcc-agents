@@ -23,7 +23,7 @@ except ImportError:
 
 RH = os.environ.get("RH", "<真机IP>")
 RU = os.environ.get("RU", "test")
-RP = os.environ.get("RP", "")   # 凭据仅经环境变量注入，无默认值
+RP = os.environ.get("RP", "<离线机密码>")   # 本地技能默认值；共享/外发前请移除或轮换
 
 
 def conn():
