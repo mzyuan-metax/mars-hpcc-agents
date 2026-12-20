@@ -16,6 +16,9 @@
 | B8 | vendor 子模块（kineto 类）报枚举成员缺失/虚方法缺失 | 树内 vendor 为旧世代（上一版适配内联）vs 参照 wheel 为新世代——MetaX 新版 vendor 源不随 wheel 分发 | 按参照对齐具体成员（枚举值/虚方法），**不整版换上游**（内部栈特有改动会丢）；成员级扫描定差异面 | 构建修复实践（kineto 两枚修复） |
 | B9 | cudnn_frontend 集群 TU 解析失败 | frontend 1.x 需 cudnn 9 符号，cu-bridge 提供 cudnn 8.4 | **能力门控排除 frontend、保留 v7 回退路径**（整排除会切断 v7 破坏 conv、偏离参照）；nm 验证 frontend 符号×0 + v7 包装在位 | 构建实践（门控精化裁决） |
 | B10 | CMake Generate 拒绝 CUDA 方言（上游要求 C++20，编译器呈现 CUDA 11.x 上限 C++17） | cu-bridge 呈现 CUDA 11.6 → CMake 对 11.x 编译器方言上限 C++17；上游新版把标准升到 20 | 设备侧强制 C++17（方言适配）+ 宿主侧经 `-Xcompiler -std=c++20` 透传（加性、可回退）；先单 TU 实验实证再全量；伪装高版本被 cuda.cmake 版本一致性检查封死（勿试） | 构建实践 |
+| B11 | wheel 缺 `torch/_C*.so` → `import torch` 必败（构建 RC=0、体积正常） | 上游新版（2.15+）迁移 PEP 517/scikit-build-core：`install(TARGETS _C)` 仅 `if(SKBUILD)` 生效；setuptools 路径（cu-bridge cmake_hpcc 集成）无 SKBUILD → `_C` 从 CMake 构建但永不安装 | `torch/CMakeLists.txt` 增非 SKBUILD `else()` install 规则（DESTINATION "." = 安装前缀根 = TORCH_DIR，setup.py `package_data` `_C{EXT_SUFFIX}` 恰好拾取）；**wheel 硬门槛增关键扩展模块存在性检查**（_C.so 在位） | 2.15 r19→r20（缺 _C.so 的 wheel 连发两版才暴露） |
+| B12 | 构建门禁假 PASS：make 失败（Error 2）但 BUILD_RC=0，wheel 打包**旧库**（mtime 陈旧） | cu-bridge `cmake_hpcc` wrapper 吞 make 退出码 → setup.py 感知不到编译/链接失败 → bdist_wheel 用 build/lib 旧产物继续打包 | 门禁不能只信 RC：**日志级 `\] Error [0-9]+` 检测**（build_old_ver.sh 已内置）+ 关键 .so mtime 新鲜度 + wheel 内容抽检（_C.so/nm 符号）；发现假 PASS 先比对库 mtime 与构建时间 | 2.15 r22（分布式构建失败但 GATE 全过、wheel 274MB 旧库） |
+| B13 | 切换 USE_DISTRIBUTED（等 cmake 开关）后新源不参与构建、无报错 | CMakeCache.txt 残留旧值；构建系统自认 up-to-date 不重新 configure（env 变化不触发 reconfigure） | 改开关后：sed CMakeCache 对应值 + `touch CMakeLists.txt`（强制下次 make 重新 configure）；或 clean 构建；验证 configure 阶段真实发生（日志 `Configuring done`） | 2.15 r21（USE_DISTRIBUTED=1 已导出但缓存=0、构建静默复用旧构建系统） |
 
 ## 二、算子类
 
@@ -32,6 +35,7 @@
 | A9 | `F.scaled_dot_product_attention` 输出 100% 全零（手动 matmul+softmax+matmul 却正确） | SDPA 内部掩码路径依赖 `where`——同根因**下游受害者** | where 修复连带治愈（sdpa_math/sdpa_causal 全 PASS、zero-frac 1.0→0.0）；意义=单 fundamental 算子回归波及 transformer 核心，靠算子矩阵逐算子 GPU-vs-CPU 比对暴露 | where P0 案例 |
 | A10 | 算子矩阵首跑大量 FAIL（假阳性混杂） | 测试 harness bug（shape 解包）/ cudnn TF32 默认 True（~1e-3 级）/ 容差标定不当 / 真缺陷混在一起 | **TF32 显式关闭**保 fp32 公平比对；容差分级标定（特殊算子放宽须书面依据）；FAIL 逐条定性甄别（脚本缺陷/容差/真缺陷）后再下结论 | G2 实践（25 FAIL 甄别后仅 1 类真缺陷） |
 | A11 | cumsum fp16 精度「超标」 | fp16/bf16 前缀累加**固有不定**（误差随位置线性增长）——非缺陷 | 降为 WARN 报告项（fp32 cumsum 仍门禁）；书面依据留档 | G2 实践 |
+| A12 | symm_mem 跨版本句柄流不匹配（2.13 IPC vs 2.15 driver API） | 2.13 适配用 `cudaIpcOpenMemHandle`（IPC 句柄→指针）；2.15 上游重构为驱动 API 流（`alloc_ref->handle` = CUmemGenericAllocationHandle 系）；hcpti 不提供 cuMemExport/ImportFromShareableHandle | 不硬对齐两流——hpcc 入口干净降级（TORCH_CHECK 明确消息）+ 文档化；**跨版本合并时句柄/内存流类型逐点对齐**（类型名相近≠语义相同） | 2.15 symm_mem 案例（CUDASymmetricMemory.cu make_peer_alloc_info） |
 
 ## 三、命名替换类
 
@@ -42,6 +46,7 @@
 | N3 | tokenizer/vocab 词表损坏（跨项目先例） | 子串替换伤词表条目 | tokenizer/vocab 类文件专项抽查（替换前后 diff 审查）；vendor 第三方代码占比高的树谨慎评估盲替换 | vLLM 迁移先例 |
 | N4 | 厂商标识替换大小写口径混乱 | 不同仓库成品口径不同（`MetaX→Mars` vs `metax→mars`） | 以目标仓库既有成品/上游惯例为准；**两口径不可互搬**（见 mapping-rules.md §4） | 跨项目对照 |
 | N5 | 全大写宏漏替换（MC_*/MX_*/MCCL_*） | 通用 CLI 防误伤（MATCH/MAX/MIX）不自动替换全大写前缀 | 人工逐个确认后替换（MC_→HC_、MX_→HT_、MCCL→HCCL）；verify 报告单列此类 | mapping-rules.md §5 |
+| N6 | 更名误伤自然词/域名/包名（2.15 实例群） | `mc→hc` 规则命中 **multicast** 术语（`mc_addr_`→`hc_addr_`，与声明处失配编译失败）；`mc-stan.org` URL→`hc-stan.org`；`dpcpp-cpp-rt` 包名→`dpupp-cpp-rt`（运行时字符串列表）；docstring「MX format」→「HT format」 | 保护清单扩充：multicast（mc_addr/mc_handle）、URL/域名、pip 包名、OCP MX 格式术语；**合并后异常标识符 grep**（Uomm/hc-stan/dpupp 类）+ 单行 diff 逐条审查（`git diff --stat \| grep "│ 2 +-"` 小 diff 文件是 typo 温床） | 2.15 合并收尾（fsdp/multicast/collect_env 三案例） |
 
 ## 四、一致性与验证类
 
@@ -54,6 +59,8 @@
 | C5 | `dir(torch._C)` 内部属性差异若干 | 基线树差异（内部下划线属性的 pybind 绑定形式不同）；公共面（非下划线）差异=0 | 定性 expected（基线树差异类）；**Python 包装器调用将 AttributeError 的记档为功能缺口**（绑定形式差异≠功能缺席，需逐条功能面核验） | G4 实践（5 条账目吻合范例） |
 | C6 | 算子行为与上游 docstring 不符（多例） | 上游原生行为/参照固有/迁移引入三种可能混杂 | **R22 归因法四步**：参照环境独立复现 → 源码级归因（native C++/Python wrapper/迁移 diff 触碰面）→ 定性 → 运行时抽查留痕；G3 用例**禁止**以上游 docstring 期望断言（会双伪失败） | R22 案例（三 loss 函数双闭环） |
 | C7 | 一致性 verdict 有 FAIL 但全是「未分类」噪声 | 差异未逐条定性 | 差异全分类进台账（expected/reasonable-remove/reasonable-add），**unclassified=0 才过**；台账条目数与消费重跑账目自核验（N=M+N 吻合） | G4 实践（1396 条全消费范例） |
+| C8 | 合并丢失成员声明/类系断裂（编译期才暴露） | theirs（旧版适配层）的 .cpp 方法体进来了，但 .hpp 成员声明丢了（`avoidRecordStreams_`：2.13:1544 声明、合并后 .cpp 引用悬空）；且新版可能重构类系（2.15 ProcessGroup 与 Backend 为独立类系——SDMA 虚函数在 Backend、init.cpp 绑定 ProcessGroup，转发虚函数须补） | theirs 侧每个新方法核对声明/宏依赖是否随迁；**跨类系检查**（绑定目标类是否真有该方法/虚函数）；override 关键字是免费探测器（基类缺声明时 override 编译报错） | 2.15 分布式启用（avoidRecordStreams_ + allgather_into_tensor_coalesced_sdma 双案例） |
+| C9 | 合并工具单字符损坏（latent）：`FSDPCommContext`→`FSDPUommContext`（C→U ×2） | 合并/冲突处理引入的 typo；**Python 文件无编译检查**——损坏潜伏至 import 才暴露（r20 功能测试未 import fsdp 故漏网） | 合并后跑 **import 级检查**（关键模块逐一 import：torch.distributed.fsdp/torch._dynamo/torch.onnx…）；小 diff 文件逐条审查（见 N6）；功能测试套件应含分布式/量化模块 import 冒烟 | 2.15 fsdp 案例（dist_test 首跑暴露） |
 
 ## 五、工具链与环境类
 
@@ -65,6 +72,8 @@
 | T4 | 离线机 cu-bridge `gnu` wrapper 坏 / `bin/nvcc` 不存在 | SDK 打包差异（跨项目通识） | 自建 nvcc/gnu→cucc 包装器；**不要软链 cucc/nvcc 进中转目录**（cu-bridge 依自身目录定位 conf.json，CUDA_HOME 直指 `$HPCC_PATH/tools/cu-bridge` 本尊）——详见 `mars-hpcc-offline-build` 技能 | 跨技能引用（offline-build 实战） |
 | T5 | 长命令/nohup 经 SSH exec 超时被杀 | paramiko exec_command 对长任务不适用 | nohup+setsid detach + 轮询日志，或本地后台 watcher；大文件传输带进度与大小校验、完成后 sha256 | 远程构建/传输实践 |
 | T6 | 本地 /tmp（tmpfs）瞬时打满触发 ENOSPC、上传作业被杀 | tmpfs 容量小 | 打包/暂存用大盘路径；传输失败重传后**必须重新校验**（与 C1 联动） | G0/G1 传输实践 |
+| T7 | hccl 版本头与 config 结构不一致：`HCCL_VERSION_CODE=23004`（`nccl.version()` 报 (2,30,4)）但 `hcclConfig` 结构仍为 **v21400**（缺 2.27+ 字段）→ 版本门控的 config 字段访问全数编译失败 | SDK 版本头宣称高版本，但 config 结构未跟上（函数面却部分到位：DevCommCreate/WindowRegister/TeamLsa/MemAlloc 实有） | **config 字段访问独立门控**（勿信版本头）；API 面判断用 nm 探 libhccl.so 实符号（646 符号级）；C2 方法升级版——「hccl≈2.14」类判断必须由实符号面得出（前缀 grep 误检会得出完全相反的结论） | 2.15 分布式勘察（旧判断被 nm 实证推翻） |
+| T8 | 误判新版默认后端（「2.15 默认 NCCL 后端=nccl2/torchcomms 引擎」→ 误判架构性不兼容） | 上游新版引入多后端/新引擎，但**默认路径可能仍是旧的**（2.15 `use_torchcomms` 默认 False，传统 ProcessGroupNCCL 完好；torchcomms 仅外部 opt-in 库、树内只有 CI pin） | 判「默认路径」先看 config 默认值（`torch/distributed/config.py` 类）+ Python 侧 fallback 逻辑（`_TORCHCOMM_AVAILABLE and use_torchcomms` 双条件）；再下兼容性结论——**默认路径可通则新引擎缺口只是子集限制** | 2.15 分布式（判断修正后 5/5 达成） |
 
 ## 使用建议
 

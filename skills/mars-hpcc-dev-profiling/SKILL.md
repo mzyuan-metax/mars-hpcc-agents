@@ -19,7 +19,7 @@ description: Mars HTHPCC 性能分析与调试工具：hcProfiler（Windows GUI 
 - **hcTracer 可用**：`/opt/hpcc/bin/hcTracer`，`--help` 显示 `Version: 3.10.2.6-45b5573`；支持 `-t/--types api,stream,ringbuffer,all`（默认 `api`）、`--debug`、`--hctx`、`--odname <dir>`、`--name <prefix>`、`--attach <pid>`（运行中附加，Ctrl+T 停止）。
 - `libhcToolsExt.so` 与 `libhcToolsExt_lite.so` 位于 `/opt/hpcc/lib`，编译加 `-lhcToolsExt` 可用。
 - 运行时内置性能剖析 API 已在 `libhcruntime.so` 中导出（12 个）：`hcProfilerInitialize`、`hcProfilerStart`、`hcProfilerStop`、`hcProfilerEnable`、`hcProfilerDisable`、`hcProfilerReset`、`hcProfilerConfig`、`hcProfilerConfigFile`、`hcProfilerGet`、`hcProfilerConditionSet`、`hcProfilerSetEventMode`、`hcProfilerSetReplayMode`（签名见 `mars-hpcc-dev-runtime/references/api-3.10.2.6-not-in-doc.md`）。
-- 真机 `/opt/hpcc` 下**未发现 hcProfiler 独立工具/GUI 或 hcTracer-Viewer**（win-perf-kit 的 Windows GUI 需另行获取）；Linux 端本轮可直接验证的是 `hcTracer`。hcProfiler 的 GUI 任务流程仍按 `references/hcprofiler.md`，采样目标填真机 `<真机内网IP>`。
+- 真机 `/opt/hpcc` 下**未发现 hcProfiler 独立工具/GUI 或 hcTracer-Viewer**（win-perf-kit 的 Windows GUI 需另行获取）；Linux 端本轮可直接验证的是 `hcTracer`。hcProfiler 的 GUI 任务流程仍按 `references/hcprofiler.md`，采样目标填真机 `<真机IP>`。
 - 样例 `/opt/hpcc/samples/0_Introduction/profilerScope` 可用于验证剖析标签/链接。
 
 ## 一、hcProfiler

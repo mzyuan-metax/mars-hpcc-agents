@@ -17,9 +17,9 @@
 # GPU 型号标识（commit/notes/README 禁用，AGENTS.md/源码/构建资料豁免）:
 #   X 系型号（X201/X204 等）、架构编号（htcore1000/1500/1600 等）→ 泛称 "Mars GPU"。
 
-FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|amacare|macam|macarthur"
+FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|SchemaCalculate|amacare|macam|macarthur|macau|vmacache"
 B64_LINE='[A-Za-z0-9+/=]{60,}'
-OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\['
+OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\[|ATP_PASSWORD|DASHBOARD_PASSWORD|oracle_password|YourPassword123|password="secret"|assword=\$\{'
 GPU_RE="X[0-9]{3}|htcore[0-9]+"
 
 check_forbidden() {  # $1=目标（文件或目录）→ 0=干净
@@ -76,7 +76,7 @@ else
   CI_FOUND=$(find "$DIR" -maxdepth 3 \
     \( -name ".github" -o -name ".gitlab-ci.yml" -o -name "azure-pipelines.yml" \
        -o -name ".travis.yml" -o -name ".ci" -o -name "CODEOWNERS" \
-       -o -name ".pre-commit-config.yaml" \) 2>/dev/null)
+       -o -name ".pre-commit-config.yaml" -o -name ".circleci" \) 2>/dev/null)
   if [ -n "$CI_FOUND" ]; then
     echo "$CI_FOUND"
     echo "!! 发现 CI/治理文件，按约定移除（含 dependabot 分支清理：git push origin --delete dependabot/*）"
@@ -87,7 +87,7 @@ else
 
   echo "== 3. 运维信息抽查（凭据/内网迹象）=="
   # /static/ 为 web 静态资源目录（压缩 UI 框架代码含 Password= 类组件名，已知误报，排除）
-  OPS=$(grep -rn -i -E "sshpass|password=|BEGIN (RSA|OPENSSH) PRIVATE KEY" "$DIR" --exclude-dir=.git 2>/dev/null | grep -v -E "$OPS_FP" | grep -v "/static/" | head -20)
+  OPS=$(grep -rn -i -E "sshpass|password=|BEGIN (RSA|OPENSSH) PRIVATE KEY" "$DIR" --exclude-dir=.git 2>/dev/null | grep -v -i -E "$OPS_FP" | grep -v "/static/" | head -20)
   if [ -n "$OPS" ]; then
     echo "$OPS"
     echo "!! 发现疑似凭据/密钥内容，严禁推送"

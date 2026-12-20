@@ -55,7 +55,7 @@ Mars 的 GPU 软件栈名为 **HTHPCC**（HPC-Tools on High Performance Computin
 - 安装包：驱动 `mars-driver-htx201-x.x.x.x-deb-x86_64.run`；SDK `hpcc-sdk-htx201-x.x.x.x-deb-x86_64.tar.xz`（解压后 `hthpcc-sdk-install.sh`、`deb/` 等）。
 - 设备在位检查：`lspci | grep 2020`（回显含 2020 的行数=GPU 数）；驱动加载：`lsmod | grep mars`。
 - 构建示例：`htcc vecAdd.cpp -o vecAdd`；Makefile 使用 `HOST_COMPILER ?= htcc`、`HTCC := htcc`、`HTCCFLAGS := -x hpcc`、`HPCC_PATH ?= /opt/hpcc`。
-- **真机测试环境（已校准）**：`<真机内网IP>`（用户 `test`，Ubuntu 22.04.5，内核 5.15，**完全离线**），2× Mars X201、驱动/`ht-smi` 3.100.2、SDK **3.10.2.6**（`/opt/hpcc` → `/opt/hpcc-3.10.2`）。登录后先 `source /etc/profile.d/hpcc.sh`（自动设置 `HPCC_PATH`、`PATH`、`LD_LIBRARY_PATH`），编译命令 `htcc -x hpcc -offload-arch native app.cpp -o app --hpcc-path=/opt/hpcc` 已在真机验证。
+- **真机测试环境（已校准）**：`<真机IP>`（用户 `test`，Ubuntu 22.04.5，内核 5.15，**完全离线**），2× Mars X201、驱动/`ht-smi` 3.100.2、SDK **3.10.2.6**（`/opt/hpcc` → `/opt/hpcc-3.10.2`）。登录后先 `source /etc/profile.d/hpcc.sh`（自动设置 `HPCC_PATH`、`PATH`、`LD_LIBRARY_PATH`），编译命令 `htcc -x hpcc -offload-arch native app.cpp -o app --hpcc-path=/opt/hpcc` 已在真机验证。
 - 本机（Windows 开发机）没有 Mars GPU/驱动/SDK，只能编写代码与查阅手册；运行/验证请到上述真机（或同类 Linux + `/opt/hpcc` 环境）。
 
 详情：`references/install-driver.md`、`references/quickstart.md`、`references/platform-overview.md`、`references/htcc-compiler.md`、`references/host-calibration-3.10.2.6.md`（真机实测清单：工具/库版本、样例、缺失组件）。
@@ -114,7 +114,7 @@ Mars 的 GPU 软件栈名为 **HTHPCC**（HPC-Tools on High Performance Computin
   - 保存+压缩：`docker save <registry镜像> | xz > <框架名>-<tag>.tar.xz`（128 核机可用 `xz -T0` 加速，产物仍是标准 .xz，`xz -d` 可解）。
   - 加载：`xz -d -k < <框架名>-<tag>.tar.xz | docker load`
   - 推送：`docker login registry.cn-shanghai.aliyuncs.com`（账户 1406046087@qq.com）后 `docker push <registry镜像>`
-- **气隙注意**：真卡机（<真机内网IP>）**到 registry.cn-shanghai.aliyuncs.com 不可达**（DNS 可解析、TCP 出口受限，与 cr.metax-tech.com 同）→ 在真机 `docker save` 制作离线镜像 → scp 到可访问 registry 的机器 → `docker load` → `docker push`。推送不在真机执行。
+- **气隙注意**：真卡机（<真机IP>）**到 registry.cn-shanghai.aliyuncs.com 不可达**（DNS 可解析、TCP 出口受限，与 cr.metax-tech.com 同）→ 在真机 `docker save` 制作离线镜像 → scp 到可访问 registry 的机器 → `docker load` → `docker push`。推送不在真机执行。
 - **Kubernetes**：离线 `mars-gpu-extensions` Helm Chart（`mars-gpu-k8s-package.*.tar.gz`，Helm ≥3.x）；安装后节点带 `mars-tech.com/gpu` 等资源标签；节点维护：`kubectl cordon` + 移除 `mars-tech.com` 标签，恢复用 `kubectl uncordon`。
 - **虚拟化**（驱动安装指南）：SRIOV（Flat 模式 / VF 透传）、sGPU 切分（显存配额、算力配额 `vcore`/`vmemory`、timeslice 调度）、htGVM 内核驱动；VM 内使用注意 BIOS/内核参数与 VF 限制。
 

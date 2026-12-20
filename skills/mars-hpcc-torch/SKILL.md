@@ -93,7 +93,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 移植方法论止于 S6 门禁；发布为下游组织特定步骤，引用 release runbook 模式：push 审批锁定的分支/tag（**tag 命名与用户/组织约定对齐**，如有的用户要求不带 v 前缀）→ GitHub/GitLab release + 产物附件 → 产物归档 + SHA256SUMS 校验和链 → 发布记录（含审批副本与回滚预案）。发布前复验产物 sha256、大文件传输后接收端必须重算（0 字节损坏件真实发生过）。
 
-## 已知坑 top-10（详表见 `references/pitfalls.md`）
+## 已知坑 top-12（详表见 `references/pitfalls.md`）
 
 1. **hctlass 头包含顺序**：cu-bridge `cuda_bf16.h` 无条件 `#define __HPCC_NO_BFLOAT16_CONVERSIONS__` → hctlass 头必须先于 ATen/cuda_bf16 链包含，否则 SDK 自家 kernel 的 `static_cast<float>` 编译失败（SDK 级宏冲突，include 顺序规避）。
 2. **TORCH_FN/yaml 注册 = 加载期地址物化**：yaml dispatch 注册的 kernel 符号缺席 → dlopen 失败 → `import torch` 必败（构建「成功」也不代表可用）；符号扫描必须含 yaml + 显式注册 + 全树 C++ 引用三面；stub 保注册是标准处置。
@@ -105,6 +105,8 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 8. **vendor 世代漂移**：树内 vendor 子模块（kineto 类）世代旧于参照（2.10 vs 2.13）→ 枚举/接口对齐修复；调用点签名以参照 wheel 对齐版为准。
 9. **venv 污染**：构建 venv 与测试 venv 分离（构建污染禁用测试）；HPCC_PATH 是部署契约（未设则运行时崩溃类问题）。
 10. **NCCL 表面缺口门控**：cu-bridge 对 NCCL 新特性表面处置不一致（有的真缺、有的是 inline wrapper 转调实有符号）——逐符号 nm 探 hccl\* 目标定论，真缺才门控降级。
+11. **构建 wrapper 吞退出码 → 门禁假 PASS**：cu-bridge `cmake_hpcc` 使 make 失败仍 BUILD_RC=0、wheel 打包旧库（mtime 陈旧）——门禁三件：RC + **日志级 `\] Error [0-9]+` 检测** + 关键 .so mtime/内容抽检（2.15 r22 实证）。
+12. **新版构建系统迁移暗坑（2.15+ scikit-build-core）**：`_C` 等扩展模块的 install 规则仅 `if(SKBUILD)` 生效——setuptools 路径构建的 wheel 缺 `torch/_C*.so`（import 必败）；须补非 SKBUILD install 规则，wheel 硬门槛加关键扩展模块存在性检查（2.15 r19→r20 实证）。另：切 cmake 开关（USE_DISTRIBUTED 等）后 CMakeCache 残留旧值不自动 reconfigure——sed 缓存 + touch CMakeLists 强制重配置。
 
 ## 文件导览
 

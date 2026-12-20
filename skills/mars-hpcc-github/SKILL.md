@@ -272,6 +272,16 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     refspec 歧义 + tag 移动瞬间会使 release 变 `untagged-<旧SHA>`。重写后必逐个核对
     release 的 `tag_name`；若变 untagged，`PATCH releases/{id} {"tag_name": ...}` 恢复
     （附件不受影响）。推送 `src:dst` 时用完整 ref（`refs/heads/<branch>`）避免歧义。
+11. **平台兼容性**：`scripts/` 工具主支持 **Linux + GNU**（当前工作区环境）；
+    macOS / Git-Bash 基本可用（grep 区间量词、find -maxdepth、UTF-8 locale 有细节差异）；
+    BusyBox 与 Windows 原生不受支持。**切换平台时先跑 `bash scripts/platform-selftest.sh`**，
+    按其 FAIL/WARN 提示适配后再用（脚本非 POSIX sh，须以 bash 执行）。
+12. **重试/重写必须显式引用目标分支 tip，不得依赖当前 HEAD**：tag 推送失败后重试时若 HEAD
+    停在别的分支，`git tag -f <tag>`（不带目标）会把 tag 打到错误提交（vLLM `v0.32.0` 教训：
+    重试时 HEAD 在旧 v0.35.0-dev，tag 被打到 17de166）。正确：`git tag -f <tag> <目标分支或SHA>`。
+13. **force-push 前核对并发修改**：远端分支 SHA 若与本地预期不符（如被其他会话/进程推送过），
+    先比对再决定——发现并发开发内容（新补丁/新提交）时**不得盲目覆盖**，停下与用户确认
+    （vllm-omni-mars 实例：main 与 v0.34.0-dev 在规范化推送后被外部推入新 KV-cache 补丁内容）。
 
 ## 10. 存量仓库整改（可选，高风险操作）
 

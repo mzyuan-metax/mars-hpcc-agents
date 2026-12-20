@@ -91,9 +91,10 @@ torch-<上游版本>+mars<SDK版本>-cp<pythonXY>-cp<pythonXY>-linux_<arch>.whl
 
 ### 2.6 防假 PASS 三步（产物可信）
 
-1. 构建 RC=0（硬门槛：体积下限 + verify 非零退出，封死骨架 wheel）；
+1. 构建 RC=0（硬门槛：体积下限 + verify 非零退出，封死骨架 wheel）。**注意：cu-bridge `cmake_hpcc` 会吞 make 退出码（BUILD_RC 假 0、wheel 打包旧库）——RC 不可单独采信，须叠加日志级 `\] Error [0-9]+` 检测**（2.15 r22 实证）；
 2. 关键 `.so` mtime 新鲜度（确系本轮重编）；
 3. nm 对照新符号/修复符号在位 + 旧字符串消失（防「验证了旧产物」）。
+4. **关键扩展模块存在性**：wheel 内 `torch/_C*.so` 在位（新版 scikit-build-core 迁移的 `if(SKBUILD)` install 暗坑，2.15 r19 实证）+ import 冒烟。
 
 ### 2.7 R22 归因法（docstring/行为不符项，四步）
 
@@ -109,3 +110,11 @@ torch-<上游版本>+mars<SDK版本>-cp<pythonXY>-cp<pythonXY>-linux_<arch>.whl
 - 独立抽检：P0 100% 复核 + ≥10% 抽样复跑；
 - 安全合规：密钥扫描（全仓严格模式、0 真实凭据）、许可证/NOTICE、依赖登记（离线 wheel 全登记）、产物 sha256、源码溯源（remote/HEAD/干净树）；
 - 多角色签署（质量/代码/发布授权），**审批不 bypass**；签署后任何 commit/产物变更须重审。
+
+### 2.9 分布式验证门禁（2.15+ 多后端时代）
+
+1. **先判默认路径**：新版可能引入多后端/新引擎（torchcomms/nccl2 类），但默认路径或仍是传统 ProcessGroupNCCL（`use_torchcomms` 类开关默认 False + 外部包 import 失败双条件 fallback）——以 config 默认值 + Python fallback 逻辑实证，勿假设「新引擎=默认」（2.15 T8 教训）；
+2. **hccl API 面以实符号为准**：nm 探 libhccl.so（hccl\* 前缀）定论能力；版本头可能虚高（HCCL_VERSION_CODE=23004 但 hcclConfig 仍 v21400）——config 字段访问独立门控（T7 教训）；
+3. **dist 套件**：torchrun 双卡传统后端（init/all_reduce 位精确/all_gather/broadcast/训练参数同步 5/5）；
+4. **子集缺口逐条文档化**：新后端/symm_mem/弹性 API 等不可用项进门清单（根因/处置/依赖——如「待 MetaX hccl 补信号原语」），README「已知缺口」同步；
+5. **import 级检查入套件**：torch.distributed.fsdp 等关键模块逐一 import（Python 无编译检查，合并损坏 latent——C9 教训）。

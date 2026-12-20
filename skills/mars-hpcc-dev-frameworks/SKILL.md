@@ -12,7 +12,7 @@ description: Mars HTHPCC 上层的 AI 框架适配与调优：hcPyTorch（PyTorc
 
 ## 真机校准状态（3.10.2.6）
 
-- 真机 `<真机内网IP>` 的 `/opt/hpcc` 安装包中**未包含** hcPyTorch / hcApex / hcTriton 的 wheel 或已安装包：`/opt/hpcc/wheel` 仅有 `ht_exporter-3.10.2.6-py3-none-any.whl`；系统 `python3` 与 `/opt/conda` 的 Python 均 `ModuleNotFoundError: No module named 'torch'`。
+- 真机 `<真机IP>` 的 `/opt/hpcc` 安装包中**未包含** hcPyTorch / hcApex / hcTriton 的 wheel 或已安装包：`/opt/hpcc/wheel` 仅有 `ht_exporter-3.10.2.6-py3-none-any.whl`；系统 `python3` 与 `/opt/conda` 的 Python 均 `ModuleNotFoundError: No module named 'torch'`。
 - 因此本 skill 的版本矩阵、安装命令与兼容边界仍以 CN_V09 / CN_V03 / CN_V02 手册为依据，**尚未在本轮真机校准中验证**。在真机使用前，请先按 §1 获取并安装整套匹配的 wheel（或使用预装镜像），再执行验证命令；Python 版本以真机 `python3 --version` 为准并与 wheel 后缀匹配。
 - 真机 `/opt/hpcc/tools` 下目前只有 `communication`、`cu-bridge`、`cut_stat`、`hccl`、`hcSanitizer` 等目录；若使用 `torch.utils.cpp_extension`，按 §1 检查 `/opt/hpcc/tools/cu-bridge/bin/cucc` 是否存在。
 

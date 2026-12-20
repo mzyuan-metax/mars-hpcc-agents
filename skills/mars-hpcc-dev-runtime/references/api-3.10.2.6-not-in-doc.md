@@ -1,6 +1,6 @@
 # 3.10.2.6 头文件多出 CN_V02 文档的运行时 API 清单（274 个）
 
-> 来源：真机 `<真机内网IP>` 上 `/opt/hpcc/include/hcr/hc_runtime_api.h`（HTHPCC 3.10.2.6）与 `/opt/hpcc/include/hcr/hc_runtime_api_deprecated.h`。
+> 来源：真机 `<真机IP>` 上 `/opt/hpcc/include/hcr/hc_runtime_api.h`（HTHPCC 3.10.2.6）与 `/opt/hpcc/include/hcr/hc_runtime_api_deprecated.h`。
 > 比对基准：《X 系列通用计算 GPU HTHPCC 运行时 API 参考》CN_V02 的 181 个函数。
 > 结论：CN_V02 的 181 个函数在 3.10.2.6 头文件中**全部存在**；另有 **274** 个函数在头文件声明但 CN_V02 未逐条收录（下表按类别列出）。
 > 本清单由脚本从头文件自动提取；`说明` 取自函数前 doxygen 注释的 `@brief`（没有的留空）。

@@ -21,8 +21,8 @@ try:
 except ImportError:
     sys.exit("需要 paramiko：PYTHONPATH=/home/yuanmingzhuo/dsh-space/pylibs python3 remote_run.py ...")
 
-RH = os.environ.get("RH", "<真机内网IP>")
-RU = os.environ.get("RU", "<用户名>")
+RH = os.environ.get("RH", "<真机IP>")
+RU = os.environ.get("RU", "test")
 RP = os.environ.get("RP", "")   # 凭据仅经环境变量注入，无默认值
 
 

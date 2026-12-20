@@ -5,9 +5,9 @@
 # 前提：已 remote_run.py --setup-key 设好免密（本脚本走 ssh 密钥，不用密码）。
 #
 # 用法：
-#   RH=<真机内网IP> RU=test LOG='~/fa-build/build.log' bash watch_build.sh
+#   RH=<真机IP> RU=test LOG='~/fa-build/build.log' bash watch_build.sh
 # 可调：MARKER(完成标记,默认ALLDONE) INTERVAL(秒,60) MAX(轮数,100)
-RH=${RH:-<真机内网IP>}
+RH=${RH:-<真机IP>}
 RU=${RU:-test}
 LOG=${LOG:-'~/fa-build/build.log'}     # 远程日志路径（~ 在远程展开；务必单引号保持字面 ~）
 MARKER=${MARKER:-ALLDONE}

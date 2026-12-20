@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（40 个，2026-12-19）
+## 技能清单（41 个，2026-12-20）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -14,6 +14,7 @@
 | `mars-metax-vllm` | 上游适配：vLLM 官方 → vLLM-metax（沐曦侧） |
 | `mars-hpcc-offline-build` | 离线真卡机 venv 编译 + 真卡功能测试 |
 | `mars-metax-docker-image` | 阿里云 ACR 镜像迁移（SSH 调度 + 命名规则 + 留痕） |
+| `mars-hpcc-docker` | 推理 Docker 镜像构建与发布（air-gapped 离线构建 + 真卡验证门禁 + crane 推 ACR + tag 命名约定） |
 | `mars-hpcc-llamacpp` | llama.cpp → llama.cpp-mars：GGML_USE_HIP+GGML_USE_HPCC 双宏 shim、手工 htcc/CMake 双构建路径、HF→GGUF 量化管线、验证门禁与发布约定 |
 
 > 更名历史：`maca2hpcc`→`mars-hpcc-convert`、`mars`→`mars-hpcc-vllm`、`metax`→`mars-metax-vllm`、

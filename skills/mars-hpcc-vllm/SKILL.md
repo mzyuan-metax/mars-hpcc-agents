@@ -135,6 +135,51 @@ git push origin v0.35.0-dev
 5. **全大写 MC_*/MX_* 宏**（MCCL/MCTLASS/MCOPLIB 之外）需人工审查（prefix 规则不处理全大写）。
 6. **本机无 hpcc 运行环境**——编译（htcc + /opt/hpcc）与 e2e 需真机。
 
+## 真机运行与部署已知坑（vllm-mars / vllm-omni-mars，2026-12 实证）
+
+迁移正确（规则表 + compileall + import 核实）**不等于**真机能跑。以下为真机编译/部署/
+e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部署配置"排列：
+
+7. **import 级核实覆盖不到对象属性/签名漂移**（0.34 线 e2e 迭代实证，3 处）：上游版本升级会
+   迁移 config 属性（`use_batched_activation_format`：FusedMoEParallelConfig→FusedMoEConfig）、
+   收窄函数签名（`bind_kv_cache_to_layers` 4参→2参）、删除配置项（`use_v2_model_runner`——
+   MRV2 无条件化）。`from vllm...` import 核实全过仍会在真机 e2e 崩。**新增核实维度**：config
+   对象属性读取改 `getattr(X, "attr", <安全默认>)`；或以真机 e2e 冒烟（文生图/生成 API）为门禁。
+8. **cuda_view_compat.cpp 需 torch 版本门控**：跨 torch 版本（2.10→2.13）移植时按目标版本加门控
+   （0.35 树有先例，字节级同体移植）。
+9. **vllm_mars MRV2 同步输出补丁 ↔ omni OmniAsyncOutput 冲突**：vllm_mars
+   `patch/enhancement/MRV2/model_runner.py`（envs 默认启用）把非池化模型 `output_copy_stream`
+   置 None，omni `OmniAsyncOutput.__init__` 无条件 `copy_stream.wait_stream()` → warmup
+   AttributeError。修复 = omni 插件 patch 在 runner init 后恢复真实 D2H 流
+   （`mars_mrv2_output_stream_patch`；vllm-mars 0.35 冻结 → 修复落 omni 侧，0.34/0.35 对称）。
+10. **mars torch `torch.cat` 不接受 rank 不匹配的空张量**：`torch.cat([torch.tensor([]), 高秩张量], dim=-2)`
+    上游正常、mars 报 `Dimension out of range...got 2`。transformers 5.x `DynamicLayer`（默认 KV
+    缓存）用 `torch.tensor([])` 初始化 → **所有 transformers 原生模型**（Qwen-Image / MiniMax-H3
+    的 Qwen3-VL 文本编码器等）在 mars 必崩（dummy run / 首次请求均崩溃）。修复 = rank-safe
+    空初始化 `key_states[:, :, :0, :]`，落为 vllm-omni-mars 插件 patch 4.9 `mars_transformers_cache_patch`。
+11. **transformers 5.x hub-kernels 离线必崩**：默认 `USE_HUB_KERNELS=YES` 拉取 `kernels-community/*`，
+    离线 mars 报 orchestrator init 失败。部署任何 transformers 原生模型须 `export USE_HUB_KERNELS=NO`。
+12. **64GB 卡跑大 diffusion 模型 = 层模式 offload**：MiniMax-H3-Image（~127GB：DiT 33.1B + Qwen3-VL
+    33.4B + VAE）单卡须 `--diffusion-offload-config '{"mode":"layer","components":["dit","text_encoder"]}'`
+    （峰值 ~8GB；`--enable-cpu-offload` 是**模型级**、DiT 整体仍超显存 → OOM，勿用）。Qwen-Image-2.1
+    （~32GB）单卡可 resident，双卡 `--cfg-parallel-size 2`。serve diffusion 模型必须带 `--omni`。
+13. **Ulysses 序列并行（USP）在 mars 需 nccl a2a 后端**：默认 `copy_engine` all-to-all 直接调
+    CUDA 运行时 API（`cudaMemcpy2D/3DAsync` + CUDA symm_mem）→ mars 崩溃（`_ce_runtime` 报
+    "CE Ulysses requires the CUDA platform" 或 libcudart 符号缺失）。**修复 = `--ulysses-a2a-backend
+    nccl`**（NCCL 在 mars 映射 HCCL，绕开 copy_engine）。由此 `--usp 2` 双卡可用（MiniMax-H3
+    t2i+edit 验证通过，两卡均载 ~10GB）。注意：单图延迟高于单卡层 offload（2 卡硬件 ~37s vs ~11s）
+    —— USP 价值在扩展/并发或单卡显存不足；diffusion 双卡另一路径 = Qwen-Image `--cfg-parallel-size 2`。
+14. **外部负载会伪装成栈缺陷**：真机上他人进程（如 sglang scheduler）占卡可致 `htkwCreateQueueBlock
+    ioctl timeout` 使所有 vllm CLI/引擎挂起。**对照实验**（用已知正常的旧栈 venv 跑同一命令）区分
+    "栈缺陷" vs "外部争用"，勿误判。
+
+## 验证清单（真机）
+
+- [ ] import 探针（S0-S11）+ 平台探测 True
+- [ ] **生成/文生图 e2e**（真实权重或合成模型）——不止 import：覆盖 config 属性读取、函数签名、
+      KV cache 路径（坑 7/10）；diffusion 模型跑通 `/v1/images/generations`（+ `/v1/images/edits`）
+- [ ] 大模型显存 profile（层 offload 峰值、双卡占用）
+
 ## 资源
 
 - `references/rules.json` —— 最终规则表（exact/camel/prefix + 不替换清单）

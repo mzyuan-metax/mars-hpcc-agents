@@ -1,7 +1,7 @@
 # 版本校准报告：HTHPCC 3.10.2.6 真机实测（vs CN_V02/V08 文档）
 
 > 校准时间：2026-12-17
-> 真机：`<真机内网IP>`（用户 `test`，Ubuntu 22.04.5，内核 5.15.0-119，完全离线）
+> 真机：`<真机IP>`（用户 `test`，Ubuntu 22.04.5，内核 5.15.0-119，完全离线）
 > SDK：`/opt/hpcc` → `/opt/hpcc-3.10.2`，`/opt/hpcc/Version.txt` = **3.10.2.6**
 > 结论：**CN_V02 文档中的 181 个运行时 API 在 3.10.2.6 中全部存在**；1 个不可用（`hcDeviceGetLuid` 未导出，链接失败）、2 个签名参数类型需更正（`hcMemcpy3DPeer*`）；另有 274 个文档未收录的 API 在头文件中（见 `api-3.10.2.6-not-in-doc.md`）。
 
@@ -9,7 +9,7 @@
 
 | 项 | 实测值 |
 |---|---|
-| 主机 | `<真机内网IP>`，用户 `test`（属于 `video` 组），系统 Ubuntu 22.04.5 LTS x86_64 |
+| 主机 | `<真机IP>`，用户 `test`（属于 `video` 组），系统 Ubuntu 22.04.5 LTS x86_64 |
 | SDK | `/opt/hpcc` 软链到 `/opt/hpcc-3.10.2`，Version.txt = `3.10.2.6` |
 | 环境脚本 | `/etc/profile.d/hpcc.sh`：`HPCC_PATH=/opt/hpcc`，`PATH=$HPCC_PATH/bin:$HPCC_PATH/htgpu_llvm/bin:...`，`LD_LIBRARY_PATH=$HPCC_PATH/lib:$HPCC_PATH/ompi/lib:...` |
 | 编译器 | `htcc version 1.0.0 (a4e493749b)`，Target `x86_64-unknown-linux-gnu`，InstalledDir `/opt/hpcc-3.10.2/htgpu_llvm/bin` |
@@ -180,7 +180,7 @@ undefined reference to `hcDeviceGetLuid'
 ## 8. 复现步骤
 
 ```bash
-# 1) 登录真机（SSH 到 <真机内网IP>，用户 test；凭据由使用者提供，不写入技能文件）
+# 1) 登录真机（SSH 到 <真机IP>，用户 test；凭据由使用者提供，不写入技能文件）
 source /etc/profile.d/hpcc.sh
 cat /opt/hpcc/Version.txt
 htcc --version | head -2

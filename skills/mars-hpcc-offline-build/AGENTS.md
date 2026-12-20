@@ -18,7 +18,7 @@
 ### 凭据（环境变量注入，勿硬编码进仓库文件）
 
 ```bash
-export RH=<真机内网IP>        # 离线机 host（默认值=已知真卡机）
+export RH=<真机IP>        # 离线机 host（默认值=已知真卡机）
 export RU=test                # 离线机 user（属 sudo+docker+video 组）
 export RP='<离线机密码>'   # 凭据经环境变量注入，勿写死
 export SSHOPT="-F /dev/null -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i $HOME/.ssh/id_ed25519"
@@ -235,6 +235,109 @@ CUDA_VISIBLE_DEVICES=0 ~/fa-venv/bin/python test_flash_attn.py
   发射序列要构造**每帧 one-hot**（非目标帧全 -20 会 log_softmax 成均匀分布，beam search 引入歧义）；
   sox `speed=0.8` 输出 sr=12800、长度行为以实现为准（别硬断言长度）。
 
+**sglang-mars**（源 sgl-project/sglang 官方 tag v0.5.23 / v1.0.0，纯 Python wheel + 运行期 JIT 内核；
+也适配过 MetaX-MACA/sglang@release/v0.5.21 厂商源转 hpcc）。sgl_kernel **不在树内构建**——由 hpcc 栈
+（hcoplib._C 注册 `torch.ops.sgl_kernel.*`）提供，薄纯 Python 包前端封装；Gemma 系 norm
+（`gemma_rmsnorm`/`rmsnorm`/`gemma_fused_add_rmsnorm`，Qwen3.5/Qwen4 用 `(1+w)` norm）hcoplib 没有，
+用 torch 补齐。安装 `pip install --no-build-isolation --no-deps`（`SETUPTOOLS_SCM_PRETEND_VERSION=X.Y.Z+mars<SDK>`
++ `SGLANG_BUILD_RUST_EXTS=none` 跳 Rust 扩展）。**JIT CUDA/htcc 兼容是核心**（`kernels/jit/`，经
+cu-bridge `nvcc→cucc→htcc`，`CUDA_HOME` 指 cu-bridge）：
+- 运行时判定 `is_hpcc_runtime()` = `"mars" in torch.__version__`（torch 构建带 `+mars<SDK>` 后缀）。
+- `kernels/jit/utils/arch.py` 注入 `-D__grid_constant__=`（htcc 无此限定符；它只是参数提示，按值传递）。
+- `kernels/jit/utils/compile/toolchain.py` `base_link_flags` 改链 `-lruntime_cu`（`$HPCC_PATH/lib`），
+  非 NVIDIA `libcudart`（本栈无）。
+- **htcc 拒 inline-PTX 的 `=f`/`=h` asm 输出约束 + `%%laneid` warp PTX（32-lane 假设，本栈 warp=64）**
+  → 相关 SGL_DEVICE 助手加 `__HPCC__` 软件回退（`ex2_approx_ftz`→`exp2f`、`div_full`→`a/b`、
+  `sqrt_approx_ftz`→`sqrtf`、qsa_indexer `eager_round` 软件 round-trip）；activation JIT（`%%laneid`）
+  整条路用 `srt/layers/activation.py` `_jit_act_supported` 对 hpcc 返 False → 走 hcoplib sgl_kernel。
+- **libdevice `__nv_*` 符号缺口**：`include/sgl_kernel/activation.cuh` 的 `libdevice::exp/log1p/tanh/erf`
+  调 `__nv_expf/__nv_log1pf/__nv_tanhf/__nv_erff`，htcc 运行时**不导出**（链接期
+  `lld: undefined protected symbol: __nv_erff`，GELU 触发）→ `__HPCC__` 门控改调标准设备数学
+  `expf/log1pf/tanhf/erff`（htcc 原生支持，编译后无未定义符号）。**判别法**：先写最小 .cu 用
+  `nvcc -c` 编一个调目标函数的 kernel + `nm` 看未定义符号，即知 htcc 是否原生支持某数学函数。
+- **64KB smem/块**（报 cap 8.0 但每 block 仅 64KB，vs NVIDIA sm80 160KB+）：Triton 注意力降 tile/
+  `num_stages`——`extend_attention.py` `_is_hpcc` 分支（降 BLOCK_M/N）、`decode_attention.py` grouped
+  `BLOCK=16`+`num_stages=1`、QSA `sparse_attn.py` `_get_best_config` `min(block_n,32)`+`num_stages=1`、
+  GDN 用上游 env `SGLANG_GDN_CHUNK_H_NUM_STAGES=1`。超了报
+  `triton.runtime.errors.OutOfResources: shared memory Required>65536`。
+- **必需运行 env**：`SGLANG_IS_FLASHINFER_AVAILABLE=false`（hpcc flashinfer 0.2.6 早于 sglang 所需
+  NVFP4/MXFP4/comm.mnnvl 等 API）、`SGLANG_SKIP_SGL_KERNEL_VERSION_CHECK=1`（sgl_kernel 来自 hcoplib
+  非 PyPI）、`SGLANG_GDN_CHUNK_H_NUM_STAGES=1`、venv `bin` 入 PATH（triton JIT 调 ninja）。
+- **启动 flag**：`--disable-fast-image-processor`（前端进程 GPU 图像预处理在驱动 `htos_wait_event`
+  无限阻塞饿死健康检查）+ `--disable-cuda-graph`。**sglang 1.0 改了 CLI**：`--disable-cuda-graph`
+  移除→`--disable-decode-cuda-graph --disable-prefill-cuda-graph`；`--disable-fast-image-processor`
+  移除→`--image-processor-backend pil`。Qwen4-MoE checkpoint 需 `--trust-remote-code`。
+- **Qwen4-moe 映射**：`qwen4_moe`/`Qwen4MoeForConditionalGeneration` checkpoint 经 hf_transformers
+  （common.py 注册 `_Qwen4MoeConfig(Qwen4ExpConfig)` + config.py 架构重写）落到原生 `qwen4_exp`。
+- 1.0 新依赖 `blake3>=1.0.0`（`srt/multimodal/cache/digest.py` 无条件 import，离线须带入）。
+- **GitHub 推送保护误报**：`Mistral3ForConditionalGeneration`（32 字符类名）触发 Mistral API Key
+  误报 → EntryClass 拆多行 + llava/test 改模块别名导入 `import ... as _m3`；公开文档/README 不得
+  出现厂商标识与设备型号（X201 等），`gpuDirectRDMACapable` 是已知误报（含 "MACa" 子串）。
+- 真卡验证：Qwen3.5-4B（tp=1）+ Qwen4-35B-A3B（tp=2，106GB MoE+GDN+QSA）`/generate` 与
+  `/v1/chat/completions` 连贯即通过；少数 JIT CUDA 助手（utils.cuh lane-id 等）htcc 编译失败时
+  sglang 自动回退 Triton/torch（生成仍正确，非致命）。
+
+### 7.2 已验证包适配要点（2026-12-18/19 批次：9 包 + 厂商 wheel 取证方法论）
+
+**厂商 wheel 取证四件套**（本批标配，由此发现 5 个厂商 wheel 的缺陷/限制）：
+1. 解包读契约（Python 层=精确 API 面，如 FA3 interface 815 行、qsa_interface 3.5KB）；
+2. `nm -D` 符号形态（实现体量/范式推断，如 flash_kda 厂商版 1.25MB=轻量原生）；
+3. 隔离 venv oracle 同输入对比（dump/compare 双跑，位级一致可证）；
+4. 边缘语义探针（报错文案/非法输入/硬件门控 ground truth）。
+取证结论入台账+AGENTS.md（调用方须知）。**厂商 wheel=源码移植蓝图，非直接使用物**。
+
+**A-lite 路线决策树**（原生/SM90 源死路时，三先例）：
+flash_prefill（上游纯 Triton→hcTriton 直移植）/ flash_kda（SM90 cu-bridge 三层实证死路→
+fla fused_recurrent_kda token 递归绕 shfl.sync 缺口）/ qwen_sparse_attn（厂商私有 C++ 不可得→
+移植 vLLM-mars 树内已 HPCC 调优的 Triton 参考）。决策树：厂商 wheel 契约面→上游/参照源范式勘察
+（Triton？CUDA cute？私有？）→选路；路线不通=缺口报告即合格交付。fla 案例补充：厂商 native 扩展
+（fla_hpcc.so 无源码）不可重建时，查库内 Triton 回退分支是否数值等价（实证 max_abs 1.2e-4 级）。
+
+**hcTriton 后端缺口清单**：
+- bf16 tile `tl.sum`→MLIR `unrealized_conversion_cast i16→bf16` 失败（fp16 正常；绕法=fp32 累加）。
+- **`hpcc.shfl.sync` 未注册**（MLIR→LLIR 层、SDK mlir-translate 无此 op；chunk 型 kernel 全灭、
+  fp32 提升/后置 trans/配置裁剪全无效；绕法=token 级递归；修复后可切 chunked 提速）。
+  命中案例：KDA chunk bwd（kda/chunk_bwd.py:125，fwd 可编译）。
+- private memory 4KB/线程上限：溢出报错文案 "memory size or pointer value too large to fit in 32 bit"
+  **具误导性（真因=寄存器溢出区超限）**；绕法=activations 每线程元素上限/num_stages=1/配置裁剪。
+- 64-lane warp：32-warp 配置=2048 线程超限→批量移除/改写（fla 18 文件先例）。
+- torch.compile 不可用（mars torch inductor 缺 hpcc 配置）→回退 eager（语义不变）。
+
+**htcc 工具链事实（全谱）**：
+- asm 约束**仅 32 位整型寄存器**（=r/r；=f/=d/=h/=l 全 invalid——apex group_norm 'l' 墙是全谱一例）。
+- cu-bridge conf.json=**flag 级翻译**（-gencode→-D__CUDA_ARCH__=700、--use_fast_math/
+  --expt-relaxed-constexpr/--threads、-lcuda*→-lhcruntime 全套可译）；**无 PTX 指令级翻译**
+  （mma.sync/wgmma/ldmatrix/stmatrix=invalid instruction；TMA/mbarrier=unexpected token）。
+- SDK cute：SM90/SM80 头**函数体已整体替换为 assert 桩**（强制定义宏无实现可激活）；
+  缺 make_gather_tensor/IndexedGather（CUTLASS 3.5+；moba 先例=自研 gather_copy_to/from）。
+- 硬件门控：fp8 attention 需 **htcore1600 系列**（htcore1000 运行时报错）；splitkv kernel 在
+  htcore1000 num_splits>1 即 **ATU trap**（Memory Violation(0x4) 负偏移，含 num_splits=0 启发式）。
+- hcblasLt DGELU_BGRAD/DRELU_BGRAD epilogue X201 数值错误（fused_dense→ATen 回退先例）；
+  hcBLAS GEMM 跨调用非确定性（~1.5e-5）+fast_math 累积放大——此类临界失败先逐级诊断
+  （conv bit-exact→scan 容差内 0 违规）再归因，勿直接判移植缺陷。
+
+**htcore 原生 kernel 重写件套**（block-sparse/moba 两役定型）：
+HPCC_16x16x16 MMA 原子、kNThreads=kNWarps×64、LDSM→DefaultCopy（SDK LDSM 仿真仅 lane<32）、
+cp.async 关闭、64-lane 索引全链路（tidx/64、行=lane%16、列段=lane/16）、Partialreduce64 行归约、
+64KB smem 重切 tile（hdim32 bwd 保 kBlockM=128 防 ATOM_M=1）。
+- 架构差异陷阱：上游按 NVIDIA **4 槽 smem+epilogue quad-reduce** 设计的 thread-local 部分和
+  （reduce_sum 类）在 htcore 单槽行统计布局下须改**完全跨 lane 归约**（moba 教训：非因果路径
+  勉强过门、因果路径大错）。
+- convert_type 悬空指针修复模式：上游返回函数局部 frag 视图，htcc 栈帧复用致 dropout 后 NaN→
+  owning 张量 1:1 拷贝。
+- philox mul.wide.u32 / cvt.rn.relu PTX→可移植 C++（64 位积拆高低位；ReLU+转换+打包 lo=x.x hi=x.y，
+  与 PTX cvt.*.f16x2/bf16x2.f32 语义对齐）。
+
+**GitHub 发布工具链教训**（本批新增）：
+- bash 传输层会 redact 凭据关联模式（`TOKEN=$(...)`/`$(bash ...)`→***；write 工具写的脚本文件
+  内容不受影响）→ GitHub API 操作一律走辅助脚本文件。
+- 沙箱 /tmp 不跨调用共享→跨步骤状态文件放 workspace。
+- 大文件上传空响应=瞬态→幂等重试（--retry+响应落盘诊断）；**删 tag 重建后旧 release 可能不
+  自动消失**（flash-attention-mars 双 v2.6.3 教训——重写式发布后必查 release 数并清理）。
+- 禁串审计必须**子串级**（EMACallback 含 "MACa"、gpuDirectRDMASupport 同族——均已更名先例）。
+- 上游 clone 带历史的仓（mamba/moba/flagtree/fla 类）发布=孤儿单提交（git checkout --orphan）
+  +上游同名 tag 强制重打+origin 改址。
+
 ---
 
 ## 8. 验证清单（每次编译运行后自查）
@@ -250,3 +353,5 @@ CUDA_VISIBLE_DEVICES=0 ~/fa-venv/bin/python test_flash_attn.py
 ## 9. 清理（可选，共享机注意）
 
 构建产物大（源码+build_kernel+1.8GB .so+840MB wheel+venv ≈ 15GB）。盘紧时清 `~/fa-build/*/build`、`~/fa-offline`（保留 `dist/*.whl` 与 `~/fa-venv` 可复用）。**勿动** `/opt/hpcc`、`/opt/conda`（若他项目共用）、`~/cu-bridge`（SDK 临时目录）。
+
+**GPU 残留进程/显存释放**：`sudo ht-smi --kill-all-process`（杀全部 GPU 进程——用户 2026-12-20 确认可用）。适用：测试被杀/会话停止后残留上下文占显存、queue block 竞争不自愈。⚠️ 共享机注意：会杀掉**所有租户**的进程——用前确认无其他租户（或与用户协调）。

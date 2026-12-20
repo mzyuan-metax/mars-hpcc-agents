@@ -125,7 +125,7 @@ int main() {
 5. `hcMemPool` 释放阈值默认 0，频繁分配/释放时每次同步都可能归还 OS → 性能抖动，需设 `hcMemPoolAttrReleaseThreshold`。
 6. 图更新要求拓扑一致（`hcGraphExecUpdate`）；kernel 节点不能从"非动态并行"更新为"动态并行"。
 7. 任何 `hc*` 名字与 CUDA 同名接口一一对应但**枚举/结构体成员名不同**（如 `hcMemcpyHostToDevice`、`hcDevAttr*`），不要混写 `cuda*`。
-8. **真机环境（3.10.2.6）已校准**：`<真机内网IP>`（Ubuntu 22.04，2×Mars X201，`/opt/hpcc`，离线），用 `htcc -x hpcc -offload-arch native ... --hpcc-path=/opt/hpcc` 编译运行；详见 `references/version-calibration-3.10.2.6.md`。
+8. **真机环境（3.10.2.6）已校准**：`<真机IP>`（Ubuntu 22.04，2×Mars X201，`/opt/hpcc`，离线），用 `htcc -x hpcc -offload-arch native ... --hpcc-path=/opt/hpcc` 编译运行；详见 `references/version-calibration-3.10.2.6.md`。
 9. `hcDeviceGetLuid` 在 3.10.2.6 **未导出**（链接报 undefined reference），不要调用；用 `hcGetDeviceProperties()` 的 `uuid`。
 10. `hcMemcpy3DPeer` / `hcMemcpy3DPeerAsync` 的参数是 `const hcMemcpy3DPeerParms *`，不是 `hcMemcpy3DParms *`。
 11. 设备属性枚举的 C 类型是 `enum hcDeviceAttribute_t`；C++ 写 `(enum hcDeviceAttribute_t)`，没有 `hcDeviceAttr_t` 这个 typedef。
