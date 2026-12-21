@@ -27,11 +27,11 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 40 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 61 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## AI 框架
 
-### Release（2026-12-20）
+### Release（2026-12-21）
 
 #### 推理服务层
 
@@ -45,6 +45,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [lmcache-mars](https://github.com/mzyuan-metax/lmcache-mars) | LMCache KV cache 管理层 | 0.5.4 | [mars-hpcc-lmcache](skills/mars-hpcc-lmcache/) |
 | [mooncake-mars](https://github.com/mzyuan-metax/mooncake-mars) | Mooncake Transfer Engine KVCache 传输引擎 | 0.3.12 | [mars-hpcc-mooncake](skills/mars-hpcc-mooncake/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
+| [ollama-mars](https://github.com/mzyuan-metax/ollama-mars) | Ollama 本地 LLM 服务（零源码补丁集成） | 0.40.23 | [mars-hpcc-ollama](skills/mars-hpcc-ollama/) |
+| [triton-inference-server-mars](https://github.com/mzyuan-metax/triton-inference-server-mars) | Triton Inference Server 推理服务栈 | 2.77.0 | [mars-hpcc-triton-server](skills/mars-hpcc-triton-server/) |
 
 #### 主框架层
 
@@ -56,6 +58,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
 | [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | GPU 管理库绑定（NVML 兼容，清洁室适配） | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | ggml 张量库（shim 方案） | 1.3.0 | [mars-hpcc-ggml](skills/mars-hpcc-ggml/) |
+| [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | ONNX Runtime 推理运行时（HPCC EP 契约面） | 1.12.0 | [mars-hpcc-onnxruntime](skills/mars-hpcc-onnxruntime/) |
 
 #### 算子与内核库层
 
@@ -80,6 +83,9 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | HSTU 注意力算子（hcTriton 重写） | 1.0 | [mars-hpcc-hstu-attn](skills/mars-hpcc-hstu-attn/) |
 | [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
+| [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | bitsandbytes k-bit 量化库（LLM.int8/8-bit 优化器/NF4） | 0.45.2 | [mars-hpcc-bitsandbytes](skills/mars-hpcc-bitsandbytes/) |
+| [sageattention-mars](https://github.com/mzyuan-metax/sageattention-mars) | SageAttention 量化注意力（QK INT8 + PV FP8/FP16） | 2.0.1 | [mars-hpcc-sageattention](skills/mars-hpcc-sageattention/) |
+| [spargeattn-mars](https://github.com/mzyuan-metax/spargeattn-mars) | SpargeAttention 块稀疏量化注意力 | 2.0.1 | [mars-hpcc-spargeattention](skills/mars-hpcc-spargeattention/) |
 
 #### 编译器与 Kernel DSL 层
 
@@ -90,6 +96,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | TileLang kernel DSL | 0.1.13 | [mars-hpcc-tilelang](skills/mars-hpcc-tilelang/) |
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
+| [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | TVM FFI（一等 hpcc 设备类型，DLPack 张量交换） | 0.1.11 | [mars-hpcc-tvm-ffi](skills/mars-hpcc-tvm-ffi/) |
+| [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d / 3.10.2.6 | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
 
 #### GPU 管理与监控层
 
@@ -101,16 +109,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
-| bitsandbytes-mars | bitsandbytes 4-bit 量化 API 纯 PyTorch 再实现 | 更新中（移植树完成，仓库未建） |
 | DiffSynth-Studio-mars | DiffSynth-Studio 扩散框架（零源码修改） | 更新中（移植树完成，仓库未建） |
-| onnxruntime-mars | ONNX Runtime 移植 | 更新中（进行中） |
-| llvm-mars | LLVM + HPCC 方言工具链 | ✅ 已发布（三版本线：二进制包线 v3.10.2.6 + 编译依赖线 v24.0.0-b010a18d + 源码线 v24.0.0-b010a18d-source；GPUToHPCC pass 已契约重建，内建 lowering 等仍厂商请求） |
+| cuda-samples-mars | CUDA samples 移植（示例集） | 仓库已建（无 tag，示例整理中） |
 
 ## 目录结构
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（40 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（61 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |

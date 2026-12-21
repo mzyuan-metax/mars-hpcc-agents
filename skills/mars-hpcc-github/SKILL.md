@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 七节规范（概述/特性/编译/验证/运行/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布。
+description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板且不含 GPU 型号、默认 org=mzyuan-metax）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 七节规范（概述/特性/编译/验证/运行/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制）、GitHub Projects 维护规范（每仓一看板承载项目进展与待做清单：版本状态/已知问题/待执行计划三个跟踪 issue，任何写入动作必须回写 Projects，agents 读取清单干活，读开放写走项目写权限）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布、Projects 维护、项目进展、待做清单、进展看板、回写 Projects、待执行计划。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -43,10 +43,26 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
    不推送），严禁进任何会被 git 提交的文件。凭据经环境变量或 git credential store 注入。
 5. **历史即红线**：已推送内容若违反 1/3/4 → 重写为干净单提交 + force push（forks 会扩散，
    先确认 forks=0；GitHub 短期按 SHA 保留不可达提交，彻底 404 需等 GC 或联系 Support）。
-6. **GPU 型号标识（2026-12-19 确立）**：commit message、release notes、README **不得出现
-   GPU 型号/架构编号**——X 系型号（`X201` / `X204` 等）、架构编号（`htcore1000` / `1500` /
-   `1600` 等），一律泛称 `Mars GPU` / `Mars HTHPCC`。AGENTS.md、源码、构建资料/脚本保留
-   编译所需技术口径（编译器目标名等），不受本条约束。
+6. **GPU 型号标识（2026-12-19 确立，2026-12-21 修订）**：**X 系 GPU 型号（`X201` / `X203` /
+   `X204` 等）在项目仓库及其元数据的一切位置不得出现**——commit message、release notes、
+   README、AGENTS.md、源码注释、构建脚本、仓库描述（About）、Projects 条目；一律泛称
+   `Mars GPU` / `Mars HTHPCC`（仓库描述模板只保留 AI 框架口径，如
+   `llama.cpp on Mars HTHPCC Platform`，见 §4.2）。
+   - **架构编号**（`htcore1000` / `1500` / `1600` 等）属编译器/目标技术口径：AGENTS.md、
+     源码、构建资料/脚本可保留（编译所需）；commit / release notes / README / 仓库描述
+     不得出现。
+   - `scripts/audit.sh` 专项：X 系型号全树检查；X 系+架构编号检查覆盖 commit/notes/README。
+7. **默认 org（2026-12-21 确立）**：无特殊要求时，一切仓库一律建在并维护于 **`mzyuan-metax`**
+   org——含新建仓库、推送、Release、GitHub Projects 看板、镜像/二进制发布记录。
+8. **Projects 回写（2026-12-21 确立）**：mzyuan-metax 仓库的**任何写入动作**——迭代、维护、
+   issue 处理、版本发布记录、打包、tag、更新镜像、二进制包等——必须同步在 org GitHub
+   Projects 看板维护更新（§11）；Projects 承载**项目进展和待做清单**，agents 读取清单
+   干活、完成后回写。**写入走项目写权限；读不受影响，均可读。**
+
+## 0A. 一句话速记
+
+> 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；一切写入回写 Projects
+> （版本状态 / 已知问题 / 待执行计划），读开放、写走项目写权限。
 
 ## 1. git commit 规则（最严——单行、极简）
 
@@ -148,6 +164,8 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 
 ### 4.1 仓库名称
 
+- **默认 org = `mzyuan-metax`**（§0.7）：无特殊要求时一律建在该 org 下；org 同时是
+  GitHub Projects 看板的宿主（§11）。
 - **`<开源仓库名称>-mars`**（全小写、连字符；org = `mzyuan-metax`）。
   例：`flash-attention-mars`、`pytorch-mars`、`triton-mars`。
 - **仓库名跟随上游仓库名，而非 wheel 包名**：即使迁移中 wheel 包名有改动
@@ -155,18 +173,18 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
   为准（hcpy 情形产出 `hcpy` 包）。
 - 例外：自研库（如 `hcoplib`）保持自身名称、不加 `-mars` 后缀。
 
-### 4.2 仓库描述（About 字段，固定模板）
+### 4.2 仓库描述（About 字段，固定模板；2026-12-21 修订）
 
 ```
-<开源仓库名称> on Mars HTHPCC Platform, supports X201 and X203 GPUs.
+<开源仓库名称> on Mars HTHPCC Platform
 ```
 
-例：`PyTorch on Mars HTHPCC Platform, supports X201 and X203 GPUs.`
+例：`llama.cpp on Mars HTHPCC Platform`、`PyTorch on Mars HTHPCC Platform`。
 
 - `<开源仓库名称>` 用上游项目通行名（与 commit message 的 `Port <Project>` 同口径），
   如 `FlashAttention`、`SGLang`、`vLLM`。
-- **仓库描述是 GPU 型号的例外位**：X201/X203 按用户规定在此明确允许出现
-  （§0.6 的型号限制只覆盖 commit/notes/README）；其余位置 GPU 型号仍按 §0.6。
+- **仓库描述不得含 GPU 型号**（2026-12-21 修订：旧模板尾部
+  `, supports X201 and X203 GPUs` 废除，存量仓库已统一移除——§0.6 全仓禁型号）。
 - 描述同样禁厂商标识（§0.1）与运维信息（§0.4）。设置用
   `PATCH /repos/{org}/{repo} {"description": ...}`，设置后回读核验。
 
@@ -227,9 +245,12 @@ S=~/.dsh/skills/mars-hpcc-github
 #    git commit -m "Port <Project> to Mars HTHPCC" --author="<repo> <dev@<repo>.org>"
 #    git branch -M main
 # 2) 建仓库（org endpoint）+ 推 main + <version> 双分支 + tag -f v<X.Y.Z>
+#    + 设仓库描述（§4.2 新模板，无 GPU 型号）+ 回读核验
 # 3) Release（POST releases，标题=tag、正文≤3句无版本）+ wheel 附件（幂等重试；
 #    wheel 本地版本段=mars 版本标识 §3）
 # 4) 验证：release 数核对、禁串复审计、secret-scan 误报清洗（Mistral 类名拆行等）
+# 5) Projects 回写（§11，强制）：看板与三个跟踪 issue 在位（缺失则 ensure+seed）；
+#    更新「版本状态」（tag/Release/wheel/镜像）、「待执行计划」勾选并附证据
 ```
 
 API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`（附件上传）、
@@ -240,9 +261,11 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] 禁串审计零真命中（子串级、大小写不敏感；误报逐条人工确认）
 - [ ] commit message 与 release notes 正文**零版本号**、零厂商标识、零 GPU 型号编号
 - [ ] README 零 GPU 型号编号（X201/htcore1000 等 → "Mars GPU"；audit.sh 有专项检查）
+- [ ] **X 系 GPU 型号全树零出现**（X201/X203/X204 等，含 AGENTS.md/源码注释/构建脚本；audit.sh 专项检查）
 - [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
 - [ ] **mars 版本标识就位**：README 版本线 + AGENTS.md §1 + 新 wheel 本地版本段（§3）
-- [ ] 仓库名称=`<开源仓库名称>-mars`（§4.1）；仓库描述=固定模板（§4.2，GPU 型号例外位）
+- [ ] 仓库名称=`<开源仓库名称>-mars`、org=`mzyuan-metax`（§4.1）；仓库描述=固定模板（§4.2，**无 GPU 型号**）
+- [ ] **发布后描述回读门禁**：`bash $S/scripts/audit.sh --desc <repo>` 通过（§9.17）
 - [ ] README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明；免责声明含联系邮箱、
       固定文案置底），约束/条件/过程描述在 AGENTS.md（专项内容如 OPS.md 已建并引用）
 - [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位）
@@ -250,6 +273,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] 无运维信息（IP/密码/内网路径/凭据）
 - [ ] tag 与上游同名、force 重打；Release 正文从简；附件上传成功且大小核对
 - [ ] force-push 场景：forks=0 已确认、双分支+tag 同步、release 重复项已清
+- [ ] **Projects 看板三个跟踪 issue 在位**（版本状态 `version-status` / 已知问题 `known-issue` /
+      待执行计划 `plan`，已挂看板，§11）
+- [ ] **本次写入动作已回写 Projects**（版本状态已更新 / 待执行计划已勾选并附证据 commit/tag/wheel/镜像；§0.8）
 
 ## 9. 已知坑（GitHub 工具链，全部实测）
 
@@ -282,6 +308,20 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 13. **force-push 前核对并发修改**：远端分支 SHA 若与本地预期不符（如被其他会话/进程推送过），
     先比对再决定——发现并发开发内容（新补丁/新提交）时**不得盲目覆盖**，停下与用户确认
     （vllm-omni-mars 实例：main 与 v0.34.0-dev 在规范化推送后被外部推入新 KV-cache 补丁内容）。
+14. **ProjectsV2 挂载瞬态错误**（2026-12-21 实测）：`addProjectV2ItemById` 偶发
+    UNPROCESSABLE「created a temporarily...」→ 间隔数秒重试即成功（projects.sh seed 已内置
+    一次重试）；若目标仓库 **issues 被禁用**（REST 410）→ 先
+    `PATCH repos/{org}/{repo} {"has_issues":true}` 再建跟踪 issue（tvm-ffi-mars 实例）。
+15. **org 级残留扫描**：`GET /search/code?q=<串>+org:mzyuan-metax` 可用于全组织代码残留扫描
+    （2026-12-21 实测 X201/X203 命中 0）。
+16. **ProjectsV2 单选字段 mutation 名**（2026-12-21 实测）：schema 中**不存在**
+    `updateProjectV2ItemFieldSingleSelectValue`——正确为 `updateProjectV2ItemFieldValue` +
+    `value: {singleSelectOptionId: ...}`（写前可 introspection 核实：
+    `__type(name:"Mutation"){fields{name}}`）。
+17. **发布前必须重载技能**（2026-12-21 教训）：onnxruntime-mars / triton-inference-server-mars
+    发布时仍用旧描述模板（含 GPU 型号）——发布**会话早于技能更新**或引用了缓存约定。
+    对策：发布流程开始处重新加载 `mars-hpcc-github`；发布后必跑
+    `bash $S/scripts/audit.sh --desc <repo>`（远端描述回读门禁，X 系型号/厂商标识/模板核验）。
 
 ## 10. 存量仓库整改（可选，高风险操作）
 
@@ -294,3 +334,67 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 3. 前置：确认 forks=0；告知 GitHub SHA 短期保留行为；整改后跑 `scripts/audit.sh` 复核。
 
 不整改的仓库保持现状即可——本规范自下次发布起强制执行（旧 wheel 不回填新标识）。
+
+> 2026-12-21 已完成：模板描述仓统一移除 GPU 型号（§4.2 新模板，回读核验、org 代码搜索
+> X201/X203 零命中；含当日新发布的 onnxruntime-mars / triton-inference-server-mars 二次修正，
+> §9.17）；45 个看板按 §11 就位（44 描述仓 + mars-hpcc-docker，每板三个跟踪 issue）；
+> tvm-ffi-mars 已启用 issues。新增仓照 §11.5 ensure + seed 即可。
+
+## 11. GitHub Projects 维护规范（2026-12-21 确立，所有 agents 必须遵守）
+
+**定位**：org Projects（ProjectsV2）是 `mzyuan-metax` 下全部技能维护仓库的**写台账与
+工作分派板**：一仓一看板（标题=仓库名），承载**项目进展和待做清单**。任何写入动作
+必须回写（§0.8）；读对所有人开放（§11.3）。
+
+### 11.1 看板固定结构（每板三个跟踪 issue）
+
+| Issue | 标签 | 内容 | 更新时机 |
+|---|---|---|---|
+| 版本状态 | `version-status` | 当前版本基线：已支持版本、SDK、最新 tag/Release/wheel/镜像 | **任何发布/tag/wheel/镜像发布后必须更新** |
+| 已知问题 | `known-issue` | bug/限制/待修复（逐条：现象→位置→状态） | 任何 agent 可追加（评论或仓内新建 issue 打此标签）；修复后更新状态 |
+| 待执行计划 | `plan` | 待做清单：功能/优化/待决策（checkbox 列表） | **多工作区 agent 提交**；项目维护 agent 读取后迭代，完成勾选并附证据 |
+
+- 三个 issue 建在对应仓库内（便于标签过滤与讨论），经 `addProjectV2ItemById` 挂到看板；
+  看板条目 `Status` 字段（Todo / In Progress / Done）管条目状态。
+- 标签缺失先建：`version-status` / `known-issue` / `plan`（`projects.sh seed` 自动处理）。
+
+### 11.2 agent 协作流程（读→提交→执行→回写）
+
+1. **读取（读开放，无需权限）**：干活前先读目标仓库看板的三个跟踪 issue + 仓内新增
+   issue/评论，获取工作项；多个工作区的 agent 都可读、都可提交。
+2. **提交**：发现 bug / 需要功能 / 有待决策 → 在「已知问题」/「待执行计划」issue 追加
+   评论，或在仓库新建 issue 打 `known-issue` / `plan` / `bug` 标签并挂看板。
+3. **执行**：项目维护 agent 从待做清单领取条目 → 仓库迭代（commit / tag / Release /
+   镜像均按本技能对应章节执行）。
+4. **回写（强制，无回写即不合规）**：每次写入动作完成后更新对应跟踪 issue——待办勾选
+   + 附证据（commit SHA / tag / wheel 文件名 / 镜像 tag）；版本类写入必更新「版本状态」；
+   issue 修复同步更新「已知问题」。
+
+### 11.3 权限
+
+- **写**：Projects 写入一律经**项目写权限**执行——token 需 `project` + `repo` scopes
+  （当前凭据满足）；回写由负责该仓库维护的 agent 执行。
+- **读**：看板内容对所有人可读；任何工作区的 agent 均可读取清单后干活，读操作不设限。
+
+### 11.4 工具与 API 要点
+
+- `scripts/gh_graphql.sh <query文件> [vars文件]`：GraphQL 调用（token 脚本内部读取）。
+- `scripts/projects.sh <子命令>`：`list` / `show <repo>` / `ensure <repo>` / `items <repo>` /
+  `link-issue <repo> <issue编号>` / `status <repo> <item-id> <Todo|In Progress|Done>` /
+  `seed <repo>`（建三个跟踪 issue 并挂看板）。
+- ProjectsV2 **仅 GraphQL**（REST 无写入端点）；issue 的 `node_id` 经 REST
+  `GET repos/{org}/{repo}/issues/{n}` 获取；新建看板 `createProjectV2` 需 org node_id。
+- 单选字段更新：`updateProjectV2ItemFieldValue`（input 含 projectId/itemId/fieldId +
+  `value: {singleSelectOptionId}`；`projects.sh status` 已封装）。
+
+### 11.5 新仓看板初始化（并入发布 SOP）
+
+新建仓库（publish-sop §2）时同步执行：
+
+```bash
+S=~/.dsh/skills/mars-hpcc-github
+bash $S/scripts/projects.sh ensure <repo>     # 缺看板则建（标题=仓库名）
+bash $S/scripts/projects.sh seed <repo>       # 建三个跟踪 issue（含标签）并挂看板、置 Todo
+```
+
+存量仓库首次纳入时同样执行 `ensure` + `seed`（已有看板/issue 会跳过，幂等）。

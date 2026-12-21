@@ -1,9 +1,11 @@
 #!/bin/bash
 # 推送前红线审计（规则见 mars-hpcc-github SKILL.md §0）。
 # 用法:
-#   bash audit.sh <repo目录>          # 全树审计: 禁串 + CI 文件 + 运维信息 + README GPU 型号
+#   bash audit.sh <repo目录>          # 全树审计: 禁串 + CI 文件 + 运维信息 + X系型号全树 + README GPU 型号
 #   bash audit.sh --text <文件>       # commit message / release notes 正文审计:
 #                                     #   禁串 + GPU 型号 + 版本号模式
+#   bash audit.sh --desc <repo名>     # 远端仓库描述回读审计（org=mzyuan-metax）:
+#                                     #   X 系型号 / 厂商标识 / 模板正确性（发布后必跑，§0.6/§4.2）
 # 退出码: 0=通过; 1=有命中需人工定性; 2=用法错误。
 #
 # 禁串（厂商与源栈标识）: metax / maca / 沐曦 / mxgpu 等。
@@ -14,8 +16,10 @@
 #           *MmaCallback*（Mma+Call）/ mmaCall / vmaCalculate*（VMA+Calc）
 #   tokenizer 词表（多语言语料，不可改动）: ocamare / macam（含 bermacam）/ macarthur
 #   二进制嵌图: 超长 base64 串中的巧合子串（按 [A-Za-z0-9+/=]{60,} 行级过滤）
-# GPU 型号标识（commit/notes/README 禁用，AGENTS.md/源码/构建资料豁免）:
-#   X 系型号（X201/X204 等）、架构编号（htcore1000/1500/1600 等）→ 泛称 "Mars GPU"。
+# GPU 型号标识（2026-12-21 修订）:
+#   X 系型号（X201/X203/X204 等）——全仓禁止（含 AGENTS.md/源码注释/构建脚本/仓库描述/Projects）;
+#   架构编号（htcore1000/1500/1600 等）——commit/notes/README/描述禁止，AGENTS.md/源码/构建
+#   资料可保留（编译所需技术口径）。一律泛称 "Mars GPU"。
 
 FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|SchemaCalculate|amacare|macam|macarthur|macau|vmacache"
 B64_LINE='[A-Za-z0-9+/=]{60,}'
@@ -49,7 +53,32 @@ check_gpu() {  # $1=文件 → 0=干净
 
 HITS=0
 
-if [ "$1" = "--text" ]; then
+if [ "$1" = "--desc" ]; then
+  R="${2:?用法: bash audit.sh --desc <repo名>（org 固定 mzyuan-metax，可用 MZYUAN_ORG 覆盖）}"
+  ORG="${MZYUAN_ORG:-mzyuan-metax}"
+  T=$(printf "protocol=https\nhost=github.com\n\n" | git credential fill 2>/dev/null | grep '^password=' | cut -d= -f2)
+  [ -z "$T" ] && { echo TOKEN_EMPTY; exit 1; }
+  D=$(curl -s -H "Authorization: token $T" "https://api.github.com/repos/$ORG/$R" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("description") or "")')
+  echo "== 远端描述回读: $ORG/$R =="
+  echo "description: $D"
+  RC=0
+  if echo "$D" | grep -qE "\bX[0-9]{3}\b"; then
+    echo "!! 描述含 X 系 GPU 型号（§0.6/§4.2 禁止），改为「<名称> on Mars HTHPCC Platform」后 PATCH 重验"; RC=1
+  fi
+  if echo "$D" | grep -qE "htcore[0-9]+"; then
+    echo "!! 描述含架构编号（§4.2 禁止）"; RC=1
+  fi
+  if echo "$D" | grep -q -i -E "metax|maca|沐曦|mxgpu"; then
+    echo "!! 描述含厂商标识（§0.1 红线）"; RC=1
+  fi
+  case "$D" in
+    *" on Mars HTHPCC Platform") ;;
+    "") echo "（描述为空——按 §4.2 模板设置）"; RC=1 ;;
+    *) echo "?? 描述非固定模板（§4.2）——人工确认是否有意为之";;
+  esac
+  [ "$RC" -eq 0 ] && echo "DESC PASS" || echo "DESC FAIL"
+  exit "$RC"
+elif [ "$1" = "--text" ]; then
   F="$2"
   [ -f "$F" ] || { echo "用法: bash audit.sh --text <commit信息或notes文件>"; exit 2; }
   echo "== 1. 禁串扫描（子串级、大小写不敏感）=="
@@ -104,6 +133,17 @@ else
   done < <(find "$DIR" -maxdepth 2 -iname "README*.md" 2>/dev/null)
   [ "$RHITS" -eq 0 ] && echo "无命中"
   HITS=$((HITS + RHITS))
+
+  echo "== 5. X 系 GPU 型号全树检查（全仓禁止，含 AGENTS.md/源码/构建脚本；2026-12-21 新规）=="
+  # 上游词表/测试数据中如出现 X### 类巧合串，逐条人工定性（真命中→清理后重扫）
+  XHITS=$(grep -rn -E "\bX[0-9]{3}\b" "$DIR" --exclude-dir=.git 2>/dev/null | grep -v -E "$B64_LINE" | head -20)
+  if [ -n "$XHITS" ]; then
+    echo "$XHITS"
+    echo "!! X 系 GPU 型号命中（仓库元数据全位置禁止，含描述/Projects），改泛称 \"Mars GPU\" 后重扫"
+    HITS=$((HITS + 1))
+  else
+    echo "无命中"
+  fi
 
   echo
   if [ "$HITS" -eq 0 ]; then echo "AUDIT PASS"; else echo "AUDIT FAIL（见上方命中项）"; fi

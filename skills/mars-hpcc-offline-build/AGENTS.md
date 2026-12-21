@@ -319,6 +319,7 @@ fla fused_recurrent_kda token 递归绕 shfl.sync 缺口）/ qwen_sparse_attn（
 **htcc 设备代码约束与 mars torch 构建技巧（2026-12-20 deep_ep/torchcodec 实证）**：
 - **内核可达内联 PTX 全拒**（trap/fence/bar.sync/mma.sync 等；独立 device 函数宽松通过=**探针假阴性陷阱**）——设备代码一律用内建：__trap/__threadfence*/__stcg/__ldcg/atomicAdd*（deep_ep 全量替代后双卡 16/16 通过）。
 - **对 mars torch 构建（CMake）**：torch::cudart 守卫——预建该 imported target（指向 libruntime_cu+libhcruntime），torch `public/cuda.cmake` 的 `if(TARGET torch::cudart) return()` 短路绕过 CUDA 工具链探测+补全链接闭包（torchcodec 实证；cu-bridge nvcc 过不了 CMake 4.x CUDA 语言识别）。配套：conda FindPython3 需缓存注入；SDK include 必须显式列举（GLOB 全目录会让 thrust/limits.h 劫持 <limits.h>）。
+- **fa-cudir bridge wrapper 链的宿主编译**：cuda.h→__cuda_runtime.h→cuda_driver_wrapper.h 链需要 SDK hc 头（hc_runtime_types.h 等）——宿主 g++ 编译路径（非 htcc）无 SDK include → **CPLUS_INCLUDE_PATH 指向 SDK 头目录全量集**（hcr/include/hcblas/hcdnn/hcrand/hcfft/hccl + common/hcsolver/hcsparse/hctx/htsml 等——**12 目录全量、wrapper 174 个外部头依赖全枚举核对**，仅构建期）（ORT 实证 2026-12-21）。
 - **mars torch H2D 语义**：厂商基线（≤2.13.0）4D 连续 CPU→CUDA `.to()`/`.cuda()` 隐式 ChannelsLast（PYTORCH_DEFAULT_NCHW 未设时）=语义偏离（值对布局错→连续布局假设 kernel trap）；**pytorch-mars 2.13.1 已修复**（plumbing 孤儿 d210ab63b；fa-venv 基线已对齐）。遇 4D `.to("cuda")` 布局异常先查 torch 版本。
 
 **htcore 原生 kernel 重写件套**（block-sparse/moba 两役定型）：

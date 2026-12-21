@@ -25,7 +25,7 @@ description: 将上游 llama.cpp 移植为 llama.cpp-mars(Mars HTHPCC 栈,Mars X
 | 仓库 | https://github.com/mzyuan-metax/llama.cpp-mars(公开) |
 | 分支 | `main` = 当前上游版本线(现 v1.2.0);升级开 `v1.X.Y` 分支 |
 | 提交形态 | 孤儿分支 + 单提交,信息 `llama.cpp X.Y.Z`,作者 `pytorch-mars <dev@pytorch-mars.org>` |
-| Tag/Release | `v1.X.Y`(与上游 tag 同名);Release 附基线 commit、补丁说明、构建方法、测试数据、已知限制 |
+| Tag/Release | `v1.X.Y`(与上游 tag 同名);Release 附基线 commit、补丁说明、构建方法、测试数据、已知限制。**tag 随内容更新随迁**(`git tag -f` + push,Release 按 tag 自动跟随;graphs 启用实例:tag 移 a856ad6→52289e5,tarball 附件同 tag 替换) |
 | 版本后缀 | 打包产物(如有)用 `+hpcc3.10.2.6`(SDK 版本口径,同 torch/vllm-mars) |
 | CI 清理 | 按 mars fork 约定移除 `.github/`、`.devops/`、`ci/`、`CODEOWNERS`、`.pre-commit-config.yaml`、`scripts/ci-status.sh`、空 `.gitmodules` |
 
@@ -177,10 +177,30 @@ llama-quantize <out>-f16.gguf <out>-Q4_K_M.gguf Q4_K_M
   VMM 未启用(故 `--split-mode row` 不可用);**NCCL 已启用(2026-12-21)**:经 cu-bridge 的
   NCCL→HCCL shim,多卡 AllReduce 跑在 HCCL 上(tensor-split pp512 +48%、tg128 ≈ 单卡、
   双卡输出与单卡逐字节一致,详见仓库 mars/MULTI_GPU.md);CMake 路径经 cu-bridge 间接编译
-- CUDA graphs:构建默认 OFF(保守),但 2026-12-20 已实测可用（ggml-mars 工作：Qwen3.5-2B tg +3.6%、
-  Qwen4-35B-A3B tg +7.1%、输出逐字节一致；`cudaGraphExecUpdate` 走 re-instantiate 回退）——
-  后续可在 build_cmake.sh 开 `-DGGML_CUDA_GRAPHS=ON`（llama.cpp 上游默认即 ON）
-  (后续可加 `GGML_HPCC` 选项以 htcc 为自定义编译器语言)。
+- **外部消费方动态发现需 `GGML_BACKEND_DL=ON`**:默认构建的 `libggml-cuda.so` 缺
+  `ggml_backend_init` 入口;凡经 `ggml_backend_load()` 动态加载后端的消费方(如
+  **ollama-mars** 的 GPU 发现)会因此枚举到零设备。该 flag 仅添入口宏
+  (`GGML_BACKEND_DL_IMPL`),无行为差异;ollama-mars 的 payload 构建即带此 flag。
+- CUDA graphs:**2026-12-20 起构建默认 ON**(`GGML_CUDA_GRAPHS=ON`,commit a856ad6,tarball 已重建)。
+  实测:Qwen3.5-2B tg128 87.69→90.81 t/s(+3.6%)、Qwen4-35B-A3B 31.16→33.38(+7.1%)、pp512 持平、
+  48/256 token 贪心输出与 OFF 逐字节一致;tbo 门禁 graphs ON 全过(HPCC0/1 各 23742/0、CPU 28017/0)。
+  已知降级:`cudaGraphExecUpdate` 在 Mars 运行时返回 failure → ggml 回退 destroy+re-instantiate
+  (功能无损;后续优化点)。调试:`GGML_CUDA_GRAPH_DEBUG=1` + llama 侧 `-v`(ggml DEBUG 日志需
+  verbosity ≥ DEBUG 才透出,默认被 ERROR 级过滤——曾因此误判"无 graph 事件");`GGML_CUDA_DISABLE_GRAPHS=1` 可关。
+  (后续可加 `GGML_HPCC` 选项以 htcc 为自定义编译器语言)
+
+## MTP(Multi-Token Prediction)支持(2026-12-20 真卡验证)
+
+- v1.2.0 完整支持:qwen4exp `graph_mtp` + `--spec-type draft-mtp`(隐含 load_mtp);
+  GGUF 含 `blk.<block_count-1>.nextn.eh_proj.weight` 时自动检测。
+- **自投机**:无需独立 draft 模型文件——对目标模型建 MTP 上下文
+  (`LLAMA_CONTEXT_TYPE_MTP`,`ctx_other=target`);draft 长度默认 n_max=3(`--draft`)。
+- Qwen4-35B-A3B GGUF 带 MTP 张量(blk.40.nextn.* x7);Qwen3.5-2B 无。
+  本树有 MTP 的模型族:deepseek2/32/4/41、qwen35/qwen35moe、qwen4exp、glm4/glm4-moe、glm5-next、
+  glm-dsa、mimo2、hy-v3/hy-v4-flash、bailingmoe2/3、cohere2moe、exaone-moe/4、gemma4、dspark 等。
+- 实测(Qwen4-35B-A3B Q4_K_M,贪心 64 token):生成 32.5→40.3 t/s(**+24%**);两跑均 exit 0;
+  贪心输出长前缀一致后在近平错 token 处分歧(batch-verify 浮点形状效应,投机解码固有,非缺陷)。
+  llama-server 同样接受 `--spec-type`。
 
 ## 交付检查清单
 
@@ -191,3 +211,8 @@ llama-quantize <out>-f16.gguf <out>-Q4_K_M.gguf Q4_K_M
 - [ ] 验证门禁 1-4 全过,数据写入 PORTING-MARS.md / README
 - [ ] 孤儿单提交 + tag + Release(基线 commit、补丁、构建、测试、限制五要素齐全)
 - [ ] 厂商 token 审计(metax/maca 大小写不敏感全树 grep,自然词误报除外)
+- [ ] **X 系 GPU 型号全树零出现**(2026-12-21 新规:X201/X203/X204 等含 AGENTS.md/源码/构建脚本/
+      仓库描述全禁,泛称 Mars GPU;audit.sh 第 5 节专项。已知误报:vendor/cpp-httplib 的 `X509`
+      (OpenSSL 类型)、docs/build-riscv64-spacemit.md 的 X60/X100/X200(Spacemit RISC-V 核名)——
+      上游内容不动,人工定性放行;htcore 架构编号在 AGENTS.md/源码可保留)
+- [ ] 内网 IP/运维信息零出现( mars/docs 历史曾含真机 IP,2026-12-21 已整改为占位符)

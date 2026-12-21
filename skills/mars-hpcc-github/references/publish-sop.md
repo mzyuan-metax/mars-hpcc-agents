@@ -7,11 +7,15 @@
 ## 0. 前置门禁（全部通过才允许推送）
 
 1. `bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh <repo目录>` —— 禁串（子串级、
-   大小写不敏感）+ CI 文件检查 + README GPU 型号检查；命中逐条人工定性（误报清单见脚本内注释）。
+   大小写不敏感）+ CI 文件检查 + **X 系 GPU 型号全树检查** + README GPU 型号检查；
+   命中逐条人工定性（误报清单见脚本内注释）。
 2. commit message / release notes 正文零版本号、零 GPU 型号标识复核（见 SKILL.md §0.2 / §0.6）；
    文本审计：`bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh --text <信息文件>`。
 3. README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明，Disclaimer 含联系邮箱置底）、AGENTS.md 八节在位、专项文档（如 OPS.md）已引用（见 references/templates.md）。
 4. 运维信息复核：`grep -rn "RH=\|RU=\|RP=\|password\|sshpass" <repo>` 类自查 + 人工过一遍。
+5. 仓库描述使用新模板（`<名称> on Mars HTHPCC Platform`，**无 GPU 型号**，SKILL.md §4.2 /
+   templates.md §5）；org 默认 `mzyuan-metax`（§0.7）。
+6. Projects 看板与三个跟踪 issue 在位（版本状态/已知问题/待执行计划，SKILL.md §11）。
 
 ## 1. 孤儿单提交（标准序列）
 
@@ -41,13 +45,15 @@ git branch -f <version> main          # 或 git push origin main <version>
 
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
-printf '{"name":"%s","private":false}' "$REPO" > /tmp/$REPO-repo.json
+printf '{"name":"%s","private":false,"description":"<开源仓库名称> on Mars HTHPCC Platform"}' "$REPO" > /tmp/$REPO-repo.json
 # 空响应=瞬态：重试 3 次、间隔 5s
 for i in 1 2 3; do
   R=$(bash $S/scripts/gh_api.sh POST orgs/<org>/repos /tmp/$REPO-repo.json || true)
   echo "$R" | grep -q '"full_name"' && break
   sleep 5
 done
+# 已存在仓库补设/修正描述（无 GPU 型号模板）+ 回读核验：
+# bash $S/scripts/gh_api.sh PATCH repos/<org>/$REPO /tmp/$REPO-desc.json
 ```
 
 ## 3. 推送 + tag
@@ -83,6 +89,10 @@ bash $S/scripts/gh_upload.sh <org>/$REPO "$RID" <wheel路径>
    双 v2.6.3 教训；发现重复立即 `DELETE repos/<org>/<repo>/releases/<id>`）。
 2. `audit.sh` 对最终远端状态复审计（clone --depth 1 后扫）。
 3. tag/分支/附件三项抽查（`GET repos/<org>/<repo>/releases`、`git ls-remote --tags`）。
+4. **描述回读门禁**：`bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh --desc <repo>`
+   （X 系型号/厂商标识/模板核验；2026-12-21 两仓旧模板复发教训见 SKILL.md §9.17）。
+5. **Projects 回写核验**：`bash ~/.dsh/skills/mars-hpcc-github/scripts/projects.sh items <repo>`
+   三个跟踪 issue 在位（缺失则 §8 ensure + seed）。
 
 ## 6. force-push 修正 SOP（已推送内容要改时）
 
@@ -110,3 +120,19 @@ bash $S/scripts/gh_upload.sh <org>/$REPO "$RID" <wheel路径>
 7. **org endpoint 建仓库偶发空响应** → 重试 3 次、间隔 5s。
 8. **dependabot 清理**：推完整上游树会带进 `.github/workflows` + `dependabot.yml` →
    推送前移除，并 `git push origin --delete dependabot/*` 清已有分支。
+
+## 8. Projects 回写（发布后必做，规则见 SKILL.md §11）
+
+```bash
+S=~/.dsh/skills/mars-hpcc-github
+bash $S/scripts/projects.sh ensure <repo>     # 缺看板则建（标题=仓库名，org=mzyuan-metax）
+bash $S/scripts/projects.sh seed <repo>       # 首次：建三个跟踪 issue（含标签）并挂看板（幂等）
+bash $S/scripts/projects.sh items <repo>      # 核对三个跟踪 issue 已挂看板
+```
+
+- 版本类写入（tag/Release/wheel/镜像）：更新「版本状态」issue 正文（最新 tag、Release、
+  附件 wheel、镜像 tag）；「待执行计划」对应条目勾选并附证据。
+- bug/功能类写入：修复后更新「已知问题」状态；新发现 bug/需求由任何 agent 提交
+  （评论或仓内新建 issue 打 `known-issue` / `plan` / `bug` 标签并挂看板）。
+- **无回写即不合规**（SKILL.md §0.8）；读对所有人开放，写经项目写权限（token 需
+  `project` + `repo` scopes）。

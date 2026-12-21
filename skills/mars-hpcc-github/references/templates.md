@@ -2,6 +2,7 @@
 
 > 配套 SKILL.md §1–§6。所有模板默认满足总铁律：零厂商标识、零运维信息；
 > commit 与 release notes 正文额外满足**零版本号、零 GPU 型号标识**（SKILL.md §0.2/§0.6）。
+> 仓库描述（About）模板见 §5（2026-12-21 修订：**不含 GPU 型号**）。
 
 ## 1. README.md 模板（七节规范，2026-12-19）
 
@@ -172,3 +173,16 @@ GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、多处版
 共同约束：≤50 字符（硬限 72）、祈使句、无句号结尾、无版本号、无厂商标识、
 无 GPU 型号/架构编号（X201/htcore1000 等）、无 CI/徽章/工作流引用、
 无 body（除非必要——body 空一行起、72 字符换行、只讲 what/why）。
+
+## 5. 仓库描述（About）模板（2026-12-21 修订）
+
+```
+<开源仓库名称> on Mars HTHPCC Platform
+```
+
+例：`llama.cpp on Mars HTHPCC Platform`、`PyTorch on Mars HTHPCC Platform`。
+
+- **不含 GPU 型号**：旧模板尾部 `, supports X201 and X203 GPUs` 已废除（SKILL.md §0.6/§4.2）；
+  项目仓库及其元数据（含 About、Projects 条目）一律不出现 X 系型号，泛称 Mars GPU。
+- 无厂商标识、无运维信息（SKILL.md §0.1/§0.4）。
+- 设置：`PATCH /repos/mzyuan-metax/{repo} {"description": "..."}`，设置后回读核验。

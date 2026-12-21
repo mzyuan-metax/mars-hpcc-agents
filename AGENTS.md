@@ -96,6 +96,10 @@ cp -a <技能名> ~/.dsh/skills/
 
 ## 9. 更新记录
 
+- **2026-12-21（二）**：技能迭代批次——新增 8 个维护技能（bitsandbytes/ollama/onnxruntime/
+  triton-server/tvm-ffi/llvm/sageattention/spargeattention，技能总数 61）；README Release 表
+  按层收录 8 新仓、Features 清理已发布项；frameworks-status 追加 §6 批次记录；
+  bitsandbytes-mars 描述违规修正（GPU 型号移除）；8 新仓 Projects ensure+seed。
 - **2026-12-21**：发布跟踪自动化（§8）——38 仓库 ×（3 跟踪 issue + 组织 Project），引导脚本入库。
 - **2026-12-20**：sync-sanitize.sh 同步脱敏管线；技能扩至 53（新增框架维护技能批次）。
 - **2026-12-19**：gpu-specs 迭代（INT4/htcore 约定/优化指南/去 NDA）；github 技能 README 七节规范。

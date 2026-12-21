@@ -122,3 +122,25 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 5. **发布遗留缺口**：sglang 补 Release 对象、causal-conv1d/fast-hadamard 补 wheel 附件。
 6. **镜像依赖重建**：按 MARS_SOURCE_REBUILD_LIST 波次推进（41 包，18 个需上游重建）。
 7. **pytorch-mars**：P2 清理提交本地 `790de7d4` 待推送决策；**2.15 版本线已启动**（见 iteration-status.md）。
+## 6. 12-21 新发布批次（8 仓 + 登记修正）
+
+> 盘点来源：org 仓库/tag/Release 实况核查（2026-12-21）；维护技能已建（见 skills/）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| bitsandbytes-mars | v0.45.2 | 上游源码直移+构建适配；纯 ctypes 共享库不链 torch；INT8 GEMM 经 cublasLt→hcBLASLt 适配头落 IMMA | mars-hpcc-bitsandbytes |
+| ollama-mars | v0.40.23+hpcc3.10.2.6 | 零源码补丁纯集成：Go 层经 llama-server 子进程驱动；GPU 引擎=llama.cpp-mars 产物；GGML backend probe dlopen 发现 | mars-hpcc-ollama |
+| onnxruntime-mars | v1.12.0 | CUDA EP 经 cu-bridge + HPCC 契约面（HPCCExecutionProvider/OrtHPCCProviderOptions）；EP 实现复用零改动 | mars-hpcc-onnxruntime |
+| triton-inference-server-mars | v2.77.0 | 零上游源码改动（适配全在 mars/ 构建编排层）；离线依赖镜像 insteadOf；CPU 服务端+minimal 后端 e2e；与 OpenAI Triton 不同物 | mars-hpcc-triton-server |
+| tvm-ffi-mars | v0.1.11 | 一等 hpcc 设备类型（kDLHPCC）；注入式适配（CMake hook 注入 dlpack 子模块）；abi3 wheel；与 tilelang ABI 配对 | mars-hpcc-tvm-ffi |
+| llvm-mars | v24.0.0-b010a18d（源码线）/ v24.0.0-b010a18d（编译依赖线）/ v3.10.2.6（二进制包线） | layer+patch+recipe 重建；GPUToHPCC 契约重建三支柱法（符号取证/oracle 校准/上游同构范式）；跨代纪律 22-git≠24-git | mars-hpcc-llvm |
+| sageattention-mars | v2.0.1 | hcTriton 量化器 + hctlass cute 原生重写；INT8 走 FP16-MMA+FP32 累加精确整数收缩（零新硬件依赖） | mars-hpcc-sageattention |
+| spargeattn-mars | v2.0.1 | hcTriton 融合量化器（厂商代码逐行保留）+ 原生重写内核；top-cdf 块选择管线；厂商 .so 仅 Arch1000 | mars-hpcc-spargeattention |
+
+**登记修正（12-21）**：
+- bitsandbytes-mars 仓库描述曾含 GPU 型号（违反 §4.2 新模板）→ 已修正为
+  `bitsandbytes on Mars HTHPCC Platform` 并回读核验通过；
+- llvm-mars 从 Features「计划中」升级为 Release（三版本线）；
+- cuda-samples-mars / mars-samples 仓库已建但无 tag（示例整理中，暂留 Features）。
+
+** Projects 跟踪**：8 仓看板与三个跟踪 issue 按 §11.5 ensure+seed 初始化（见各仓 Projects）。
