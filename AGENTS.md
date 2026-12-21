@@ -80,7 +80,21 @@ cp -a <技能名> ~/.dsh/skills/
   registry 无 manifest 即推送未完成；
 - **状态文档时效**：快照类文档（PLAN/STATUS/README 快速状态）在里程碑变更时同步刷新，过期快照须标注。
 
-## 8. 更新记录
+## 8. 发布跟踪自动化（2026-12-21 建立）
+
+每个已发布仓库在 GitHub 侧有固定跟踪结构（新仓库发布后跑两个脚本即可初始化）：
+
+- **3 个跟踪 issue**（标签过滤）：`版本状态`（version-status）/ `已知问题`（known-issue）/
+  `待执行计划`（plan）——内容来源于维护技能；
+- **1 个组织 Project**（以仓库名命名，Projects v2 仅组织级）：该仓库 3 个 issue 挂为 item；
+- 脚本：`scripts/bootstrap-tracking-issues.py`（issue 初始化，幂等）、
+  `scripts/bootstrap-projects.py`（项目创建 + item 挂载，幂等；项目创建必须走 GraphQL
+  `createProjectV2`——REST 端点已废弃返回 404）；
+- token 经 `git credential fill` 读取（classic PAT，需 repo + project scope）；
+  维护约定：新版本发布 → 更新该仓库「版本状态」issue；发现 bug → 「已知问题」追加；
+  计划变更 → 「待执行计划」勾选/追加。
+
+## 9. 更新记录
 
 - **2026-12-18（三）**：README 结构调整（AI 框架→目录结构→开源协议），新增 MIT LICENSE；
   框架章节改名「AI 框架」，子节「Release（日期，新增时更新）」与「Feature（更新中/计划中）」。
