@@ -70,3 +70,35 @@ go build . && go run . serve
 
 随 llama.cpp-mars 引擎走（SDK 升级先引擎后 Ollama）；GGML backend probe 接口稳定，
 换 SDK 重跑生成验证即可。
+
+## Feature follow-ups (2026-12-21)
+
+- **FA**: `OLLAMA_FLASH_ATTENTION=1` overrides the `Library=="CUDA"` gate in
+  `LlamaServerFlashAttention()` (backend is registered as `HPCC`). No source patch.
+- **MTP**: request `options.draft_num_predict>0` → Ollama passes `--spec-type draft-mtp`.
+  `hasMTPDraft()` checks `nextn_predict_layers` with arch-prefix auto-added by
+  `Metadata.KeyValue()` — qwen4exp GGUF detected. **Must set `num_ctx` explicitly**:
+  MTP doubles KV cache; default VRAM-derived ctx (262144) causes Load failed.
+  Verified Qwen4-35B-A3B Q4_K_M: 33.34→44.34 t/s (+33%) with num_ctx=8192.
+- **`ollama pull`**: air-gapped → `registry.ollama.ai:443 i/o timeout` (network, not port).
+  Use `ollama create` from local GGUF. Private registry: fully-qualified model names.
+- **Prebuilt package**: Release tarball `ollama-mars-v0.40.23-hpcc3.10.2.6-linux-x86_64.tar.gz`
+  (93262082 bytes, sha256 229dbb19...), extracts to `~/ollama-mars` with env.sh.
+- **README**: fixed install path `~/ollama-mars`, env-var table, no `<PREFIX>` placeholders.
+
+## 真机资源纪律（必须遵守）
+
+**测试/验证完毕后必须释放 GPU 资源**——真机是共享环境，遗留的 llama-server /
+ollama serve 进程会占用显存并导致后续任务（编译、其他会话的推理）出现队列创建
+超时（`htkwCreateQueueBlock ioctl ... timeout`）甚至挂起。
+
+标准流程：
+
+1. 查看占用：`ht-smi | tail -12`（Process 段列出 GPU 上 PID 与显存）。
+2. 按 PID 精确清理：`kill <pid>`（先 ollama serve，再 llama-server 子进程）。
+3. 复核：`ht-smi | tail -12` 应为 `no process found`。
+4. 后续需要时再按 README 的 `~/ollama-mars/bin/ollama serve` 重新拉起。
+
+**禁止** `pkill -f "ollama serve"` / `pkill -f "llama-server.*<port>"` 等模式匹配——
+ssh 自身命令行含同样字符串会被匹配，导致会话被杀（exit 255）。用 `ss -ltnp` 找
+PID 或 `ht-smi` 的 Process 段取 PID，再逐个 kill。

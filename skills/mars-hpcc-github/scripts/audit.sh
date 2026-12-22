@@ -16,6 +16,9 @@
 #           *MmaCallback*（Mma+Call）/ mmaCall / vmaCalculate*（VMA+Calc）
 #   tokenizer 词表（多语言语料，不可改动）: ocamare / macam（含 bermacam）/ macarthur
 #   二进制嵌图: 超长 base64 串中的巧合子串（按 [A-Za-z0-9+/=]{60,} 行级过滤）
+# GPU 型号误报（上游图像格式/布局记号，非 GPU 型号）:
+#   NVCV_*（CV-CUDA 上游）图像格式宏实参 X000/X128 等通道格式码（NVCV_DETAIL_MAKE_* /
+#   NVCV_IMAGE_FORMAT_* / NVCV_DATA_TYPE_* / MAKE_PIX_TYPE 行）与 swizzle 记号示例行
 # GPU 型号标识（2026-12-21 修订）:
 #   X 系型号（X201/X203/X204 等）——全仓禁止（含 AGENTS.md/源码注释/构建脚本/仓库描述/Projects）;
 #   架构编号（htcore1000/1500/1600 等）——commit/notes/README/描述禁止，AGENTS.md/源码/构建
@@ -25,6 +28,8 @@ FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|maca
 B64_LINE='[A-Za-z0-9+/=]{60,}'
 OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\[|ATP_PASSWORD|DASHBOARD_PASSWORD|oracle_password|YourPassword123|password="secret"|assword=\$\{'
 GPU_RE="X[0-9]{3}|htcore[0-9]+"
+# GPU 型号误报过滤（行级上下文；仅排除上游图像格式/布局/数据类型记号行，真实型号命中不受影响）
+GPU_FP='NVCV_DETAIL_MAKE|NVCV_IMAGE_FORMAT|NVCV_DATA_TYPE|MAKE_PIX_TYPE|swizzle|MAKE_DATA_TYPE_ABBREV|FMT_IMAGE_PARAMS|DEF_PLANE_SWIZZLE|NVCV_PACKING'
 
 check_forbidden() {  # $1=目标（文件或目录）→ 0=干净
   local out real
@@ -43,10 +48,17 @@ check_forbidden() {  # $1=目标（文件或目录）→ 0=干净
 check_gpu() {  # $1=文件 → 0=干净
   local out
   out=$(grep -n -E "$GPU_RE" "$1" 2>/dev/null)
-  if [ -n "$out" ]; then
-    echo "$out"
+  local real
+  real=$(echo "$out" | grep -v -E "$GPU_FP")
+  if [ -n "$real" ]; then
+    echo "$real"
     echo "!! GPU 型号/架构编号命中，改泛称 \"Mars GPU\"（技术细节入 AGENTS.md）"
     return 1
+  fi
+  if [ -n "$out" ]; then
+    local n
+    n=$(echo "$out" | wc -l)
+    echo "（仅上游图像格式记号误报，已过滤 $n 行）"
   fi
   return 0
 }
@@ -135,8 +147,9 @@ else
   HITS=$((HITS + RHITS))
 
   echo "== 5. X 系 GPU 型号全树检查（全仓禁止，含 AGENTS.md/源码/构建脚本；2026-12-21 新规）=="
-  # 上游词表/测试数据中如出现 X### 类巧合串，逐条人工定性（真命中→清理后重扫）
-  XHITS=$(grep -rn -E "\bX[0-9]{3}\b" "$DIR" --exclude-dir=.git 2>/dev/null | grep -v -E "$B64_LINE" | head -20)
+  # 上游词表/测试数据中如出现 X### 类巧合串，逐条人工定性（真命中→清理后重扫）；
+  # GPU_FP 行级过滤上游图像格式/布局记号（NVCV_* 宏实参 X000/X128 等、swizzle 示例）
+  XHITS=$(grep -rn --binary-files=without-match -E "\bX[0-9]{3}\b" "$DIR" --exclude-dir=.git 2>/dev/null | grep -v -E "$B64_LINE" | grep -v -E "$GPU_FP" | head -20)
   if [ -n "$XHITS" ]; then
     echo "$XHITS"
     echo "!! X 系 GPU 型号命中（仓库元数据全位置禁止，含描述/Projects），改泛称 \"Mars GPU\" 后重扫"

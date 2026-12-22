@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-dev-overview
-description: Mars HTHPCC 软件栈总览与平台运维技能：X 系列 GPU（曦云/沐曦同源命名）的软件栈组成、驱动与 SDK 安装、/opt/hpcc 目录与环境变量、htcc 编译器、Docker/K8s/虚拟化（SRIOV/sGPU）、ht-smi/ht-report/ht-exporter/ht-diagease/htvs/Warm Reset 等工具，以及 37 份用户手册的索引与 hc→cuda 命名对照。触发词：mars-hpcc-dev-overview、HTHPCC 安装、/opt/hpcc、htcc、ht-smi、htvs、ht-diag、warm reset、mars 驱动、曦云、X201、X204、htgpu。
+description: Mars HTHPCC 软件栈总览与平台运维技能：X 系列 GPU（曦云/沐曦同源命名）的软件栈组成、驱动与 SDK 安装、/opt/hpcc 目录与环境变量、htcc 编译器、Docker/K8s/虚拟化（SRIOV/sGPU）、ht-smi/ht-report/ht-exporter/ht-diagease/htvs/Warm Reset 等工具，以及 37 份用户手册的索引与 hc→cuda 命名对照。二进制项目的 *.run 打包/安装/卸载约定（纯净安装卸载、/opt/<项目名>、前置驱动与 SDK、profile.d 环境变量）见 references/binary-package-install.md。触发词：mars-hpcc-dev-overview、HTHPCC 安装、/opt/hpcc、htcc、ht-smi、htvs、ht-diag、warm reset、mars 驱动、曦云、X201、X204、htgpu、二进制打包、run 包、安装脚本、卸载脚本、纯净安装、纯净卸载。
 ---
 
 # mars-hpcc-dev-overview —— X 系列 GPU / HTHPCC 软件栈总览与平台工具
@@ -104,6 +104,16 @@ Mars 的 GPU 软件栈名为 **HTHPCC**（HPC-Tools on High Performance Computin
   `vllm serve /models/<model> --served-model-name <name> --tensor-parallel-size 2 --trust-remote-code --max-model-len 4096 --gpu-memory-utilization 0.92 --enforce-eager --port 8000`。
   Dockerfile 与离线构建流程见真机 `/home/test/vllm-mars-image-build/context/`（bind-mount wheels，不占镜像层）。
 
+### 二进制项目打包 / 安装 / 卸载约定（`*.run` 包，适用于所有二进制分发项目）
+
+- **原则**：安装纯净（全部依赖进 `/opt/<项目名>`，不污染 `/opt/hpcc`、`/usr/local`、用户 dotfile）、卸载纯净（按 `install-manifest.txt` 逐项删除，带标记块的环境变量整体移除）、自包含（离线可装）、可审计（安装清单 + 日志）。
+- **目录**：`/opt/<项目名>/{bin,lib,include,share}` + `env.sh` + `uninstall.sh` + `install-manifest.txt` + `.installed` + `install.log`。
+- **前置依赖**：包内 `preflight.sh` 检查驱动 `/opt/htdriver`（`ht-smi`、`lsmod | grep mars`）与 SDK `/opt/hpcc`（`htcc --version`）；缺失时打印引导（先装官方驱动/SDK `.run`/`.tar.xz`）并中止，不静默跳过、不自动安装系统级组件。
+- **生命周期**：项目 `build.sh` 构建 → `pack.sh` 生成自解压 `.run`（shell + tar.xz payload，命名 `<项目>-<版本>-hpcc<SDK版本>-x86_64.run`）→ 用户下载执行安装 → `cd /opt/<项目名> && sudo ./uninstall.sh` 卸载。
+- **环境变量**：只写 `/etc/profile.d/<项目名>.sh` 一个位置，带 `# >>> <项目名>-mars ... >>>` / `# <<< ... <<<` 标记块；卸载删块（块删空则删文件），不改 `~/.bashrc`。
+- **验收**：安装后 `ldd bin/*` 无 `not found` + 最小真卡样例通过；卸载后目录/环境变量/profile.d 块零残留，重装行为一致。
+- 完整规范（pack.sh/install.sh/uninstall.sh 细节、清单格式、红线）：`references/binary-package-install.md`。
+
 ### AI 框架镜像打包分发规范（vllm-mars / sglang-mars 等通用）
 
 - **命名**：`registry.cn-shanghai.aliyuncs.com/insi-tech/<框架名>-mars:<框架版本>-<SDK版本>-torch<torch版本>-py<python版本>-<镜像OS>-<架构>`
@@ -148,3 +158,4 @@ Mars 的 GPU 软件栈名为 **HTHPCC**（HPC-Tools on High Performance Computin
 | HpccRT 推理、训练、科学计算、VPU、FFmpeg | `mars-hpcc-dev-apps` |
 | maca→hpcc 源码迁移 | `maca2hpcc` / `maca-mars-port` |
 | 3.10.2.6 真机安装清单/版本校准 | `references/host-calibration-3.10.2.6.md` |
+| 二进制项目 `*.run` 打包 / 安装 / 卸载约定（纯净安装卸载、驱动与 SDK 前置检查、/opt/<项目名>、profile.d 环境变量） | `references/binary-package-install.md` |

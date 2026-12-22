@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（53 个，2026-12-20）
+## 技能清单（65 个，2026-12-22）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -63,6 +63,18 @@
 | `mars-hpcc-lmcache` | lmcache-mars |
 | `mars-hpcc-mooncake` | mooncake-mars |
 | `mars-hpcc-pynvml` | pynvml-mars |
+| `mars-hpcc-bitsandbytes` | bitsandbytes-mars |
+| `mars-hpcc-ollama` | ollama-mars |
+| `mars-hpcc-onnxruntime` | onnxruntime-mars |
+| `mars-hpcc-triton-server` | triton-inference-server-mars |
+| `mars-hpcc-tvm-ffi` | tvm-ffi-mars |
+| `mars-hpcc-llvm` | llvm-mars（三版本线） |
+| `mars-hpcc-sageattention` | sageattention-mars |
+| `mars-hpcc-spargeattention` | spargeattn-mars |
+| `mars-hpcc-cv-cuda` | cv-cuda-mars |
+| `mars-hpcc-deepjit` | deepjit-mars |
+| `mars-hpcc-transformer-engine` | transformer-engine-mars |
+| `mars-hpcc-cuda-samples` | cuda-samples-mars |
 
 ### 平台开发知识库（mars-hpcc-dev-*，Mars X201 / HTHPCC 3.10.2.6 真机校准）
 

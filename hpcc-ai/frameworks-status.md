@@ -144,3 +144,25 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - cuda-samples-mars / mars-samples 仓库已建但无 tag（示例整理中，暂留 Features）。
 
 ** Projects 跟踪**：8 仓看板与三个跟踪 issue 按 §11.5 ensure+seed 初始化（见各仓 Projects）。
+
+## 7. 12-22 盘点批次（3 新仓 + cuda-samples 升级 + 新版本线）
+
+> 盘点来源：每日盘点 SOP（org 仓库/tag/Release 实况核查，2026-12-22）；维护技能已建（见 skills/）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| cv-cuda-mars | v0.7.0-beta | 上游 CUDA 源码直移 + cu-bridge 编译链适配（纯 CUDA 工程 cmake 构建首个案例）；htcc_coord_compat.h 坐标分量兼容头；全局 PIC + LTO 关；链接 --no-as-needed -lruntime_cu -lhccompiler -lhpcc_mathlib_host；warp 32-lane 子组语义实证保持（上游 warp 代码免重写）；厂商 Python 套件 469/472 对拍 | mars-hpcc-cv-cuda |
+| deepjit-mars | v0.1.0 – v0.1.9 | header-only C++20 JIT 后端 + BF16 GEMM 生产路径（单 shared 缓冲 + 寄存器双缓冲，4096³ 115.2 TFLOPS）+ 注意力实验 kernel；kernel 名契约 extern "C"（tag==函数名）；async copy stride 缺陷实证（仅 PAD=0 正确）；PAD 偶数约束 | mars-hpcc-deepjit |
+| transformer-engine-mars | v2.22 | Python API 契约层（评估+定界交付：C++ 核心 ~105K LOC 依赖链死路）；Linear/LayerNorm/RMSNorm torch 原语数值等价；FP8 家族诚实硬件门控（CC=(8,0) 天然判不可用，与上游门控契约一致）；torch._scaled_mm 软件 FP8 路径实证；真卡 24/24 | mars-hpcc-transformer-engine |
+| cuda-samples-mars | 11.6 / 12.8 / 13.2 / main（× 原样/适配两态，8 tag / 8 Release） | 逐 case 编译与真机运行覆盖测试，覆盖率报告入各分支 README；适配五原则（warp 64-lane/头文件守卫顺序/SDK 声明缺口/内联 PTX 替换/链接标志）；harness 四阶段测试工具 | mars-hpcc-cuda-samples |
+
+**新版本线（存量仓）**：
+- deep-ep-mars v1.1.0（第 2 个 tag/Release）；
+- deep-gemm-mars v0.5.1；
+- （sglang-mars v1.0.0 已在 12-21 批次登记，本次核实 tag/Release 在位）。
+
+**登记修正（12-22）**：
+- cuda-samples-mars 从 Features「无 tag，示例整理中」升级为 Release 登记（8 tag / 8 Release 就位，
+  README 新增「样例与验证」层）；
+- skills/README 清单同步 65 个（补 12-21 批次漏登的 8 个技能）；
+- 全部 49 个 -mars 仓描述合规扫描零违规；49 仓看板全覆盖（org 共 54 看板）。

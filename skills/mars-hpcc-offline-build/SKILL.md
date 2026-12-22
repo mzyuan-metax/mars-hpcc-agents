@@ -57,9 +57,38 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - `scripts/build_offline.sh` —— 构建脚本模板（环境 + make kernel + setup.py）
 - `scripts/test_flash_attn.py` —— 真卡功能测试模板（前向/causal/反向/bf16 vs 参考）
 - `scripts/watch_build.sh` —— 构建完成监视器（轮询远程日志，完成即退）
+- `scripts/gpu-run.sh` + `references/gpu-run-scheduler.md` —— 真 GPU 测试排队机制（按卡数调度：1 卡任务并行 2 个 / 2 卡任务独占串行 / 超时防假死 / 编译并行；含部署与 DSH 超时配合）
 
 ## 凭据与安全（重要）
 
 本技能供**本地使用**（`~/.dsh/skills/`，不随任何仓库推送）。离线机 host/user/password 用环境变量 `RH`/`RU`/`RP` 注入（默认指向已知离线真卡机，见 `AGENTS.md`）。
 
 **严禁**把离线机 IP/密码/内网路径写进任何项目或仓库的 `AGENTS.md`、README、会被 git 提交/推送的文件——那些会随仓库泄露。运维知识只留在本技能（本地）里。
+## 真机 GPU 测试排队机制（共享机多会话并发，强制）
+
+WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必须按卡数排队（编译可并行）：
+
+- `-g 1` 任务最多并行 2 个（2 卡机）；`-g 2` 任务独占串行，等前序任务结束。
+- CPU 上限自动分档：脚本扫到编译进程（cmake/ninja/make/htcc/gcc…）→ 保守档 GPU 50%（1卡32核/2卡64核）、CPU 50%；无编译 → 高档 GPU 90%（1卡57核/2卡114核）、CPU 85%（`-g 0` 纯 CPU 任务，不占 GPU 令牌）。`systemd-run --user --scope -p CPUQuota` 硬限制，防止测试自旋打满 CPU 让 sshd 拿不到时间片。
+- 每个 GPU 任务用 `timeout` 包裹（`-t <秒>`），超时 kill 进程组并释放令牌——防止假死占卡（GPU 0% + CPU 100% 自旋是典型症状）。
+- 用 `~/gpu-run.sh`（`scripts/gpu-run.sh` 部署）统一入口，`flock` 保护卡数状态；SSH 断开也可归还令牌。
+- DSH 侧配合：长测试用 `nohup setsid ... &` 后台化 + 轮询，或把 shell 工具超时提到 300s+，避免 60s 默认超时触发重试、重复下发任务。
+- 完整规则、调用模板与验证记录：`references/gpu-run-scheduler.md`。
+
+## 真机 GPU 测试周期闭环（强制，所有项目适用）
+
+真机是共享资源。任何"部署服务 → 占用 GPU → 测试 → 结束"的周期必须完整闭环，
+**测试完毕必须释放 GPU 资源**：
+
+1. **部署前**：`ht-smi | tail -12` 查 GPU 占用；目标卡有外部负载时避免同卡测试
+   （队列创建可能无限超时挂起：`htkwCreateQueueBlock ioctl ... timeout`）。
+2. **部署**：按项目口径启动服务（ollama serve / llama-server / vllm 等）。
+3. **测试**：完成验证门禁。
+4. **释放（强制）**：`ht-smi` Process 段列出 PID → 按 PID 逐个 `kill` → 复核
+   `ht-smi | tail -12` 为 `no process found` 且相关进程数为 0。
+5. **下次再拉起**：不依赖遗留进程。
+
+**禁止** `pkill -f` 模式匹配（ssh 自身命令行会被匹配导致会话 exit 255）——
+用 `ht-smi` Process 段或 `ss -ltnp` 取 PID 后精确 kill。
+
+工作区级规则见 `/home/yuanmingzhuo/dsh-space/AGENTS.md`（会话自动加载）。

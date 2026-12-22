@@ -96,6 +96,12 @@ cp -a <技能名> ~/.dsh/skills/
 
 ## 9. 更新记录
 
+- **2026-12-22（二）**：每日盘点批次——新增 4 个维护技能（cv-cuda/deepjit/
+  transformer-engine/cuda-samples，技能总数 65）；README Release 表收录 3 新仓
+  （cv-cuda-mars/deepjit-mars/transformer-engine-mars）并新增「样例与验证」层
+  （cuda-samples-mars 从 Features 升级，8 tag / 8 Release 就位）；deep-ep 1.1.0 /
+  deep-gemm 0.5.1 新版本线登记；skills/README 清单同步 65 个（补 12-21 批次漏登 8 个）；
+  frameworks-status 追加 §7 批次记录。
 - **2026-12-21（二）**：技能迭代批次——新增 8 个维护技能（bitsandbytes/ollama/onnxruntime/
   triton-server/tvm-ffi/llvm/sageattention/spargeattention，技能总数 61）；README Release 表
   按层收录 8 新仓、Features 清理已发布项；frameworks-status 追加 §6 批次记录；

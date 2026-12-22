@@ -6,8 +6,9 @@ description: 将上游 llama.cpp 移植为 llama.cpp-mars(Mars HTHPCC 栈,Mars X
 # mars-hpcc-llamacpp —— llama.cpp → llama.cpp-mars 移植
 
 把上游 llama.cpp 移植到 Mars HTHPCC 软件栈(沐曦 Mars X201,`/opt/hpcc` + `htcc`),
-以 `mzyuan-metax/llama.cpp-mars` 仓库 + `v1.X.Y` tag/Release 发布。首个落地版本:
-**v1.2.0**(Qwen4-35B-A3B 端到端验证通过)。
+以 `mzyuan-metax/llama.cpp-mars` 仓库 + `v1.X.Y` tag/Release 发布。版本线:
+**v1.2.0**（main 分支，Qwen4-35B-A3B 端到端验证通过）→ **v1.2.0.1**（版本分支，引擎基线
+b13494/commit 22089e2，单卡解码 +23%，tag v1.2.0.1+hpcc3.10.2.6）。
 
 与其他技能的分工:
 
@@ -23,7 +24,7 @@ description: 将上游 llama.cpp 移植为 llama.cpp-mars(Mars HTHPCC 栈,Mars X
 | 项 | 约定 |
 |---|---|
 | 仓库 | https://github.com/mzyuan-metax/llama.cpp-mars(公开) |
-| 分支 | `main` = 当前上游版本线(现 v1.2.0);升级开 `v1.X.Y` 分支 |
+| 分支 | `main` = 上游版本线(v1.2.0);引擎基线升级开版本分支(现 `v1.2.0.1` = b13494),tag `<ver>+hpcc<SDK>` |
 | 提交形态 | 孤儿分支 + 单提交,信息 `llama.cpp X.Y.Z`,作者 `pytorch-mars <dev@pytorch-mars.org>` |
 | Tag/Release | `v1.X.Y`(与上游 tag 同名);Release 附基线 commit、补丁说明、构建方法、测试数据、已知限制。**tag 随内容更新随迁**(`git tag -f` + push,Release 按 tag 自动跟随;graphs 启用实例:tag 移 a856ad6→52289e5,tarball 附件同 tag 替换) |
 | 版本后缀 | 打包产物(如有)用 `+hpcc3.10.2.6`(SDK 版本口径,同 torch/vllm-mars) |
@@ -47,7 +48,7 @@ description: 将上游 llama.cpp 移植为 llama.cpp-mars(Mars HTHPCC 栈,Mars X
 3. 编译期伪装 CDNA3(`vendors/hpcc.h`:`__CUDA_ARCH__` 重定义 1300),运行期
    `ggml_cuda_init` 置 `cc = GGML_CUDA_CC_CDNA3`、`smpbo = sharedMemPerBlockOptin`。
 
-补丁 9 文件 / 309 行(只动 `ggml/`),原件在仓库 `mars/llama.cpp-hpcc-shim.patch`:
+补丁 v1.2.0 = 9 文件 / 309 行;v1.2.0.1(b13494 基线)= 9 文件 / 334 行(只动 `ggml/`),原件在仓库 `mars/llama.cpp-hpcc-shim.patch`:
 `vendors/hpcc.h`(新增,内建映射:mfma→`__builtin_htc_mma_*`、sdot4→软件 `__dp4a` 等)、
 `vendors/hpcc_include/hip/hip_cooperative_groups.h`(转发 cu-bridge)、`ggml-cuda.h`、
 `common.cuh`、`common-reduce.cuh`、`common-math.cuh`、`internal-ops.cu`、`mma.cuh`、`ggml-cuda.cu`。
@@ -115,6 +116,21 @@ configure 关键项:
    GitHub 推送用 HTTPS(credential store),SSH key 对 github 时好时坏。
 10. **GitHub API 删仓库 403**("Must have admin rights" 但 perms.admin=true,OAuth app 限制):
     删仓库只能网页端手动;建组织仓库/Release 用 token 正常。
+11. **b13494 `-no-cnv` 仅限 completion 示例**:llama-cli 脚本化单轮生成改用 `-st`/`--single-turn`
+    (上游把 `-no-cnv/--no-conversation` 的 set_examples 收窄到 LLAMA_EXAMPLE_COMPLETION);
+    v1.2.0 时代的 `-no-cnv` 门禁命令在 b13494 上报 "invalid argument"。
+12. **多卡 AllReduce 传输由 `GGML_CUDA_ALLREDUCE` 环境变量控制**(nccl/internal/none;Linux
+    默认先试 nccl,失败打 GGML_LOG_WARN "falling back to internal")。确认传输路径:tensor
+    split 带 `-v` 跑,grep nccl/hccl/falling back;无 fallback 警告 = NCCL 路径生效。
+13. **shim 补丁再生成必须含新文件**:`git diff` 不含补丁新建的 untracked 文件(hpcc.h、
+    hpcc_include/ 转发头)——先 `git add -A -- ggml/` 再 `git diff --cached`;不变量验证 =
+    pristine 归档 + 补丁前向 == 树(逐字节),不能只 `git apply -R --check`(只验可逆不验完整)。
+14. **e2e 对拍要过滤 stdout 装饰行**:llama-cli stdout 含进度 spinner 帧与计时行,逐字节对拍
+    前先剔除只比生成内容;多卡 tensor split 贪心可在尾部近平错 token 分歧(浮点形状效应,
+    良性,长前缀一致即非缺陷)。
+15. **共享真机调度**:GPU 任务先排队等空闲(`ht-smi` Process 段 no process),严禁抢卡(可致
+    队列创建无限挂起甚至主机 watchdog/RCU 事件);CPU 密集任务限核降优先级
+    (`taskset -c 0-7 nice -n 10`、编译调低 `-j`)。详见工作区 AGENTS.md。
 
 ## 模型量化管线(以 Qwen4-35B-A3B 为例,真机实测)
 

@@ -31,7 +31,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ## AI 框架
 
-### Release（2026-12-21）
+### Release（2026-12-22）
 
 #### 推理服务层
 
@@ -41,7 +41,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 / 0.5.21 / 0.5.23 / 1.0.0 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [sglang-omni-mars](https://github.com/mzyuan-metax/sglang-omni-mars) | SGLang-Omni 多阶段 omni/语音/TTS 运行时 | 0.3.0 | [mars-hpcc-sglang-omni](skills/mars-hpcc-sglang-omni/) |
-| [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | DeepEP MoE 专家并行通信库 | 1.0.0 | [mars-hpcc-deep-ep](skills/mars-hpcc-deep-ep/) |
+| [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | DeepEP MoE 专家并行通信库 | 1.0.0 / 1.1.0 | [mars-hpcc-deep-ep](skills/mars-hpcc-deep-ep/) |
 | [lmcache-mars](https://github.com/mzyuan-metax/lmcache-mars) | LMCache KV cache 管理层 | 0.5.4 | [mars-hpcc-lmcache](skills/mars-hpcc-lmcache/) |
 | [mooncake-mars](https://github.com/mzyuan-metax/mooncake-mars) | Mooncake Transfer Engine KVCache 传输引擎 | 0.3.12 | [mars-hpcc-mooncake](skills/mars-hpcc-mooncake/) |
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
@@ -59,6 +59,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | GPU 管理库绑定（NVML 兼容，清洁室适配） | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | ggml 张量库（shim 方案） | 1.3.0 | [mars-hpcc-ggml](skills/mars-hpcc-ggml/) |
 | [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | ONNX Runtime 推理运行时（HPCC EP 契约面） | 1.12.0 | [mars-hpcc-onnxruntime](skills/mars-hpcc-onnxruntime/) |
+| [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | Transformer Engine（Python API 契约层，FP8 硬件门控） | 2.22 | [mars-hpcc-transformer-engine](skills/mars-hpcc-transformer-engine/) |
 
 #### 算子与内核库层
 
@@ -81,11 +82,13 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | xFormers 算子库 | 0.0.22 | [mars-hpcc-xformers](skills/mars-hpcc-xformers/) |
 | [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | FlashInfer LLM 推理内核库 | 0.2.6 | [mars-hpcc-flashinfer](skills/mars-hpcc-flashinfer/) |
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | HSTU 注意力算子（hcTriton 重写） | 1.0 | [mars-hpcc-hstu-attn](skills/mars-hpcc-hstu-attn/) |
-| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
+| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 / 0.5.1 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
 | [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | bitsandbytes k-bit 量化库（LLM.int8/8-bit 优化器/NF4） | 0.45.2 | [mars-hpcc-bitsandbytes](skills/mars-hpcc-bitsandbytes/) |
 | [sageattention-mars](https://github.com/mzyuan-metax/sageattention-mars) | SageAttention 量化注意力（QK INT8 + PV FP8/FP16） | 2.0.1 | [mars-hpcc-sageattention](skills/mars-hpcc-sageattention/) |
 | [spargeattn-mars](https://github.com/mzyuan-metax/spargeattn-mars) | SpargeAttention 块稀疏量化注意力 | 2.0.1 | [mars-hpcc-spargeattention](skills/mars-hpcc-spargeattention/) |
+| [cv-cuda-mars](https://github.com/mzyuan-metax/cv-cuda-mars) | CV-CUDA GPU 加速计算机视觉算子库 | 0.7.0-beta | [mars-hpcc-cv-cuda](skills/mars-hpcc-cv-cuda/) |
+| [deepjit-mars](https://github.com/mzyuan-metax/deepjit-mars) | DeepJIT JIT kernel 编译 + BF16 GEMM 生产路径 | 0.1.0 – 0.1.9 | [mars-hpcc-deepjit](skills/mars-hpcc-deepjit/) |
 
 #### 编译器与 Kernel DSL 层
 
@@ -103,20 +106,25 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 | —（仓库 AGENTS.md） |
+| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
+
+#### 样例与验证
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（8 分支 = 4 版本 × 两态，覆盖率报告） | 11.6 / 12.8 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
 
 ### Features
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
 | DiffSynth-Studio-mars | DiffSynth-Studio 扩散框架（零源码修改） | 更新中（移植树完成，仓库未建） |
-| cuda-samples-mars | CUDA samples 移植（示例集） | 仓库已建（无 tag，示例整理中） |
 
 ## 目录结构
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（61 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（65 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |
