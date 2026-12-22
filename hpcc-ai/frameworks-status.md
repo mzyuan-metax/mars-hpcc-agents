@@ -119,9 +119,11 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
    fa3-port（源码移植轨，厂商 wheel 为蓝图）、qwen_sparse_attn（排队立项评估）。
 4. **vllm 0.30 线**：已收尾（分支重推 3af142a + 生成循环 e2e 通过）；
    剩余 = GitHub Release、0.32 是否同修、镜像重建重推（本地无镜像、离线 tar 缺失）。
-5. **发布遗留缺口**：sglang 补 Release 对象、causal-conv1d/fast-hadamard 补 wheel 附件。
+5. **发布遗留缺口**：~~sglang 补 Release 对象~~ ✅ 12-22 核实已在位（v0.5.14 Release
+   附件 sha256 与本地 wheel 逐字节一致）；causal-conv1d/fast-hadamard 补 wheel 附件（待核）。
 6. **镜像依赖重建**：按 MARS_SOURCE_REBUILD_LIST 波次推进（41 包，18 个需上游重建）。
-7. **pytorch-mars**：P2 清理提交本地 `790de7d4` 待推送决策；**2.15 版本线已启动**（见 iteration-status.md）。
+7. **pytorch-mars**：~~P2 清理提交待推送~~ ✅ 12-22 已进远端（`c03c838a` cherry-pick
+   至孤儿分支 tip，fast-forward；详见 iteration-status.md §4.5）；**2.15 版本线已启动**。
 ## 6. 12-21 新发布批次（8 仓 + 登记修正）
 
 > 盘点来源：org 仓库/tag/Release 实况核查（2026-12-21）；维护技能已建（见 skills/）。

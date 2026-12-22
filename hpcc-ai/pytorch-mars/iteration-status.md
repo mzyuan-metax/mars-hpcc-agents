@@ -70,8 +70,13 @@ G4 三签(12-16/17) → G5 发布。2.13 发布后追加 CI 清理 + README 改�
   （`31a77fc9`），MetaX 2.13 适配层三方合并 + hpcc 命名替换 + 工具链适配；
   同日补完分布式（传统 ProcessGroupNCCL + hccl 5/5，功能 27/27）。
   发布记录 `team/release/release-record-2.15.md`。
-- **P2 清理提交**：`790de7d4`（分支 2.13，fix: P2×5 迁移遗留清理）——12-19 fetch 核实
-  **未推送**（origin/2.13 = `aee8b1e0` CI 清理提交，P2 修复在本地领先）。
+- **P2 清理提交**：`790de7d4`（fix: P2×5 迁移遗留清理）——**12-22 已进远端**：
+  12-19 17:56 origin/2.13 被重写为孤儿单提交 `f61d968b`「Port PyTorch to Mars HTHPCC」
+  （tag `2.13.0-mars3.10.2.6`；P2 未带入）；12-22 在孤儿 tip 上 cherry-pick P2 →
+  `c03c838a`，fast-forward 推送（无 force，tag/Release 不动）。P2 触及 7 文件在
+  孤儿树与 2.13.1 树（`d210ab63`，12-20 4D H2D 修复发布）均逐字节一致，零冲突；
+  推送前红线审计零命中（禁串/GPU 型号/版本号模式）。本地旧历史分支（…aee8b1e0 →
+  790de7d4 → cdc356159）保留于 dsh-space-torch/pytorch-mars 未动。
 - **2.15 远端核实（12-19）**：分支 HEAD `41e5e8ed`（README 重写 + 分布式启用 + CI 清理）、
   tag `2.15.0-mars3.10.2.6` 在远端——发布链完整。
 
@@ -79,7 +84,7 @@ G4 三签(12-16/17) → G5 发布。2.13 发布后追加 CI 清理 + README 改�
 
 1. **文档化功能缺口**（用户已裁决接收）：AsyncMM（sm90 TMA/hccl 原语缺失）、
    GroupMM bf16 fast path、RowwiseScaledMM/ScaledGroupMM fp8×fp8、2.0 MHA-BLAS 符号缺口。
-2. **P2×5 清理提交推送**：`790de7d4` 推送决策（P2 修复已完成并验证，未推送）。
+2. ~~**P2×5 清理提交推送**~~：✅ 已完成（12-22，`c03c838a` 进 origin/2.13，见 §4.5）。
 3. 远端默认分支 HEAD→2.10 是否改 main/2.13（仓库设置，待决策）。
 4. 版本升级移植（如 2.16+/新 SDK）：按 iteration-history.md 的 S1~S7 三方合并法执行
    （2.15 先例：官方 tag 基线 + 上一版适配层三方合并 + plumbing 建树发布）。
