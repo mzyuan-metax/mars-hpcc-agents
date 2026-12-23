@@ -118,7 +118,8 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   （本地技能库先行迭代，本仓补登记）。
 - **2026-12-23（三）**：双仓库发布建立（§9）——GitHub + Gitee 镜像同步范围与工具
   （sync-gitee.sh 并入 mars-hpcc-github 技能 §12）；Gitee 侧只同步代码/tag/Release，
-  项目管理不镜像；本仓已添加 gitee remote。
+  项目管理不镜像；本仓 Gitee 镜像已建成（mzyuan-metax 组织、公开、描述同 GitHub About）
+  并完成首推（main + v0.1.0，SHA 与 GitHub 一致）。
 - **2026-12-22（二）**：每日盘点批次——新增 4 个维护技能（cv-cuda/deepjit/
   transformer-engine/cuda-samples，技能总数 65）；README Release 表收录 3 新仓
   （cv-cuda-mars/deepjit-mars/transformer-engine-mars）并新增「样例与验证」层
