@@ -10,7 +10,7 @@
 ````markdown
 # <repo-name>
 
-## 概述
+## 1. 概述
 
 <参考是做什么的、解决什么问题——取材对应开源仓库（上游 README 定位段）；
 上游没有的，根据项目作用生成。2–4 句。>
@@ -27,7 +27,7 @@
 > 版本线与发布标识（含 SDK 版本）见 [AGENTS.md](AGENTS.md) 与 tags；本节只记上游版本，
 > README 全文不出现 SDK 版本号（SKILL.md §5.2）。
 
-## 特性
+## 2. 特性
 
 **支持**：
 - <支持项逐条：功能/算子/格式/模型/接口，与上游能力对齐的写明版本范围>
@@ -35,7 +35,7 @@
 **不支持 / 已知限制**：
 - <不支持项与限制逐条（简列；细节在 AGENTS.md 与 mars/reports/ 清单）>
 
-## 功能
+## 3. 功能
 
 <核心功能/使用场景逐条>
 
@@ -50,18 +50,22 @@
 | 服务 API 接口 | <N/M> | [service-api-coverage.md](mars/reports/service-api-coverage.md) |
 | Web 界面 | <N/M> | [web-coverage.md](mars/reports/web-coverage.md) |
 
-> 不支持项与原因（硬件门控/编译器缺口/上游未实现/有意裁剪等）见各清单文件。
+> 不涉及的类别不列行；涉及类别的「覆盖率」列须写**具体结论**（覆盖率/支持率，如 N/M 或百分比），不写空话。不支持项与原因（硬件门控/编译器缺口/上游未实现/有意裁剪等）见各清单文件。
 
-## 提示词
+## 4. 提示词
 
-复制以下提示词给 AI agent，完成环境检测 → 下载源码 → 编译 → 安装 → 运行 Demo（完整版见 [mars/PROMPT.md](mars/PROMPT.md)）：
+复制以下提示词给 AI agent（完整版与约束见 [mars/PROMPT.md](mars/PROMPT.md)）：
 
 ```text
-<可复制提示词（精简版）：检测分支运行环境（驱动/SDK/GPU 在位）→ 下载本仓源码 →
-编译（核心编译命令引用）→ 安装（安装命令引用）→ 运行 Demo（demo 命令引用，若有）>
+在 Mars HTHPCC 真机环境安装并验证 <项目>，按序执行、每步报告结果、失败即止：
+1. 检测运行环境：<GPU 驱动 / SDK 在位检查>；
+2. 下载源码：<git clone / 源码获取>；
+3. 编译：<核心编译命令>；
+4. 安装：<安装命令>；
+5. 运行 Demo 并验证：<demo 启动与验证命令>。
 ```
 
-## 编译
+## 5. 编译
 
 前置条件：<一句级前置（依赖与环境要求见下方 Requirements 节；完整环境与包装目录在 AGENTS.md）>
 
@@ -71,7 +75,7 @@
 
 完整构建环境、依赖与实机注意事项见 [AGENTS.md](AGENTS.md)。
 
-## 验证
+## 6. 验证
 
 ```bash
 <测试命令>
@@ -79,7 +83,7 @@
 
 测试条件：<硬件（Mars GPU）/环境/数据条件；逐项测试数据在 AGENTS.md，覆盖率清单在 mars/reports/>
 
-## 运行（Demo）
+## 7. 运行（Demo）
 
 ```bash
 <部署/运行命令>
@@ -89,7 +93,7 @@
 - 模型：<支持/验证过的模型>
 - 算子性能：<性能概要；算子专项见 [OPS.md](OPS.md)（如有）>
 
-## Requirements
+## 8. Requirements
 
 **硬件**：Mars GPU（<显存/数量要求，若有>）。
 
@@ -113,7 +117,7 @@
 依赖文件：Python 项目 [mars/requirements.txt](mars/requirements.txt)；C++/混合项目
 [mars/DEPS.md](mars/DEPS.md)（按项目类型保留其一）。
 
-## Release 情况
+## 9. Release 情况
 
 各版本以 tag 发布，预编译 wheel 见附件；见 [Releases](../../releases) 页。
 许可与引用：见 [LICENSE](LICENSE)（<上游许可证>）；若对您的研究有帮助，请引用原始工作
