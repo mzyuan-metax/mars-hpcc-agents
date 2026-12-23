@@ -1,7 +1,7 @@
 #!/bin/bash
 # 推送前红线审计（规则见 mars-hpcc-github SKILL.md §0）。
 # 用法:
-#   bash audit.sh <repo目录>          # 全树审计: 禁串 + CI 文件 + 运维信息 + X系型号全树 + README GPU 型号
+#   bash audit.sh <repo目录>          # 全树审计: 禁串 + CI 文件 + 运维信息 + X系型号全树 + README GPU 型号 + README SDK 版本号
 #   bash audit.sh --text <文件>       # commit message / release notes 正文审计:
 #                                     #   禁串 + GPU 型号 + 版本号模式
 #   bash audit.sh --desc <repo名>     # 远端仓库描述回读审计（org=mzyuan-metax）:
@@ -16,6 +16,8 @@
 #           *MmaCallback*（Mma+Call）/ mmaCall / vmaCalculate*（VMA+Calc）
 #   tokenizer 词表（多语言语料，不可改动）: ocamare / macam（含 bermacam）/ macarthur
 #   二进制嵌图: 超长 base64 串中的巧合子串（按 [A-Za-z0-9+/=]{60,} 行级过滤）
+#   组织名豁免: mzyuan-metax（§0.7 默认 org，git clone URL / org 引用必然包含；
+#           系用户自有公开 org 名，非厂商泄露——与 --desc 模式 ORG=mzyuan-metax 一致）
 # GPU 型号误报（上游图像格式/布局记号，非 GPU 型号）:
 #   NVCV_*（CV-CUDA 上游）图像格式宏实参 X000/X128 等通道格式码（NVCV_DETAIL_MAKE_* /
 #   NVCV_IMAGE_FORMAT_* / NVCV_DATA_TYPE_* / MAKE_PIX_TYPE 行）与 swizzle 记号示例行
@@ -24,7 +26,7 @@
 #   架构编号（htcore1000/1500/1600 等）——commit/notes/README/描述禁止，AGENTS.md/源码/构建
 #   资料可保留（编译所需技术口径）。一律泛称 "Mars GPU"。
 
-FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|SchemaCalculate|amacare|macam|macarthur|macau|vmacache"
+FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|SchemaCalculate|amacare|macam|macarthur|macau|vmacache|mzyuan-metax"
 B64_LINE='[A-Za-z0-9+/=]{60,}'
 OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\[|ATP_PASSWORD|DASHBOARD_PASSWORD|oracle_password|YourPassword123|password="secret"|assword=\$\{'
 GPU_RE="X[0-9]{3}|htcore[0-9]+"
@@ -142,7 +144,7 @@ else
   while IFS= read -r f; do
     check_gpu "$f" && continue
     RHITS=1
-  done < <(find "$DIR" -maxdepth 2 -iname "README*.md" 2>/dev/null)
+  done < <(find "$DIR" -maxdepth 2 -iname "README*.md" ! -name "*.orig.md" 2>/dev/null)
   [ "$RHITS" -eq 0 ] && echo "无命中"
   HITS=$((HITS + RHITS))
 
@@ -156,6 +158,32 @@ else
     HITS=$((HITS + 1))
   else
     echo "无命中"
+  fi
+
+  echo "== 6. README SDK 版本号检查（公共变量，README 禁；2026-12-23 新规，≥约束豁免）=="
+  # SDK 版本在文档中的主要载体：mars 版本标识（-hpcc<SDK版本>）与 "SDK <版本号>"；
+  # 「版本」小节表中的上游版本号（如 2.6.3）允许，不在本检查范围。
+  # 例外（§5.2 修订）：① 最低版本约束 "HTHPCC SDK ≥ X.Y.Z" / "至少/最低 X.Y.Z" 允许——
+  #   项目兼容性门槛，非构建环境快照（≥/>/至少/最低 豁免）；
+  #   ② 具体包文件名允许——安装说明需具体可复制包名，.run/.tar.gz/.whl 等包名中
+  #     SDK 版本保留（hpcc 版本 + 包扩展名连续 token 豁免）。
+  # AGENTS.md / mars/ 允许出现 SDK 版本号（仓内唯一载体，SKILL.md §3/§5.2）。
+  SDKHITS=0
+  while IFS= read -r f; do
+    H=$(grep -n -i -E "hpcc[0-9]+\.[0-9]+|SDK[^A-Za-z]{0,4}[0-9]+\.[0-9]+\.[0-9]+" "$f" 2>/dev/null \
+        | grep -v -i -E "(≥|>=|>|至少|最低|minimum)[^0-9A-Za-z]{0,3}[0-9]+\.[0-9]" \
+        | grep -v -E "hpcc[0-9][0-9.]*[-_A-Za-z0-9]*\.(run|tar\.gz|tgz|whl|zip|deb|rpm|txz)")
+    if [ -n "$H" ]; then
+      echo "$f:"
+      echo "$H"
+      SDKHITS=1
+    fi
+  done < <(find "$DIR" -maxdepth 2 -iname "README*.md" ! -name "*.orig.md" 2>/dev/null)
+  if [ "$SDKHITS" -eq 0 ]; then
+    echo "无命中"
+  else
+    echo "!! README 命中 SDK 版本号（公共变量、环境级信息）——移至 AGENTS.md §1 / wheel 版本段 / Release 后重扫；最低约束请写 HTHPCC SDK ≥ X.Y.Z"
+    HITS=$((HITS + 1))
   fi
 
   echo

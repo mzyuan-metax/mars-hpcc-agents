@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板且不含 GPU 型号、默认 org=mzyuan-metax）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 七节规范（概述/特性/编译/验证/运行/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制）、GitHub Projects 维护规范（每仓一看板承载项目进展与待做清单：版本状态/已知问题/待执行计划三个跟踪 issue，任何写入动作必须回写 Projects，agents 读取清单干活，读开放写走项目写权限）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布、Projects 维护、项目进展、待做清单、进展看板、回写 Projects、待执行计划。
+description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板且不含 GPU 型号、默认 org=mzyuan-metax）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 十节规范（概述含版本小节/特性/功能/提示词/编译/验证/运行Demo/Requirements/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱，README 禁 SDK 版本号但允许 HTHPCC SDK ≥ X.Y.Z 最低约束）、移植测试报告五类覆盖规范（算子/函数API/命令行参数/服务API接口/Web界面，项目有什么测什么，覆盖率总结入 README 功能节、支持/不支持清单含原因单独存 mars/reports/、测试代码入 mars/tests/ 可复现）、项目目录结构规范（源码原始结构 + README 备份 + AGENTS.md + mars/ 统一目录存放测试报告/测试代码/插件代码/脚本/提示词）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制，移植测试细节均存于此，仓内唯一 SDK 版本/mars 版本标识载体）、GitHub Projects 维护规范（每仓一看板承载项目进展与待做清单：版本状态/已知问题/待执行计划三个跟踪 issue，任何写入动作必须回写 Projects，agents 读取清单干活，读开放写走项目写权限）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布、Projects 维护、项目进展、待做清单、进展看板、回写 Projects、待执行计划。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -34,8 +34,10 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
      mars 版本标识（§3）、wheel 文件名**承载。
    - **专有名词含数字不算版本号**：项目/模型/架构名（`FlashAttention-2`、`Qwen3.5`、`htcore1000`）
      是名词不是版本标识，允许出现。
-   - README / AGENTS.md 正文**可以**记录版本线信息（含 mars 版本标识）——本条只约束
-     commit 与 release notes。
+   - AGENTS.md 正文**可以**记录版本线信息（含 mars 版本标识）；**README 不得出现 SDK 版本
+     号与 mars 版本标识**——SDK 版本是公共变量（环境级信息，随构建环境变化，不属项目私有），
+     由 AGENTS.md §1 / wheel 版本段 / Release 附件承载（§3、§5.2，2026-12-23 新增）；
+     本条只约束 commit 与 release notes。
 3. **零 CI**：推送前移除 `.github/`（workflows / actions / dependabot / ISSUE 模板 / CODEOWNERS）、
    `.gitlab-ci.yml`、`azure-pipelines.yml`、`.travis.yml`、`.ci/` 等；
    `git push origin --delete dependabot/*` 清已有分支（防 dependabot 噪音 + 上游 CI 必失败白耗额度）。
@@ -61,8 +63,10 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 
 ## 0A. 一句话速记
 
-> 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；一切写入回写 Projects
-> （版本状态 / 已知问题 / 待执行计划），读开放、写走项目写权限。
+> 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；README 十节且禁 SDK 版本号
+> （HTHPCC SDK ≥ X.Y.Z 最低约束除外）；
+> 移植测试五类覆盖（有什么测什么，清单入 mars/reports/、测试代码入 mars/tests/ 可复现）；
+> 移植文件统一 mars/ 目录；一切写入回写 Projects（版本状态 / 已知问题 / 待执行计划）。
 
 ## 1. git commit 规则（最严——单行、极简）
 
@@ -148,14 +152,14 @@ Port <Project> to Mars HTHPCC
 | `-hpcc` | 固定字面量 | 目标栈标识（对外口径） |
 | SDK 版本 | hpcc SDK 版本号（现 `3.10.2.6`） | 随构建所用 SDK |
 
-**应用位置**：
+**应用位置**（2026-12-23 修订：**README 不再是应用位置**——标识含 SDK 版本号，
+README 禁 SDK 版本号（§5.2，SDK 版本属公共变量））：
 
-1. **README**：引言「版本线」处记录 mars 版本标识（模板见 `references/templates.md` §1）。
-2. **AGENTS.md**：§1 仓库概述的「目标栈/版本」条目记录同一标识。
-3. **wheel 本地版本段**（PEP 440 local segment）：`<pkg>-<框架版本>+<框架名称><框架版本>-hpcc<SDK版本>`，
+1. **AGENTS.md** §1 仓库概述「目标栈/版本」条目（**仓内唯一载体**，模板见 `references/templates.md` §2）。
+2. **wheel 本地版本段**（PEP 440 local segment）：`<pkg>-<框架版本>+<框架名称><框架版本>-hpcc<SDK版本>`，
    如 `torch-2.15.0+torch2.15-hpcc3.10.2.6-...whl`。**新产物一律新标识**；旧标识
    （`+mars<SDK>`、`+hpcc<SDK>.torch<torch_ver>`、`+<SDK>.torch<ver>` 等散式）只存量保留、不回填。
-4. **Release 附件说明/台账**：以同一标识指代该次发布（Release 标题仍按 §2 用 tag）。
+3. **Release 附件说明/台账**：以同一标识指代该次发布（Release 标题仍按 §2 用 tag）。
 
 **边界**：mars 版本标识属「版本承载层」（与 tag/标题/分支/wheel 同级），**不违反**
 commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文依旧不得出现它。
@@ -188,31 +192,93 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 - 描述同样禁厂商标识（§0.1）与运维信息（§0.4）。设置用
   `PATCH /repos/{org}/{repo} {"description": ...}`，设置后回读核验。
 
-## 5. README 规则（七节规范，2026-12-19）
+## 5. README 规则（十节规范，2026-12-19 确立，2026-12-23 修订）
 
 **原则**：README 是仓库主入口文档，**尽量丰富、放重要内容**；能引用其他文件的就引用
-（如算子相关可新建 `OPS.md`，README 引用之）；**约束、条件、过程描述放 AGENTS.md**（§6）。
+（如算子相关可新建 `OPS.md`，README 引用之）；**约束、条件、过程描述放 AGENTS.md**（§6）；
+**测试细节（覆盖率清单、逐项数据）放 AGENTS.md / `mars/reports/`**（§5A）。
 
-### 5.1 结构（七节）
+### 5.1 结构（十节，顺序固定）
 
 1. **概述**：描述参考是做什么的——可取材对应开源仓库（上游 README 定位段），
-   上游没有的根据项目作用生成。带上游源链接 + 许可证 + **mars 版本标识（§3，README 唯一版本信息位）**。
-2. **特性**：列举**支持项与不支持项**；**分支要对应版本特性**（分支 | 版本 | 特性要点 表）。
-3. **编译**：编译命令、前置条件（核心命令 + 一句前置；完整环境细节在 AGENTS.md）。
-4. **验证**：测试命令、测试条件（硬件/环境/数据条件；测试数据与逐项结果在 AGENTS.md）。
-5. **运行**：部署命令、Demo 案例、模型、算子性能（算子相关可新建 `OPS.md` 并引用）。
-6. **Release 情况**：tag + 预编译 wheel 附件说明、Releases 页链接；许可与引用（LICENSE + 上游 bibtex 可留）在此带一句。
-7. **免责声明**（置底、固定文案逐字见 `references/templates.md` §1，
-   **含联系邮箱 labelnet@foxmail.com**；措辞不得增删改）。
+   上游没有的根据项目作用生成。带上游源链接 + 许可证 + **版本小节**
+   （分支 | 版本 | 特性要点 表——自原「特性」节移入并更名；版本列只记上游版本，
+   **不含 SDK 版本号**，§5.2）。
+2. **特性**：列举**支持项与不支持项**（逐条；支持项与上游能力对齐的写明版本范围；
+   细节清单见 AGENTS.md 与 `mars/reports/` 覆盖率清单）。
+3. **功能**：功能能力（核心功能/使用场景，逐条）+ **测试覆盖情况**——项目涉及的
+   五类覆盖（§5A）在本节总结覆盖率（每类一句或小表），支持/不支持清单引用
+   `mars/reports/` 清单文件；逐项数据与方法在 AGENTS.md。
+4. **提示词**：**可复制提示词**——覆盖检测分支运行环境、下载源码、编译源码、
+   安装项目、运行 Demo（若有）；完整提示词放 `mars/PROMPT.md`（类似技能的结构化
+   文档，但**不命名"技能"**），本节放精简可复制入口。
+5. **编译**：编译命令、前置条件（核心命令 + 一句前置；完整环境细节在 AGENTS.md）。
+   依赖与环境要求统一见 **Requirements 节**（第 8 节），此处不重复。
+6. **验证**：测试命令、测试条件（硬件/环境/数据条件；测试数据与逐项结果在 AGENTS.md）。
+7. **运行（Demo）**：部署命令、Demo 案例、模型、算子性能（算子相关可新建 `OPS.md` 并引用）。
+   **安装说明用具体包名**（`.run`/`.tar.gz` 文件名含 SDK 版本，照留——安装命令须可复制，§5.2 例外②）。
+8. **Requirements**（置于 Release 之上，2026-12-23 确立）——硬件/软件/依赖要求统一在此：
+   - **硬件**：Mars GPU（泛称，§0.6）等；
+   - **软件门槛**：HTHPCC SDK 最低版本约束，写作 `HTHPCC SDK ≥ X.Y.Z`（§5.2 例外形式）；
+     驱动等前置；
+   - **关键依赖紧凑表**（框架/主要库 + 版本；Python/SDK 等样板行不默认列出）；
+     **依赖项为 mars-hpcc 生态项目（`mzyuan-metax/*-mars` 兄弟仓库）时：依赖名写仓库名并加
+     超链接（指向该仓库 GitHub，如 `[ggml-mars](https://github.com/mzyuan-metax/ggml-mars)`），
+     版本只记上游版本、不带 SDK 标识**（不出现 `-hpcc<SDK>` / `+hpcc<SDK>` 后缀——§5.2 红线
+     在兄弟仓库依赖上的直接体现）；
+   - 指向依赖文件（`mars/requirements.txt` 或 `mars/DEPS.md`，§6A.6）与安装脚本
+     `mars/scripts/install_deps.sh`；完整精确版本锁定在依赖文件。
+9. **Release 情况**：tag + 预编译 wheel 附件说明、Releases 页链接；许可与引用（LICENSE + 上游 bibtex 可留）在此带一句。
+10. **免责声明**（置底、固定文案逐字见 `references/templates.md` §1，
+    **含联系邮箱 labelnet@foxmail.com**；措辞不得增删改）。
 
 ### 5.2 禁止事项（README）
 
 - ✗ 厂商标识（红线）；✗ 内网 IP/路径/凭据/运维细节；✗ CI 徽章/工作流引用；
 - ✗ GPU 型号/架构编号（`X201` / `htcore1000` 等 → 泛称 "Mars GPU"，§0.6）；
+- ✗ **SDK 版本号与 mars 版本标识**（2026-12-23 新增红线：SDK 版本是公共变量、环境级
+  信息，随构建环境变化 → **描述性版本声明**由 AGENTS.md §1 / wheel 版本段 / Release 附件
+  承载，§0.2/§3；`audit.sh` 检查 #6）。**例外（2026-12-23 修订，允许出现）**：
+  ① 最低版本约束 `HTHPCC SDK ≥ X.Y.Z`（项目兼容性门槛）；
+  ② **具体软件包 / `.run` 包文件名**——安装说明需具体、可复制的包名，包名中 SDK 版本保留
+  （如 `llamacpp-mars-v1.2.0-hpcc3.10.2.6-x86_64.run`，§5.1.7）；
+  ③ **依赖模块版本号**——依赖文件 `mars/DEPS.md` / `requirements.txt` 中依赖模块版本保留
+  SDK 版本（§6A.6；mars/ 允许 SDK，§6A.5）。
+  `audit.sh` 检查 #6 对 ① 约束形式与 ② 包文件名（hpcc 版本 + 包扩展名连续 token）豁免。
+  **分工**：README 依赖表的 mars 兄弟仓库引用用「仓库名 + 超链接 + 上游版本」（无 SDK，便于
+  阅读）；精确 SDK 版本由 DEPS.md 与安装包名承载（②③）。
 - ✗ 环境变量全量 export 块、编译踩坑说明、逐项测试数据、wheel 大小表（→ AGENTS.md / 专项文档）；
-- ✗ 版本号堆砌（仅 §5.1.1 一处 mars 版本标识，其余指向 tag/AGENTS.md）。
+- ✗ 版本号堆砌（仅「版本」小节表中的上游版本可出现，其余指向 tag/AGENTS.md）。
 
 模板见 `references/templates.md` §1。
+
+## 5A. 移植测试报告规范（五类覆盖，2026-12-23 确立）
+
+**原则：项目有什么测什么**——移植项目只测其涉及的覆盖类别（如只涉及算子与函数
+API，就只测这两类）；每类产出测试报告：**覆盖率总结入 README「功能」节，
+支持/不支持清单单独存储**（`mars/reports/`），逐项数据与方法入 AGENTS.md。
+
+| # | 覆盖类别 | 适用场景 | 清单文件 |
+|---|---|---|---|
+| 1 | 算子 | 项目实现 GPU/CPU 算子 | `mars/reports/ops-coverage.md` |
+| 2 | 函数 API | 项目对外暴露函数/接口 API | `mars/reports/api-coverage.md` |
+| 3 | 命令行参数 | 项目有 CLI 可执行/入口 | `mars/reports/cli-coverage.md` |
+| 4 | 服务 API 接口 | 项目为服务（HTTP/RPC 等） | `mars/reports/service-api-coverage.md` |
+| 5 | Web 界面 | 项目有 Web UI | `mars/reports/web-coverage.md` |
+
+**清单文件要求**（每类）：
+
+- 支持清单：逐条（名称 + 一句话说明 + 验证方式/结果）；
+- 不支持清单：逐条（名称 + **不支持原因**：硬件门控/编译器缺口/上游未实现/
+  有意裁剪等——原因必须具体，不得写"未知"）；
+- 覆盖率 = 支持数 /（支持 + 不支持）总数，文件头部标注；README「功能」节
+  总结须与清单一致。
+
+**测试代码**：入项目 `mars/tests/`，**可复现**（一键运行；依赖与运行条件注明在
+文件头或 AGENTS.md）；真卡实测数据同步到 AGENTS.md §6 验证状态。
+
+**与既有技能的关系**：真卡验证流程/工具链见 `mars-hpcc-offline-build`；
+算子级对拍验证（test-backend-ops 等）见对应项目技能。
 
 ## 6. AGENTS.md 规则（重要事项的标准载体）
 
@@ -234,6 +300,45 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 
 **内容红线**：不含厂商源码细节与厂商标识；不含运维凭据/IP/密码；取证结论（厂商 wheel 缺陷等）
 一律入台账 + 本文件。模板见 `references/templates.md` §2。
+
+**2026-12-23 补充**：移植测试项目细节（五类覆盖率清单、逐项测试数据、测试方法与
+复现步骤）一律存本文件或本文件引用的文档（`mars/reports/` 清单、`mars/tests/` 测试代码）；
+本文件是仓内 **mars 版本标识 / SDK 版本号（§3/§5.2）的唯一载体**——README 禁 SDK 版本号。
+§6 验证状态下增设「测试覆盖明细」小节，引用 `mars/reports/` 清单与 `mars/tests/` 复现入口。
+
+## 6A. 项目目录结构规范（2026-12-23 确立）
+
+1. **源码原始结构**：移植仓库目录遵循上游源码原始结构，只增加下列文件，不重组源码树。
+2. **README.md**：仓库主入口（十节，§5）；**上游若有 README.md 则备份保留**
+   （建议 `mars/README.orig.md`），不得直接覆盖丢失。
+3. **AGENTS.md**：功能不变（§6，重要事项标准载体）；**移植测试等项目细节均存这里**
+   （README.md 不含细节）。
+4. **`mars/` 统一目录**：移植新增的全部项目文件存放于此——
+
+   ```
+   mars/
+   ├── PROMPT.md        # 完整提示词（README「提示词」节入口；类似技能的结构化文档，不命名"技能"）
+   ├── requirements.txt # Python 项目依赖文件（精确版本，单一事实源；C++/混合项目改用 DEPS.md）
+   ├── DEPS.md          # C++/混合项目依赖清单（依赖+版本+说明表；与 requirements.txt 按项目类型二选一）
+   ├── reports/         # 测试报告与五类覆盖率清单（ops/api/cli/service-api/web-coverage.md，§5A）
+   ├── tests/           # 测试代码（入仓、可复现，§5A）
+   ├── plugins/         # 插件代码（不直接改项目源码的扩展实现）
+   └── scripts/         # 脚本：install_deps.sh（依赖安装，离线感知）、pack.sh 等 .run 打包/发布脚本（第 6、7 条）、构建/测试/验证/工具链包装
+   ```
+
+5. **红线不变**：以上文件均不含厂商标识 / GPU 型号 / 运维信息；
+   **README 禁 SDK 版本号**（§5.2），AGENTS.md 与 `mars/` 可含。
+6. **依赖文件与安装脚本（2026-12-23 确立）**：依赖及精确版本以 `mars/requirements.txt`
+   （Python）或 `mars/DEPS.md`（C++/混合）为**单一事实源**，**依赖模块版本号保留 SDK 版本**
+   （§5.2 例外③；mars/ 允许 SDK，§6A.5）；**上游已有的依赖清单
+   （requirements.txt / setup.py / CMakeLists / package.json）保留在原位**（源码原始结构），
+   `mars/` 内只放本项目新增的。依赖安装脚本 `mars/scripts/install_deps.sh`（离线感知：
+   真卡机 `pip install --no-index --find-links <wheelhouse>`）。README「Requirements」节放关键依赖
+   紧凑表 + 指向依赖文件与安装脚本（§5.1.8）。
+7. **.run 打包/发布脚本归入 `mars/scripts/`（2026-12-23 确立）**：涉及发 `.run` 二进制包的
+   `pack.sh`（打包）、构建脚本等一律放 `mars/scripts/`；`.run` 包结构、前置依赖检查
+   （驱动 `/opt/htdriver` + SDK `/opt/hpcc`）、纯净安装/卸载约定见 `mars-hpcc-dev-overview`
+   技能 `references/binary-package-install.md`。
 
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
@@ -263,12 +368,22 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] README 零 GPU 型号编号（X201/htcore1000 等 → "Mars GPU"；audit.sh 有专项检查）
 - [ ] **X 系 GPU 型号全树零出现**（X201/X203/X204 等，含 AGENTS.md/源码注释/构建脚本；audit.sh 专项检查）
 - [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
-- [ ] **mars 版本标识就位**：README 版本线 + AGENTS.md §1 + 新 wheel 本地版本段（§3）
+- [ ] **mars 版本标识就位**：AGENTS.md §1 + 新 wheel 本地版本段 + Release 附件（§3；**README 不含**——README 禁 SDK 版本号，§5.2）
 - [ ] 仓库名称=`<开源仓库名称>-mars`、org=`mzyuan-metax`（§4.1）；仓库描述=固定模板（§4.2，**无 GPU 型号**）
 - [ ] **发布后描述回读门禁**：`bash $S/scripts/audit.sh --desc <repo>` 通过（§9.17）
-- [ ] README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明；免责声明含联系邮箱、
-      固定文案置底），约束/条件/过程描述在 AGENTS.md（专项内容如 OPS.md 已建并引用）
-- [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位）
+- [ ] README 十节齐（概述含版本小节/特性/功能/提示词/编译/验证/运行(Demo)/Requirements/Release情况/免责声明；
+      免责声明含联系邮箱、固定文案置底），约束/条件/过程描述在 AGENTS.md（专项内容如 OPS.md 已建并引用）
+- [ ] **README 零 SDK 版本号**（公共变量、环境级信息 → AGENTS.md §1 / wheel 版本段 / Release；
+      audit.sh 专项检查，§5.2）
+- [ ] **测试报告就位**（§5A）：项目涉及类别才测；覆盖率总结入 README「功能」节，支持/不支持清单
+      （含原因）入 `mars/reports/`，测试代码入 `mars/tests/` 且可复现
+- [ ] **目录结构就位**（§6A）：源码原始结构 + README.md（上游 README 已备份）+ AGENTS.md +
+      `mars/` 目录（PROMPT.md / requirements.txt·DEPS.md / reports / tests / plugins / scripts）
+- [ ] **依赖文件 + 安装脚本就位**（§6A.6）：Python `mars/requirements.txt` / C++·混合 `mars/DEPS.md`
+      （精确版本，单一事实源；上游清单保留原位）+ `mars/scripts/install_deps.sh`（离线感知）；
+      README「Requirements」节关键依赖紧凑表 + 指向依赖文件
+- [ ] **.run 打包/发布脚本在 `mars/scripts/`**（§6A.7：pack.sh 等；binary-package-install 规范）
+- [ ] AGENTS.md 八节齐（重要事项/踩坑/验证数据/已知限制在位；测试覆盖明细引用 mars/reports/）
 - [ ] CI/治理文件已清（`.github/` 等），dependabot 分支已删
 - [ ] 无运维信息（IP/密码/内网路径/凭据）
 - [ ] tag 与上游同名、force 重打；Release 正文从简；附件上传成功且大小核对

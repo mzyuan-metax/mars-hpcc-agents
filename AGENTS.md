@@ -96,6 +96,9 @@ cp -a <技能名> ~/.dsh/skills/
 
 ## 9. 更新记录
 
+- **2026-12-23（三）**：技能镜像登记 12-23 迭代批次——README SDK 版本号红线（§5.2 修订）、
+  五类移植测试覆盖（§5A）、mars/ 目录结构规范（§6A）、audit 检查 #6 等
+  （本地技能库先行迭代，本仓补登记）。
 - **2026-12-22（二）**：每日盘点批次——新增 4 个维护技能（cv-cuda/deepjit/
   transformer-engine/cuda-samples，技能总数 65）；README Release 表收录 3 新仓
   （cv-cuda-mars/deepjit-mars/transformer-engine-mars）并新增「样例与验证」层

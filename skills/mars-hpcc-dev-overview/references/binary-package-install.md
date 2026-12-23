@@ -24,7 +24,7 @@
 └── .installed                         # 安装标记（版本、时间、SDK 版本）
 ```
 
-- 生活周期：`build.sh`（构建）→ `pack.sh`（打包 .run）→ `<包>.run`（用户下载执行）→ `uninstall.sh`（用户进入安装目录执行）。
+- 生活周期：`build.sh`（构建）→ `pack.sh`（打包 .run）→ `<包>.run`（用户下载执行）→ `uninstall.sh`（用户进入安装目录执行）。**`pack.sh` 等打包/发布脚本归入项目 `mars/scripts/`**（仓库目录结构规范见 `mars-hpcc-github` §6A.7）。
 - 环境变量**只允许**通过 `env.sh` 提供，格式必须带标记块（见第五节），便于纯净卸载。
 
 ## 三、安装前置依赖：驱动（/opt/htdriver）与 SDK（/opt/hpcc）
@@ -39,7 +39,7 @@
   - SDK：提示先安装 `hpcc-sdk-<型号>-x.x.x.x-deb-x86_64.tar.xz` 解压后的 `hthpcc-sdk-install.sh`。
 - 引导不是自动安装：驱动/SDK 属系统级组件，必须由使用者按官方流程显式安装后再运行本包。
 
-## 四、打包脚本（pack.sh，项目侧）
+## 四、打包脚本（pack.sh，项目侧，脚本放 `mars/scripts/`）
 
 1. 产物收拢：把构建产物 + 运行所需第三方依赖（`ldd` 扫描并复制非系统库到 `lib/`）收进临时 staging 目录，按第二节布局。
 2. 生成 `env.sh`、`uninstall.sh`、`install-manifest.txt` 模板、`.installed` 模板（版本从项目 VERSION 文件读取）。

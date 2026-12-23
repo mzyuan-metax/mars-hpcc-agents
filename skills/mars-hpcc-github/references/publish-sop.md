@@ -7,11 +7,11 @@
 ## 0. 前置门禁（全部通过才允许推送）
 
 1. `bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh <repo目录>` —— 禁串（子串级、
-   大小写不敏感）+ CI 文件检查 + **X 系 GPU 型号全树检查** + README GPU 型号检查；
+   大小写不敏感）+ CI 文件检查 + **X 系 GPU 型号全树检查** + README GPU 型号检查 + README SDK 版本号检查；
    命中逐条人工定性（误报清单见脚本内注释）。
 2. commit message / release notes 正文零版本号、零 GPU 型号标识复核（见 SKILL.md §0.2 / §0.6）；
    文本审计：`bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh --text <信息文件>`。
-3. README 七节齐（概述/特性/编译/验证/运行/Release情况/免责声明，Disclaimer 含联系邮箱置底）、AGENTS.md 八节在位、专项文档（如 OPS.md）已引用（见 references/templates.md）。
+3. README 十节齐（概述含版本小节/特性/功能/提示词/编译/验证/运行(Demo)/Requirements/Release情况/免责声明，Disclaimer 含联系邮箱置底）、AGENTS.md 八节在位、移植测试报告五类覆盖就位（`mars/reports/` 清单 + `mars/tests/` 可复现测试代码，SKILL.md §5A）、`mars/` 目录在位（§6A）、专项文档（如 OPS.md）已引用（见 references/templates.md）；README 零 SDK 版本号（HTHPCC SDK ≥ X.Y.Z 最低约束除外，§5.2）。
 4. 运维信息复核：`grep -rn "RH=\|RU=\|RP=\|password\|sshpass" <repo>` 类自查 + 人工过一遍。
 5. 仓库描述使用新模板（`<名称> on Mars HTHPCC Platform`，**无 GPU 型号**，SKILL.md §4.2 /
    templates.md §5）；org 默认 `mzyuan-metax`（§0.7）。

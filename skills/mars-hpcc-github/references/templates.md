@@ -1,10 +1,11 @@
 # templates.md —— README / AGENTS.md / commit / Release notes 模板
 
-> 配套 SKILL.md §1–§6。所有模板默认满足总铁律：零厂商标识、零运维信息；
-> commit 与 release notes 正文额外满足**零版本号、零 GPU 型号标识**（SKILL.md §0.2/§0.6）。
+> 配套 SKILL.md §1–§6A。所有模板默认满足总铁律：零厂商标识、零运维信息；
+> commit 与 release notes 正文额外满足**零版本号、零 GPU 型号标识**（SKILL.md §0.2/§0.6）；
+> **README 额外禁 SDK 版本号/mars 版本标识**（§5.2，2026-12-23）。
 > 仓库描述（About）模板见 §5（2026-12-21 修订：**不含 GPU 型号**）。
 
-## 1. README.md 模板（七节规范，2026-12-19）
+## 1. README.md 模板（十节规范，2026-12-19 确立，2026-12-23 修订）
 
 ````markdown
 # <repo-name>
@@ -15,8 +16,16 @@
 上游没有的，根据项目作用生成。2–4 句。>
 
 > 上游源：[<org>/<repo>](https://github.com/<org>/<repo>)（<许可证>）。
-> **Mars 版本**：`<框架名称><框架版本>-hpcc<SDK版本>`（如 `torch2.15-hpcc3.10.2.6`）——
-> 本仓发布版本标识；其余版本线信息见 tags 与 [AGENTS.md](AGENTS.md)。
+
+### 版本
+
+| 分支 | 版本 | 特性要点 |
+|---|---|---|
+| `main` | <上游版本> | <当前版本线特性> |
+| `<版本分支>` | <上游版本> | <该分支特性> |
+
+> 版本线与发布标识（含 SDK 版本）见 [AGENTS.md](AGENTS.md) 与 tags；本节只记上游版本，
+> README 全文不出现 SDK 版本号（SKILL.md §5.2）。
 
 ## 特性
 
@@ -24,18 +33,36 @@
 - <支持项逐条：功能/算子/格式/模型/接口，与上游能力对齐的写明版本范围>
 
 **不支持 / 已知限制**：
-- <不支持项与限制逐条（简列；细节在 AGENTS.md）>
+- <不支持项与限制逐条（简列；细节在 AGENTS.md 与 mars/reports/ 清单）>
 
-**分支与版本特性**：
+## 功能
 
-| 分支 | 版本 | 特性要点 |
+<核心功能/使用场景逐条>
+
+**测试覆盖**（项目有什么测什么；只保留项目涉及的类别行）：
+
+| 覆盖类别 | 覆盖率 | 清单 |
 |---|---|---|
-| `main` | <上游版本> | <当前版本线特性> |
-| `<版本分支>` | <上游版本> | <该分支特性> |
+| 算子 | <N/M> | [ops-coverage.md](mars/reports/ops-coverage.md) |
+| 函数 API | <N/M> | [api-coverage.md](mars/reports/api-coverage.md) |
+| 命令行参数 | <N/M> | [cli-coverage.md](mars/reports/cli-coverage.md) |
+| 服务 API 接口 | <N/M> | [service-api-coverage.md](mars/reports/service-api-coverage.md) |
+| Web 界面 | <N/M> | [web-coverage.md](mars/reports/web-coverage.md) |
+
+> 不支持项与原因（硬件门控/编译器缺口/上游未实现/有意裁剪等）见各清单文件。
+
+## 提示词
+
+复制以下提示词给 AI agent，完成环境检测 → 下载源码 → 编译 → 安装 → 运行 Demo（完整版见 [mars/PROMPT.md](mars/PROMPT.md)）：
+
+```text
+<可复制提示词（精简版）：检测分支运行环境（驱动/SDK/GPU 在位）→ 下载本仓源码 →
+编译（核心编译命令引用）→ 安装（安装命令引用）→ 运行 Demo（demo 命令引用，若有）>
+```
 
 ## 编译
 
-前置条件：<一句级前置（SDK/工具链/依赖概述；完整环境与包装目录在 AGENTS.md）>
+前置条件：<一句级前置（依赖与环境要求见下方 Requirements 节；完整环境与包装目录在 AGENTS.md）>
 
 ```bash
 <核心编译命令，最短可跑路径>
@@ -49,9 +76,9 @@
 <测试命令>
 ```
 
-测试条件：<硬件（Mars GPU）/环境/数据条件；逐项测试数据在 AGENTS.md>
+测试条件：<硬件（Mars GPU）/环境/数据条件；逐项测试数据在 AGENTS.md，覆盖率清单在 mars/reports/>
 
-## 运行
+## 运行（Demo）
 
 ```bash
 <部署/运行命令>
@@ -60,6 +87,30 @@
 - Demo 案例：<demo 运行方式/示例命令>
 - 模型：<支持/验证过的模型>
 - 算子性能：<性能概要；算子专项见 [OPS.md](OPS.md)（如有）>
+
+## Requirements
+
+**硬件**：Mars GPU（<显存/数量要求，若有>）。
+
+**软件门槛**：HTHPCC SDK ≥ <X.Y.Z>（最低版本约束；确切构建版本见 [AGENTS.md](AGENTS.md)）；<驱动等前置，若有>。
+
+**关键依赖**（完整精确版本见依赖文件，安装见 `mars/scripts/install_deps.sh`）：
+
+| 依赖 | 版本 | 说明 |
+|---|---|---|
+| <框架，如 torch> | <版本> | <用途> |
+| [<依赖的 mars 项目仓库名>](https://github.com/mzyuan-metax/<repo>) | <上游版本，不带 SDK 标识> | <用途> |
+| <主要库> | <版本> | <用途> |
+
+> Python/SDK 等样板行不默认列出；SDK 版本仅以 `HTHPCC SDK ≥ X.Y.Z` 门槛形式出现（§5.2）。
+> mars-hpcc 生态依赖（`mzyuan-metax/*-mars` 兄弟仓库）：依赖名 = **仓库名 + 超链接**
+> （指向该仓库 GitHub），版本只记上游版本、**不带 SDK 标识**（无 `-hpcc<SDK>` / `+hpcc<SDK>` 后缀）。
+> 例：`[ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | 1.3.0 | 张量后端`。
+> 精确 SDK 版本由依赖文件与安装包名承载：DEPS.md 中依赖模块版本保留 SDK 版本号（§5.2 例外③），
+> 安装说明用具体 `.run`/`.tar.gz` 包名（文件名含 SDK 版本，照留，§5.2 例外②）。
+
+依赖文件：Python 项目 [mars/requirements.txt](mars/requirements.txt)；C++/混合项目
+[mars/DEPS.md](mars/DEPS.md)（按项目类型保留其一）。
 
 ## Release 情况
 
@@ -77,12 +128,14 @@ The code in this repository is adapted from upstream open-source projects for re
 > **免责条款为固定文案**（置 README 最末，**含联系邮箱 labelnet@foxmail.com**）：
 > 措辞不得增删改、不得移除；已核验不含厂商标识/GPU 型号/版本号，不违反总铁律。
 
-**专项文档引用**：算子相关内容可新建 `OPS.md`（算子清单/性能/使用），README「运行」节引用之；
-其余专项（部署、调优）同理拆文档，由 AGENTS.md 汇总索引。
+**专项文档引用**：算子相关内容可新建 `OPS.md`（算子清单/性能/使用），README「运行（Demo）」节引用之；
+其余专项（部署、调优）同理拆文档，由 AGENTS.md 汇总索引。测试覆盖率清单单独存 `mars/reports/`
+（SKILL.md §5A），完整提示词存 `mars/PROMPT.md`（README「提示词」节入口）。
 
 **仍属 AGENTS.md / 专项文档（不写进 README）**：环境变量全量 export 块、编译踩坑说明、
 逐项测试数据、wheel 大小表、内网/SDK 内部路径、CI 徽章/工作流引用、厂商标识、
-GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、多处版本号堆砌。
+GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、**SDK 版本号与 mars 版本标识**
+（2026-12-23 新增红线，§5.2——README 禁；版本号堆砌，仅「版本」小节上游版本可出现）。
 
 ## 2. AGENTS.md 模板（八节骨架）
 
@@ -127,6 +180,8 @@ GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、多处版
 ## 6. 验证状态（真卡已完成）
 
 - ✅ <迁移/编译/测试逐项结论，含关键数字>
+- **测试覆盖明细**：五类覆盖率清单见 `mars/reports/`（ops/api/cli/service-api/web-coverage.md，
+  不支持项须注明原因）；测试代码见 `mars/tests/`（可复现）；覆盖率总结同步至 README「功能」节。
 
 ## 7. 已知限制 / 边界
 

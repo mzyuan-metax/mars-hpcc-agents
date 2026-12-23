@@ -16,7 +16,7 @@ description: 构建与发布 Mars HTHPCC AI 推理 Docker 镜像（vllm-mars / v
 | `mars-hpcc-offline-build` | 上游：air-gapped 机**编译项目源码**（无 docker）；本技能用其**预编译产物**打镜像 |
 | `mars-hpcc-vllm` / `mars-hpcc-sglang` / `mars-hpcc-llamacpp` / `mars-hpcc-vllm-omni` | 上游：各框架**源码移植**；本技能打包其产物 |
 | `mars-hpcc-hcoplib` / `mars-hpcc-triton` / `mars-hpcc-torch` | 上游：算子库 / 编译器 / torch 的 wheel 来源 |
-| `mars-hpcc-github` | 仓库 GitHub 侧规范（README 七节 / AGENTS / 红线审计） |
+| `mars-hpcc-github` | 仓库 GitHub 侧规范（README 十节 / AGENTS / 红线审计） |
 | `mars-hpcc-dev-overview` | 平台运维（ht-smi / warm reset / 驱动 SDK 安装 / Docker GPU 挂载） |
 | **本技能** | **镜像打包 / 离线构建 / 验证门禁 / ACR 推送 / 真机 GPU 坑** |
 
@@ -39,7 +39,7 @@ description: 构建与发布 Mars HTHPCC AI 推理 Docker 镜像（vllm-mars / v
 
 ```
 mars-hpcc-docker/
-├── README.md / AGENTS.md      # 入口（七节规范）/ 运维手册（约束/过程/踩坑/台账）
+├── README.md / AGENTS.md      # 入口（十节规范）/ 运维手册（约束/过程/踩坑/台账）
 ├── tools/                     # 辅助：fetch_jammy_debs.py、requirements 生成、make_flashinfer_mars_compat.py
 ├── vllm-mars/                 # 每个镜像目录同构：
 ├── vllm-omni-mars/            #   Dockerfile + build.sh + README.md + AGENTS.md
@@ -194,7 +194,7 @@ DOCKER_CONFIG=<凭据目录> crane push <工作机>/x.tar <registry>/<ns>/<框�
 
 ## 9. 文档与发布规范
 
-- README 七节规范（概述/特性/编译/验证/运行/Release情况/免责声明）+ AGENTS.md 载体 +
+- README 十节规范（概述含版本小节/特性/功能/提示词/编译/验证/运行(Demo)/Requirements/Release情况/免责声明）+ AGENTS.md 载体 +
   红线（禁厂商标识 / README 禁 GPU 型号编号 / 免责声明固定文案含邮箱）——一律按
   `mars-hpcc-github` 技能执行。
 - 发布台账：根 AGENTS.md §7 + 各镜像 AGENTS.md「发布记录」（tag / 组件版本 / 验证 / digest / 日期）。
