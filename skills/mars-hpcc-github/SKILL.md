@@ -543,8 +543,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范
   （host=github.com）。token 不落命令行、不入库（§0.4）。
 - **Release 附件**：Gitee API **不支持** Release 附件上传（无 attach 端点）→ wheel 等附件需
   Gitee 网页端手动补传，脚本列出待补 tag 清单；GitHub 侧附件仍按 §2 上传。
-- **建仓 API**：`POST https://gitee.com/api/v5/user/repos`（JSON body：name / description /
-  private=false；token 走 query `access_token`），需 token 含 user_info 权限。
+- **建仓 API**：命名空间自动探测——`GET /orgs/{owner}` 有 `login` 即组织 →
+  `POST /orgs/{org}/repos`，否则个人 → `POST /user/repos`（JSON body：name / description /
+  private=false；token 走 query `access_token`），需 token 含 user_info 权限；org 建仓需
+  该 token 账号为 org 成员（mzyuan-metax 为 Gitee 组织，id 17605498，2026-12-23 实测）。
 - **Release API**：列表 `GET /repos/{owner}/{repo}/releases`、创建
   `POST /repos/{owner}/{repo}/releases`（form：access_token / tag_name / name / body）；
   两端点均实测存在（2026-12-23）。

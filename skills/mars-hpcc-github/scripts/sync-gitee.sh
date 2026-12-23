@@ -113,14 +113,27 @@ except Exception: print("")' || true)"
   fi
   [ -n "$DESC" ] || DESC="$GH_REPO on Mars HTHPCC Platform"
   echo "[gitee] 自动创建仓库: $GITEE_OWNER/$GH_REPO（描述: $DESC）"
-  export GTOKEN GITEE_REPO_NAME="$GH_REPO" GITEE_REPO_DESC="$DESC"
+  # 命名空间类型探测：org → POST /orgs/{org}/repos；个人 → POST /user/repos
+  IS_ORG=0
+  if curl -s --connect-timeout 15 "https://gitee.com/api/v5/orgs/$GITEE_OWNER" \
+     | python3 -c 'import json,sys
+try: d=json.load(sys.stdin); sys.exit(0 if d.get("login") else 1)
+except Exception: sys.exit(1)' 2>/dev/null; then
+    IS_ORG=1
+    echo "[gitee] 命名空间 $GITEE_OWNER 为组织（org endpoint）"
+  fi
+  export GTOKEN GITEE_REPO_NAME="$GH_REPO" GITEE_REPO_DESC="$DESC" GITEE_IS_ORG="$IS_ORG" GITEE_OWNER_NS="$GITEE_OWNER"
   RESP="$(python3 - <<'PYEOF'
 import json, os, sys, urllib.request, urllib.parse
 token = os.environ["GTOKEN"]
 payload = {"name": os.environ["GITEE_REPO_NAME"],
            "description": os.environ["GITEE_REPO_DESC"],
            "private": False}
-url = "https://gitee.com/api/v5/user/repos?" + urllib.parse.urlencode({"access_token": token})
+if os.environ.get("GITEE_IS_ORG") == "1":
+    base = f"https://gitee.com/api/v5/orgs/{os.environ['GITEE_OWNER_NS']}/repos"
+else:
+    base = "https://gitee.com/api/v5/user/repos"
+url = base + "?" + urllib.parse.urlencode({"access_token": token})
 req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                              headers={"Content-Type": "application/json"})
 try:
