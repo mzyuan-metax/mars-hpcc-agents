@@ -541,15 +541,17 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范
 - **凭据**：Gitee token 经环境变量 `GITEE_TOKEN` 或 git credential store
   （`protocol=https host=gitee.com`）；GitHub token 经 credential store
   （host=github.com）。token 不落命令行、不入库（§0.4）。
-- **Release 附件**：Gitee API **不支持** Release 附件上传（无 attach 端点）→ wheel 等附件需
-  Gitee 网页端手动补传，脚本列出待补 tag 清单；GitHub 侧附件仍按 §2 上传。
+- **Release 附件**：Gitee 官方 API **完整支持**上传/列表/下载/删除（2026-12-23 实测，
+  端点与约束详见 `references/gitee-release-api.md`）；单文件上限 **100MB**——超限附件
+  无法上传，默认处置为 Release 正文挂 GitHub 附件链接（Pages 等替代方案见参考文档 §4）；
+  脚本本地预检、超限跳过并列出待处置。GitHub 侧附件仍按 §2 上传。
 - **建仓 API**：命名空间自动探测——`GET /orgs/{owner}` 有 `login` 即组织 →
   `POST /orgs/{org}/repos`，否则个人 → `POST /user/repos`（JSON body：name / description /
   private=false；token 走 query `access_token`），需 token 含 user_info 权限；org 建仓需
   该 token 账号为 org 成员（mzyuan-metax 为 Gitee 组织，id 17605498，2026-12-23 实测）。
-- **Release API**：列表 `GET /repos/{owner}/{repo}/releases`、创建
-  `POST /repos/{owner}/{repo}/releases`（form：access_token / tag_name / name / body）；
-  两端点均实测存在（2026-12-23）。
+- **Release API**：完整 CRUD + 附件（列表/创建/更新/删除 + 附件上传/列表/下载/删除，
+  实测见 `references/gitee-release-api.md`）；创建 form 必填 `target_commitish`
+  （tag 对应 commit SHA）；附件上传为 multipart（`file` 字段），下载 302 重定向须跟随。
 - **强制推送**：`--force` 仅用于重写式发布，前置检查同 §9.13（forks=0、并发修改核对）。
 - **审计门禁**：`*-mars` 移植仓推送前必过 audit.sh；`mars-hpcc-agents` 资产库例外
   （含 gpu-specs / mars-metax-* 有意内容，入库门禁为 sync-sanitize.sh）。
@@ -560,8 +562,9 @@ GitHub 推送 + Release 完成后追加一步：
 
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
-bash $S/scripts/sync-gitee.sh <repo目录>        # 分支+tag+Release 一键镜像
-# 有 wheel 附件时：按脚本输出的待补清单到 Gitee 网页端手动上传
+bash $S/scripts/sync-gitee.sh <repo目录>        # 分支+tag+Release+附件(≤100MB)一键镜像
+# 超 100MB 附件：脚本列出待处置清单——按 references/gitee-release-api.md §4 处置
+#（默认策略：Release 正文挂 GitHub 附件链接）
 ```
 
 Gitee 侧**不**执行 Projects 回写（§11 仅 GitHub）。

@@ -104,8 +104,9 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    Gitee，§8 的 Projects 回写约定仅 GitHub 侧生效。
 2. **工具**：`skills/mars-hpcc-github/scripts/sync-gitee.sh [仓库目录]`——自动补
    `gitee` remote（SSH）、仓库不存在时自动创建（描述取 GitHub About）、推全部分支+tag、
-   按 tag_name 补建缺失 Release。Gitee API 不支持 Release 附件上传，附件需网页端手动
-   补传（脚本列出待补清单）。
+   按 tag_name 补建缺失 Release、同步附件（≤100MB、按名去重幂等）。Gitee 附件单文件
+   上限 100MB（官方 API 实测），超限跳过并列出待处置（处置策略见 mars-hpcc-github
+   `references/gitee-release-api.md` §4，默认 Release 正文挂 GitHub 链接）。
 3. **凭据**：Gitee token 经环境变量 `GITEE_TOKEN` 或 git credential store
    （host=gitee.com）；不落命令行、不入库（§3）。
 4. **内容规范**：与 GitHub 侧完全一致（同一份树、同一套红线）；`*-mars` 移植仓推送前
@@ -113,6 +114,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 
 ## 10. 更新记录
 
+- **2026-12-23（三）**：Gitee 发行版附件 API 调研落地——官方 API 完整支持 Release+附件
+  （100MB 上传/下载 MD5 一致、删除 204 实测），单文件上限 100MB（300MB 被拒实证）；
+  sync-gitee.sh 增附件同步（预检/去重/超限列出、--no-assets），调研结论入
+  mars-hpcc-github `references/gitee-release-api.md`。
 - **2026-12-23（三）**：技能镜像登记 12-23 迭代批次——README SDK 版本号红线（§5.2 修订）、
   五类移植测试覆盖（§5A）、mars/ 目录结构规范（§6A）、audit 检查 #6 等
   （本地技能库先行迭代，本仓补登记）。
