@@ -330,6 +330,8 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
    ├── requirements.txt # Python 项目依赖文件（精确版本，单一事实源；C++/混合项目改用 DEPS.md）
    ├── DEPS.md          # C++/混合项目依赖清单（依赖+版本+说明表；与 requirements.txt 按项目类型二选一）
    ├── reports/         # 测试报告与五类覆盖率清单（ops/api/cli/service-api/web-coverage.md，§5A）
+   ├── models/          # 【推理/训练框架】按模型子目录 models/<模型名>/（模型测试脚本+测试报告，第 8 条）
+   ├── ops/             # 【算子等库】算子测试脚本 + 算子测试报告（第 9 条）
    ├── tests/           # 测试代码（入仓、可复现，§5A）
    ├── plugins/         # 插件代码（不直接改项目源码的扩展实现）
    └── scripts/         # 脚本：install_deps.sh（依赖安装，离线感知）、pack.sh 等 .run 打包/发布脚本（第 6、7 条）、构建/测试/验证/工具链包装
@@ -348,6 +350,13 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
    `pack.sh`（打包）、构建脚本等一律放 `mars/scripts/`；`.run` 包结构、前置依赖检查
    （驱动 `/opt/htdriver` + SDK `/opt/hpcc`）、纯净安装/卸载约定见 `mars-hpcc-dev-overview`
    技能 `references/binary-package-install.md`。
+8. **推理/训练框架新增 `mars/models/<模型名>/`（2026-12-23 确立）**：模型测试脚本与
+   测试报告（每个验证过的模型一个子目录，如 `mars/models/qwen4-35b-a3b/`）；模型级验证
+   （生成对拍、性能、精度）产物均入此；README「功能」节模型验证结论可指向此处。
+9. **算子等库新增 `mars/ops/`（2026-12-23 确立）**：算子测试脚本与算子测试报告；算子级
+   验证产物入此。**按项目类型取舍**：框架用 `models/`、算子库用 `ops/`（两者皆涉及则都建）；
+   `mars/reports/`（§5A）仍是五类覆盖**总结清单**，`models/` 与 `ops/` 存放对应项目类型的
+   **明细**脚本与报告。
 
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
@@ -388,7 +397,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       （不涉及的整行不写、不留占位），涉及类别必须给覆盖率/支持率结论（禁空话）；
       支持/不支持清单（含原因）入 `mars/reports/`，测试代码入 `mars/tests/` 且可复现
 - [ ] **目录结构就位**（§6A）：源码原始结构 + README.md（上游 README 已备份）+ AGENTS.md +
-      `mars/` 目录（PROMPT.md / requirements.txt·DEPS.md / reports / tests / plugins / scripts）
+      `mars/` 目录（PROMPT.md / requirements.txt·DEPS.md / reports / models·ops / tests / plugins / scripts）
+- [ ] **项目类型专属目录就位**（§6A.8/.9）：推理/训练框架 → `mars/models/<模型名>/`（模型测试脚本+报告）；
+      算子等库 → `mars/ops/`（算子脚本+报告）；按项目类型取舍
 - [ ] **依赖文件 + 安装脚本就位**（§6A.6）：Python `mars/requirements.txt` / C++·混合 `mars/DEPS.md`
       （精确版本，单一事实源；上游清单保留原位）+ `mars/scripts/install_deps.sh`（离线感知）；
       README「Requirements」节关键依赖紧凑表 + 指向依赖文件

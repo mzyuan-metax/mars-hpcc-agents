@@ -114,6 +114,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 
 ## 10. 更新记录
 
+- **2026-12-23（三）**：每日盘点批次——新增 5 个维护技能（diffsynth/cupy/faiss/
+  flash-attn-4/rmm，技能总数 70）；README Release 表收录 5 新仓（DiffSynth 从 Features
+  升级，Features 表清空）+ flash-attn-3 HCFLASH 新代际登记（v3.0.0-hcflash/v3.1.0，
+  技能版本线条目同步）；Gitee 镜像核查 54 个 -mars 仓零缺失；frameworks-status 追加 §8
+  批次记录。
 - **2026-12-23（三）**：README「功能」节测试覆盖表述规范（用户规范）——不涉及的覆盖
   类别整行不写（不留占位）；涉及类别必须附覆盖率/支持率结论（禁空话）；
   §5.1/§5A/§0A/检查清单/README 模板同步修订。

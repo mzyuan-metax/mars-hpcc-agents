@@ -7,8 +7,8 @@ description: 将上游 llama.cpp 移植为 llama.cpp-mars(Mars HTHPCC 栈,Mars X
 
 把上游 llama.cpp 移植到 Mars HTHPCC 软件栈(沐曦 Mars X201,`/opt/hpcc` + `htcc`),
 以 `mzyuan-metax/llama.cpp-mars` 仓库 + `v1.X.Y` tag/Release 发布。版本线:
-**v1.2.0**（main 分支，Qwen4-35B-A3B 端到端验证通过）→ **v1.2.0.1**（版本分支，引擎基线
-b13494/commit 22089e2，单卡解码 +23%，tag v1.2.0.1+hpcc3.10.2.6）。
+**v1.2.0**（Qwen4-35B-A3B 端到端验证通过）→ **v1.2.0.1**（已合并入 `main`，引擎基线
+b13494/commit 22089e2，单卡解码 +23%，tag v1.2.0.1+hpcc3.10.2.6，Release 附 tarball + .run）。
 
 与其他技能的分工:
 
@@ -24,7 +24,7 @@ b13494/commit 22089e2，单卡解码 +23%，tag v1.2.0.1+hpcc3.10.2.6）。
 | 项 | 约定 |
 |---|---|
 | 仓库 | https://github.com/mzyuan-metax/llama.cpp-mars(公开) |
-| 分支 | `main` = 上游版本线(v1.2.0);引擎基线升级开版本分支(现 `v1.2.0.1` = b13494),tag `<ver>+hpcc<SDK>` |
+| 分支 | `main` = 当前主线(v1.2.0.1，引擎 b13494),引擎基线升级开版本分支,tag `<ver>+hpcc<SDK>` |
 | 提交形态 | 孤儿分支 + 单提交,信息 `llama.cpp X.Y.Z`,作者 `pytorch-mars <dev@pytorch-mars.org>` |
 | Tag/Release | `v1.X.Y`(与上游 tag 同名);Release 附基线 commit、补丁说明、构建方法、测试数据、已知限制。**tag 随内容更新随迁**(`git tag -f` + push,Release 按 tag 自动跟随;graphs 启用实例:tag 移 a856ad6→52289e5,tarball 附件同 tag 替换) |
 | 版本后缀 | 打包产物(如有)用 `+hpcc3.10.2.6`(SDK 版本口径,同 torch/vllm-mars) |

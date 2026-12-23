@@ -168,3 +168,28 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
   README 新增「样例与验证」层）；
 - skills/README 清单同步 65 个（补 12-21 批次漏登的 8 个技能）；
 - 全部 49 个 -mars 仓描述合规扫描零违规；49 仓看板全覆盖（org 共 54 看板）。
+
+## 8. 12-23 盘点批次（5 新仓 + flash-attn-3 HCFLASH 代际）
+
+> 盘点来源：每日盘点 SOP（org 仓库/tag/Release 实况核查，2026-12-23）；维护技能已建（见 skills/）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| DiffSynth-Studio-mars | v2.2.5 | 零源码修改（上游设备中立纯 PyTorch）；依赖栈对齐 + 真卡验证（SD1.5 175ms/step、Wan2.1 t2v 1.5s/step）；mars_dist_groups 插件解锁多卡 CFG 1.55x/SP 1.43x；13/13 一键复跑 | mars-hpcc-diffsynth |
+| cupy-mars | v14.3.0 / v12.0.0 | use_cuda_python=False + cu-bridge 符号改名 + SoftLink hpcc 分支 + SDK cub/thrust 移植头；26 文件最小侵入补丁；numpy 对拍 21/21、JIT 9/9；12.0 线=厂商对齐线（差距分析已交付） | mars-hpcc-cupy |
+| faiss-mars | v1.16.1 | CPU 路线零源码语义改动（dd 块 -mavx512fp16 探测剥离）；OpenBLAS 捆绑自足 wheel；官方 oracle labels 100% 全等 + 距离逐位一致；API 覆盖 100%（751/751） | mars-hpcc-faiss |
+| flash-attn-4-mars | v0.1.0 / v0.2.0 | FA4 公共 API 独立 kernel（内置 codegen CuTeDSL 风格 → htcc + hctlass/cute 16×16×16 MMA）；不路由 FA2；真卡 47/47 PASS；21.16 TFLOPS（FA2 级上限） | mars-hpcc-flash-attn-4 |
+| rmm-mars | v26.12.00 | 上游源码直移零删改 + CCCL 3.6 声明级 shim + cuda.bindings 平台替身层（随 wheel）；-DCUDA_VERSION=12020 三重作用；cu 驱动外观库 libcuda.so.1；上游 pytest 123/0、双轨 23/23 | mars-hpcc-rmm |
+
+**新版本线（存量仓）**：
+- flash-attn-3-mars：v3.0.0-hcflash + v3.1.0 —— 原生 HCFLASH 内核代际（v3.0.0 API 适配层
+  forward-only 契约镜像 → hcflash 代 ctypes 调原生 HCFLASH 内核，forward+backward、
+  dense/varlen/kvcache；v3.1.0 加纯 torch attention combine）；维护技能版本线代际条目已同步；
+
+**登记修正（12-23）**：
+- DiffSynth-Studio-mars 从 Features「仓库未建」升级为 Release 登记（v2.2.5，12-22 16:00 前
+  发布树就绪、12-23 仓库建成发布）；Features 表清空；
+- README 新增 5 仓登记：DiffSynth（主框架层）、cupy/faiss/flash-attn-4（算子与内核库层）、
+  rmm（GPU 管理与监控层）；skills/README 清单同步 70 个；
+- Gitee 镜像核查（§9 双仓库发布约定）：54 个 -mars 仓 Gitee 镜像全覆盖零缺失（另 7 个
+  非 -mars 仓在镜像内；未镜像的 20 仓为厂商侧 *-metax 与 cuda-samples-hpcc/mars-samples）。

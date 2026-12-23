@@ -31,7 +31,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ## AI 框架
 
-### Release（2026-12-22）
+### Release（2026-12-23）
 
 #### 推理服务层
 
@@ -60,13 +60,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | ggml 张量库（shim 方案） | 1.3.0 | [mars-hpcc-ggml](skills/mars-hpcc-ggml/) |
 | [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | ONNX Runtime 推理运行时（HPCC EP 契约面） | 1.12.0 | [mars-hpcc-onnxruntime](skills/mars-hpcc-onnxruntime/) |
 | [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | Transformer Engine（Python API 契约层，FP8 硬件门控） | 2.22 | [mars-hpcc-transformer-engine](skills/mars-hpcc-transformer-engine/) |
+| [DiffSynth-Studio-mars](https://github.com/mzyuan-metax/DiffSynth-Studio-mars) | DiffSynth-Studio 扩散模型推理/训练框架（零源码修改，多卡 CFG/SP 解锁） | 2.2.5 | [mars-hpcc-diffsynth](skills/mars-hpcc-diffsynth/) |
 
 #### 算子与内核库层
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
 | [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
-| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（Python API 层源码移植） | 3.0.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
+| [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（API 适配层 → 原生 HCFLASH 内核代际） | 3.0.0 / 3.0.0-hcflash / 3.1.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
 | [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | [mars-hpcc-flash-moba](skills/mars-hpcc-flash-moba/) |
@@ -89,6 +90,9 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [spargeattn-mars](https://github.com/mzyuan-metax/spargeattn-mars) | SpargeAttention 块稀疏量化注意力 | 2.0.1 | [mars-hpcc-spargeattention](skills/mars-hpcc-spargeattention/) |
 | [cv-cuda-mars](https://github.com/mzyuan-metax/cv-cuda-mars) | CV-CUDA GPU 加速计算机视觉算子库 | 0.7.0-beta | [mars-hpcc-cv-cuda](skills/mars-hpcc-cv-cuda/) |
 | [deepjit-mars](https://github.com/mzyuan-metax/deepjit-mars) | DeepJIT JIT kernel 编译 + BF16 GEMM 生产路径 | 0.1.0 – 0.1.9 | [mars-hpcc-deepjit](skills/mars-hpcc-deepjit/) |
+| [cupy-mars](https://github.com/mzyuan-metax/cupy-mars) | CuPy GPU NumPy/SciPy 库（cu-bridge SoftLink 适配，双版本线） | 14.3.0 / 12.0.0 | [mars-hpcc-cupy](skills/mars-hpcc-cupy/) |
+| [faiss-mars](https://github.com/mzyuan-metax/faiss-mars) | Faiss 相似度搜索库（CPU 路线，官方 oracle 对拍） | 1.16.1 | [mars-hpcc-faiss](skills/mars-hpcc-faiss/) |
+| [flash-attn-4-mars](https://github.com/mzyuan-metax/flash-attn-4-mars) | FlashAttention-4 独立 kernel（内置 codegen → htcc） | 0.1.0 / 0.2.0 | [mars-hpcc-flash-attn-4](skills/mars-hpcc-flash-attn-4/) |
 
 #### 编译器与 Kernel DSL 层
 
@@ -107,6 +111,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
 | [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
+| [rmm-mars](https://github.com/mzyuan-metax/rmm-mars) | RAPIDS rmm GPU 内存管理库（cuda.bindings 平台替身层） | 26.12.00 | [mars-hpcc-rmm](skills/mars-hpcc-rmm/) |
 
 #### 样例与验证
 
@@ -118,13 +123,13 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 状态 |
 |---|---|---|
-| DiffSynth-Studio-mars | DiffSynth-Studio 扩散框架（零源码修改） | 更新中（移植树完成，仓库未建） |
+| _（暂无更新中/计划中项）_ | | |
 
 ## 目录结构
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（65 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（70 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |

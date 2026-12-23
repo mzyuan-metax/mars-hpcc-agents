@@ -12,9 +12,10 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | mzyuan-metax/flash-attn-3-mars（tag v3.0.0，12-19 已发布） |
+| 仓库 | mzyuan-metax/flash-attn-3-mars（tag v3.0.0 / v3.0.0-hcflash / v3.1.0） |
 | 形态 | **纯 Python 包**（无自有编译扩展），`py3-none-any` wheel |
 | 版本线 | `3.0.0+mars<SDK版本>torch<torch版本>`（对齐厂商 wheel 命名） |
+| 版本线代际 | **v3.0.0 = API 适配层**（forward-only 契约镜像，路由 FA2 三入口——本技能正文所述形态）；**v3.0.0-hcflash / v3.1.0 = 原生 HCFLASH 内核代际**（12-23 发布：ctypes 调用 Mars SDK 原生 HCFLASH 注意力内核，forward+backward、dense/varlen/kvcache；v3.1.0 另加纯 torch attention combine + 全网格性能报告 mars/reports/VERSIONS_PERFORMANCE.md）。hcflash 代际的构建/验证细节以仓库 README/AGENTS.md 为准 |
 | 工作树 | dsh-space `fa3-port-work/flash-attn3-mars/`（wheel 在 fa3-port-wheels/） |
 
 ## 依赖关系
