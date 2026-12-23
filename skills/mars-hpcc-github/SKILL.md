@@ -66,7 +66,8 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 > 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；README 十节且禁 SDK 版本号
 > （HTHPCC SDK ≥ X.Y.Z 最低约束除外）；
 > 移植测试五类覆盖（有什么测什么，清单入 mars/reports/、测试代码入 mars/tests/ 可复现）；
-> 移植文件统一 mars/ 目录；一切写入回写 Projects（版本状态 / 已知问题 / 待执行计划）。
+> 移植文件统一 mars/ 目录；一切写入回写 Projects（版本状态 / 已知问题 / 待执行计划）；
+> 双仓库提交：GitHub 全量规范 + Gitee 镜像（只代码/tag/Release，项目管理不镜像，§12）。
 
 ## 1. git commit 规则（最严——单行、极简）
 
@@ -513,3 +514,52 @@ bash $S/scripts/projects.sh seed <repo>       # 建三个跟踪 issue（含标�
 ```
 
 存量仓库首次纳入时同样执行 `ensure` + `seed`（已有看板/issue 会跳过，幂等）。
+
+## 12. Gitee 镜像发布（双仓库，2026-12-23 确立）
+
+mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范）+ Gitee 镜像
+（`gitee.com/mzyuan-metax/<repo>`，与 GitHub 同名同源）。
+
+### 12.1 范围（用户约定红线）
+
+| 同步 | 不同步 |
+|---|---|
+| 代码分支（全部 refs/heads）、tag、Release（标题/正文） | **项目管理相关**：GitHub Projects 看板、跟踪 issue（version-status / known-issue / plan）、issues——一律不镜像到 Gitee |
+
+- §0.8 / §11 的 Projects 回写约定**仅 GitHub 侧生效**；Gitee 侧无对应动作，也不得在
+  Gitee 建跟踪 issue / 看板类内容。
+- 内容规范与 GitHub 完全一致：同一份树、同一套 commit / notes / README 红线
+  （§0–§6 同等适用，audit.sh 门禁同等先跑）。
+
+### 12.2 操作要点
+
+- **remote**：`gitee` = `git@gitee.com:mzyuan-metax/<repo>.git`（SSH；新机器先
+  `ssh-keyscan -t rsa,ed25519 gitee.com >> ~/.ssh/known_hosts`）；remote 缺失时由脚本补加。
+- **工具**：`scripts/sync-gitee.sh [仓库目录] [--no-releases | --force | --skip-audit | --no-create]`
+  ——补 remote →（仓库不存在且有 token 时自动创建：名称同名、描述取 GitHub About、公开）→
+  推全部分支 + tag → 按 tag_name 对齐、补建 Gitee 缺失 Release（标题/正文与 GitHub 同）。
+- **凭据**：Gitee token 经环境变量 `GITEE_TOKEN` 或 git credential store
+  （`protocol=https host=gitee.com`）；GitHub token 经 credential store
+  （host=github.com）。token 不落命令行、不入库（§0.4）。
+- **Release 附件**：Gitee API **不支持** Release 附件上传（无 attach 端点）→ wheel 等附件需
+  Gitee 网页端手动补传，脚本列出待补 tag 清单；GitHub 侧附件仍按 §2 上传。
+- **建仓 API**：`POST https://gitee.com/api/v5/user/repos`（JSON body：name / description /
+  private=false；token 走 query `access_token`），需 token 含 user_info 权限。
+- **Release API**：列表 `GET /repos/{owner}/{repo}/releases`、创建
+  `POST /repos/{owner}/{repo}/releases`（form：access_token / tag_name / name / body）；
+  两端点均实测存在（2026-12-23）。
+- **强制推送**：`--force` 仅用于重写式发布，前置检查同 §9.13（forks=0、并发修改核对）。
+- **审计门禁**：`*-mars` 移植仓推送前必过 audit.sh；`mars-hpcc-agents` 资产库例外
+  （含 gpu-specs / mars-metax-* 有意内容，入库门禁为 sync-sanitize.sh）。
+
+### 12.3 发布 SOP 增补（并入 §7）
+
+GitHub 推送 + Release 完成后追加一步：
+
+```bash
+S=~/.dsh/skills/mars-hpcc-github
+bash $S/scripts/sync-gitee.sh <repo目录>        # 分支+tag+Release 一键镜像
+# 有 wheel 附件时：按脚本输出的待补清单到 Gitee 网页端手动上传
+```
+
+Gitee 侧**不**执行 Projects 回写（§11 仅 GitHub）。

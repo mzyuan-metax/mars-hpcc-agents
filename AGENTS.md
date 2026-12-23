@@ -13,7 +13,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `hpcc-dev/` | mars-hpcc 平台开发经验（坑/决策/复盘） | 踩坑、复盘、决策产生时 |
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
-| `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §9） | 结构/安装方式变更时 |
+| `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 
 ## 2. 技能包规范（skills/）
 
@@ -94,11 +94,31 @@ cp -a <技能名> ~/.dsh/skills/
   维护约定：新版本发布 → 更新该仓库「版本状态」issue；发现 bug → 「已知问题」追加；
   计划变更 → 「待执行计划」勾选/追加。
 
-## 9. 更新记录
+## 9. 双仓库发布（GitHub + Gitee 镜像，2026-12-23 建立）
+
+mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-metax`，全量规范见
+`skills/mars-hpcc-github`）+ Gitee 镜像（`gitee.com/mzyuan-metax`，同名同源）。
+
+1. **Gitee 同步范围**：只同步普通仓库内容——代码分支、tag、Release（标题/正文）；
+   **项目管理相关不同步**：GitHub Projects 看板、跟踪 issue（§8 结构）一律不镜像到
+   Gitee，§8 的 Projects 回写约定仅 GitHub 侧生效。
+2. **工具**：`skills/mars-hpcc-github/scripts/sync-gitee.sh [仓库目录]`——自动补
+   `gitee` remote（SSH）、仓库不存在时自动创建（描述取 GitHub About）、推全部分支+tag、
+   按 tag_name 补建缺失 Release。Gitee API 不支持 Release 附件上传，附件需网页端手动
+   补传（脚本列出待补清单）。
+3. **凭据**：Gitee token 经环境变量 `GITEE_TOKEN` 或 git credential store
+   （host=gitee.com）；不落命令行、不入库（§3）。
+4. **内容规范**：与 GitHub 侧完全一致（同一份树、同一套红线）；`*-mars` 移植仓推送前
+   必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
+
+## 10. 更新记录
 
 - **2026-12-23（三）**：技能镜像登记 12-23 迭代批次——README SDK 版本号红线（§5.2 修订）、
   五类移植测试覆盖（§5A）、mars/ 目录结构规范（§6A）、audit 检查 #6 等
   （本地技能库先行迭代，本仓补登记）。
+- **2026-12-23（三）**：双仓库发布建立（§9）——GitHub + Gitee 镜像同步范围与工具
+  （sync-gitee.sh 并入 mars-hpcc-github 技能 §12）；Gitee 侧只同步代码/tag/Release，
+  项目管理不镜像；本仓已添加 gitee remote。
 - **2026-12-22（二）**：每日盘点批次——新增 4 个维护技能（cv-cuda/deepjit/
   transformer-engine/cuda-samples，技能总数 65）；README Release 表收录 3 新仓
   （cv-cuda-mars/deepjit-mars/transformer-engine-mars）并新增「样例与验证」层
