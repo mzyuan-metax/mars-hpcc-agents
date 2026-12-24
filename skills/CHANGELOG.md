@@ -68,6 +68,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-torchaudio` + `mars-hpcc-offline-build` | torchaudio 功能测试闭环：双检出对齐（主=检出 B，A 为历史快照仅文档层差异）；树等价（main=2.4.1=tag 同指 2f24c4a）；四态算子 61/66=92.4%（CUCTC GPU 解码 10/10 vs 纯 torch 贪心参考完全一致 + CPU 51/51；linalg 5 项=平台 torch 无 CPU LAPACK 约束非移植缺口）、API 118/124=95.2%；上游套件子集 3169 项通过（含 cuda_ctc_decoder_test 3/3、sox CLI oracle 322/330），失败 2408 项全部归因环境/平台**零项归因移植缺陷**；**新发现上游缺陷 KI-TA-12** CUCTC nbest>1 IndexError（移植保真不修）；runner 8 轮实跑终轮 overall PASS；torio/xcb 依赖链定界（libavdevice→libxcb-shm）晋升 offline-build 缺口队列；CUCTC 吞吐峰值 73,004 frames/s | torchaudio-mars 真机实测（commit cc0d5d6/3c8e962/d923a7f main + 6624067 2.4.1，mars/reports/ 四态清单+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-torchvision` + `mars-hpcc-dev-libraries` | torchvision 功能测试闭环：双检出对齐（主=检出 B，A 旧快照仅 CI/文档差异）；树等价（main==0.25.0==tag 同指 8827d65）；四态算子 26/29=89.7%（_C 9/9、image 13/15、video_reader 4/5）、API 441/443=99.5%（7 模块族）；功能测试 73/73 PASS（8 套件 GPU1）；**KI-TV-01 hcjpeg 最小尺寸边界**（≥48px 安全/≤40px ret=4096 垃圾——黑盒定界晋升 dev-libraries 缺口队列）；KI-TV-04 TORCHVISION_USE_FFMPEG 默认 0 陷阱（eco-wheels 缺 video_reader.so）；nvjpeg 判过口径复现（decode_jpeg GPU vs PIL mean=2.26）；VideoReader vs ffmpeg rawvideo mean=0.40；GPU JPEG ≥1024² 反超 CPU 1.6–2.3×；runner 3 轮实跑终轮 8/8 PASS | torchvision-mars 真机实测（commit 78b3e05/d3405f4/e2711f1 main + 2dc9da1 0.25.0，mars/reports/ 四态清单+benchmarks 原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
