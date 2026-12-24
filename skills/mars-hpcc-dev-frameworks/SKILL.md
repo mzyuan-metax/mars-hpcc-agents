@@ -112,6 +112,7 @@ description: Mars HTHPCC 上层的 AI 框架适配与调优：hcPyTorch（PyTorc
 | 性能剖析与时间线 | `mars-hpcc-dev-profiling` |
 
 ## 待验证 / 已知缺口
+- [ ] hcTriton tl.trans 独立 store 路径缺口：上游规范 kernel（transpose 模式，`tl.trans(b)` 直接 store）在 mars 后端结果错乱；`tl.dot(a, tl.trans(b))` 操作数路径正常（rel 5.6e-07）；flagtree/triton-mars 双安装交叉实证为后端血统级缺口（非下游合并回归）；验证条件：hcTriton 版本 + transpose kernel 单测；来源：flagtree-mars KI-FT-01（xfail 跟踪 + diag_transpose_gap.py 诊断固化，缺口消失自动告警转支持）
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

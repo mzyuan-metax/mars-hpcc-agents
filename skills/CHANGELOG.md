@@ -56,6 +56,8 @@
 
 | 2026-12-24 | ① | `mars-hpcc-deepjit` | 功能测试闭环沉淀：10 分支等价矩阵（树等价 2/仅文档差异 1/真机独立 7 全 PASS，tree SHA+祖先核实+差异分类三步法）；四态算子 8/9（88.9%）/API 17/18（94.4%）+1 初判（cooperative）；Runner 可复现门禁首执（run_all ALL_PASS rc=0，冷编译 521ms→缓存 1.9ms ~274×）；header digest runtime 缓存契约（B5 实证）；GEMM 115.6 TFLOPS + P7 hcBLAS 平台基线对拍；KI-1–KI-10 入 KNOWN-ISSUES | deepjit-mars 真机实测（commit 645750a/7f8e517/e3d18ca，mars/reports/ 四态清单 + benchmarks/ 原始数据）；PORT-HISTORY 反哺去向；③ 建议：pgrep -f 自匹配陷阱（与 pkill -f 同族） | 已脱敏同步 |
 
+| 2026-12-24 | ①+② | `mars-hpcc-flagtree` + `mars-hpcc-dev-frameworks` | flagtree 功能测试闭环：四态算子 12/15（80%）/API 23/27（85.2%）+3 初判；runner 42/42 实跑全过；wheel mars-only 口径核验；**KI-FT-01 tl.trans 独立 store 后端血统级缺口**（双安装交叉实证→按 §0.11 晋升写入 dev-frameworks 缺口队列，xfail 跟踪+诊断脚本固化）；浅克隆 tag 残留致 Gitee 误推即时回正教训（tag 推送前 SHA 比对） | flagtree-mars 真机实测（commit cff7e0da..e1d126db，mars/reports/ 四态清单+realcard 日志）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
