@@ -108,9 +108,11 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
       红线同样适用于本地技能内容；平台技能涉及型号仅按 §0.6 允许的技术口径，对外发布文本禁）；
     - 反哺后**重读该技能确认上下文连贯**，必要时同步其 frontmatter 描述与触发词。
 
-    **跨工作区技能反哺顺序（2026-12-24 确立）**：profile 的
-    `sandbox-policy.additionalWritableRoots` 对 `mars-hpcc-agents` 与 `~/.dsh/skills`
-    均开放读写（无安装脚本）。项目会话更新技能时**必须按顺序双写**：
+    **跨工作区技能反哺顺序（2026-12-24 确立）**：在 `~/.dsh/profiles/web/cordis.patch.yml`
+    给 `sandbox-policy` 配 `additionalWritableRoots`（含 `mars-hpcc-agents` 与
+    `~/.dsh/skills`，重启 DSH Web 生效，全局所有工作区共享；原理与验证见
+    `mars-hpcc-agents/dsh/dsh-skills-experience.md` §6）。无需插件/安装脚本。
+    项目会话更新技能时**必须按顺序双写**：
     ① 先更新 `mars-hpcc-agents/skills/<技能>/`（权威源）；
     ② 再同步更新 `~/.dsh/skills/<技能>/`（环境生效，新开会话加载）；
     ③ 过 `sync-sanitize.sh --check` 门禁、记 CHANGELOG、提交推送资产库。

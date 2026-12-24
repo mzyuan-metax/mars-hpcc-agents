@@ -129,3 +129,50 @@ description: <一句话定位：做什么 + 管线概要 + 关键产出>。触�
 - 技能含可执行脚本时，注意脚本内路径引用（如 `SKILL=~/.dsh/skills/mars` 这类硬编码路径
   应随技能更名同步更新——mars-hpcc-vllm 正文仍引用旧路径 `~/.dsh/skills/mars`，属待修复项）。
 - 多技能协作时让模型先 `list_agents`/读分工表再动手，避免在错误的技能管线上操作。
+
+## 6. 跨工作区共享可写目录配置（2026-12-24 实证）
+
+**问题**：项目会话在 `workspace-write` 模式下只能写当前工作区，无法把 RSI 反哺
+直接落盘到 `mars-hpcc-agents` / `~/.dsh/skills`。曾评估三案：
+项目仓 `mars/skills/` + 汇聚脚本（引入分支副本与保鲜复杂度）、每工作区维护会话
+（会话管理复杂）、DSH 插件（权限问题本质在 sandbox，不必写插件）——**均弃用**。
+
+**最简解**：`sandbox-policy` 的 `additionalWritableRoots` 是**全局、所有会话共享、
+重启后持久**的额外可写根（无需插件、无需 session 级 `registerWritableRoot`；
+后者仅按会话授权且 resume/fork 后失效）。
+
+### 6.1 配置写法
+
+在 `~/.dsh/profiles/web/cordis.patch.yml` 追加 override 行（`id` 与默认行一致以覆盖）：
+
+```yaml
+- id: sandbox-policy
+  name: '@deepseek-ai/dsh-sandbox-policy'
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+    additionalWritableRoots:
+      - /home/yuanmingzhuo/dsh-space-mars/mars-hpcc-agents
+      - /home/yuanmingzhuo/.dsh/skills
+```
+
+- `mode` 与 `workspaceRoot` 必须保留原 `!!js` 表达式（与 `--dump-config` 默认行一致），
+  否则覆盖后丢失默认模式与 cwd 根；
+- `read-only` 模式**忽略** `additionalWritableRoots`，必须是 `workspace-write`；
+- 路径必须为绝对路径、真实目录、非符号链接，否则 `confine()` 抛 `SANDBOX_INVALID_ROOT`；
+- Linux bwrap / Seatbelt / Landlock 均支持；Windows ACL 后端仅 file tools 认额外根，
+  进程权限不变。
+
+### 6.2 生效与验证
+
+1. `dsh --profile web --dump-config | grep -A5 additionalWritableRoots` 确认 composed 配置；
+2. **重启 DSH Web**（Cordis 启动时冻结 `additionalWritableRoots`，热改不生效）；
+3. 在任意工作区会话验证：对两个目录各做一次写 → 读 → 删除探针；
+4. 会话运行时上下文会显示 `Additional writable directories: [...]`。
+
+### 6.3 配套规范
+
+技能反哺必须**按顺序双写**（见 `mars-hpcc-github` §0.10）：
+① `mars-hpcc-agents/skills/<技能>/`（权威源）→ ② `~/.dsh/skills/<技能>/`（环境生效）
+→ ③ `sync-sanitize.sh --check` 门禁 → ④ 记 CHANGELOG、提交推送双仓库。
+只写一处不算完成。

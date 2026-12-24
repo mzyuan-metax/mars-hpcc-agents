@@ -1,12 +1,12 @@
 ---
 name: mars-hpcc-flash-attn-3
-description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 Mars HTHPCC 源码实现，纯 Python API 适配层建于 flash_attn 2.6.3 hpcc 之上）：路由到 FA2 三入口、forward-only 行为、厂商 wheel 为 API 契约蓝图、版本线对齐厂商命名。触发词：flash-attn-3-mars 维护、FA3 Mars、flash_attn_3 包、FA3 API 适配层。
+description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 Mars HTHPCC 源码实现）：当前主线 v3.1.0 经 ctypes 直绑 SDK HCFLASH 原生内核（libhcFlashAttn.so），支持前向+反向与纯 torch combine（超集厂商 forward-only）；历史 v3.0.0 线走 FA2 路由 API 适配层。含性能基线（145 TFLOPS 级）、厂商二进制对照、自编译 FA3 路线结论。触发词：flash-attn-3-mars 维护、FA3 Mars、flash_attn_3 包、FA3 API、HCFLASH 绑定、FA3 自编译。
 ---
 
 # mars-hpcc-flash-attn-3 —— flash-attn-3-mars 仓库维护
 
-> 维护 `mzyuan-metax/flash-attn-3-mars`（tag v3.0.0）——FlashAttention-3 公共 API 的
-> Mars HTHPCC 栈源码实现。**源码移植/自维护包，不是厂商二进制重打包**。
+> 维护 `mzyuan-metax/flash-attn-3-mars`（tags `v3.0.0` / `v3.0.0-hcflash` / `v3.1.0`）——FlashAttention-3 公共 API 的
+> Mars HTHPCC 栈源码实现。**自研 FA3 API 实现，不是厂商二进制重打包，也不依赖厂商 FA3 二进制**。
 
 ## 仓库与发布约定
 
@@ -30,6 +30,7 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 |---|---|
 | `mars-hpcc-flash-attention` | 底座 FA2 移植（本包路由目标） |
 | `mars-hpcc-github` | 发布规范 |
+| `mars-hpcc-audit` | 红线审计门禁（调用 `audit.sh`） |
 
 ## 移植经验（架构设计）
 
@@ -63,7 +64,75 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 纯 Python 层不直接绑 SDK 版本；能力边界随底座 FA2（htcc/hctlass）与硬件世代
 （fp8 需 htcore1600 系）；换 SDK 重验底座 flash-attention-mars 后跑 e2e 矩阵。
 
+## 后端代际与真机实测结论（2026-12-23/24，真卡验证）
+
+本包有两条并存的内核路线，**FA3 公共 API 层完全自持**：
+
+| 代际 | tag / 版本 | 计算后端 | 前/反向与特性 | 真卡性能（fp16，上游网格） |
+|---|---|---|---|---|
+| FA2 路由线（历史保留） | `v3.0.0` | 自编译 `flash_attn`（FA2 hpcc）三入口 | forward-only 契约镜像（backward/combine 抛 NotImplementedError）；split-KV 曾强制 1 | d=128 峰值 102.2 / d=64 93.8；全网格均值 ~100 |
+| **HCFLASH 原生线（当前主线）** | `v3.0.0-hcflash` / `v3.1.0`（`main`） | SDK 正式组件 `libhcFlashAttn.so`（HCFLASH 2.0.0，`extern "C"` C API，经 `flash_attn_3/_hcflash.py` ctypes 直绑） | **前向 + 反向**（`mha_bwd`/`mha_varlen_bwd`）、kvcache split-KV（1..128 实装）、`v3.1.0` 增纯 torch `flash_attn_combine` | 独立全网格峰值 d=128 **145.2** / causal **145.3**、d=64 114.4–116.4；同轮对比 141.1 峰值 / 100.3 均值 |
+
+关键工程事实（真机取证）：
+
+1. **为什么 FA3 公共 API 用 HCFLASH 内核而不移植上游 `hopper/` 源码**：上游 FA3 hopper kernel 深绑 SM90
+   `wgmma`/`TMA`/`cluster`/`mbarrier`/`PDL` 与 CUTLASS 4.x 内联汇编约束，htcore1000 ISA 级不可移植（3 轮构建
+   证据链完整，详见维护工作区 `FA3_GAP_ANALYSIS.md` 结论；SDK cute sm90 头也被宏门控关闭）。
+   HCFLASH 是 SDK 的 torch 无关 C API 发行版（deb 包 `hcflashattn` 仅含 `flash_attn.h` + `libhcFlashAttn.so`），
+   属合法干净的正式组件；Tensor 分配/释放全在 .so 内（`make_tensorNd`/`release_tensor`），ctypes 调用内存安全。
+2. **厂商预编译 FA3 二进制（`flash_attn_3_cuda.so`）取证**：
+   - 位于厂商 wheel `flash_attn_3-3.0.0+mars...`（257MB torch 扩展），源码路径串
+     `.../hcCoreModule/FlashAttention2/csrc/flash_attn_3/`——是厂商在 FA2 代码库内单独做的 FA3 API kernel 实现
+     （6714 个 `Flash_fwd_kernel_traits` 符号，含 `SingleTileScheduler` 与 `PageType` 模板参数）；
+   - **不含 host tuning/scheduler 层**（无 `MHA_SOLUTION_PATH`、`hcKernelScheduler`、`tuning_table` 字符串），
+     d=64 存在明显性能回退（均值 ~61 TFLOPS）；与 SDK `libhcFlashAttn.so`（有 tuning table + scheduler、
+     峰值 145）不是同一条性能路径。
+   - 厂商参照 wheel 还存在 **softcap 输出损坏**、**kvcache 忽略传入 k/v**、**`seqused_q` 静默 NaN**
+     等绑定层缺陷；本包对前两者按文档语义实现并真卡验证（正确性更优），对 `seqused_q` 显式抛错避免静默错误。
+3. **反向实现细节（C API 契约要求调用方适配）**：
+   - GQA/MQA 反向 dk/dv 按 `h_q` 头写出，后端必须做 **group-reduce** 到 `h_k`（已内建，maxdiff ≤9.7e-4，显存峰值略增）；
+   - varlen 的 LSE 在内核布局 `[B,H,max_sq]` 与 FA3 契约 `[H,total_q]` 间需 gather/scatter 转换；
+   - head_dim 非 8 倍数做零填充补齐再切回（数学中性）；deterministic 路径需预分配 `dq_accum` 分区 zeros；
+   - `varlen_bwd + seqused_k` C API 无参数支持 → 显式抛 `NotImplementedError`。
+4. **split-KV 对照（重要平台事实）**：HCFLASH 的 kvcache split-KV 在 htcore1000 **正常无 trap**
+   （num_splits 1..128，fp32 accumulator 真值，maxdiff 3e-5），与开源 FA2 的 `flash_fwd_splitkv_kernel`
+   **全 config 触发 Xnack/ATU trap** 形成鲜明对照（二者走了不同 launch/kernel 路径）。
+5. **「自编译 FA3」与厂商二进制的 5 实现实测对比（2026-12-24 同机同次，24 形状点 fp16）**：
+
+   | 实现 | 峰值 TFLOPS | 24 点均值 TFLOPS | 定位 |
+   |---|---|---|---|
+   | FA3-Mars (HCFLASH)（本包主线） | **141.1** | 100.3 | FA3 API + SDK HCFLASH 内核 |
+   | FA2-Mars (tuned) | 137.1 | **104.0** | 调优后 FA2 直调 |
+   | Torch native SDPA | 137.2 | 100.8 | torch 自带 SDPA |
+   | Self-built FA3（FA3 API + 自编译 FA2 内核，即 v3.0.0 形态） | 138.1 | 100.9 | **完全自持（不含厂商二进制）的 FA3** |
+   | FA3 vendor binary（厂商预编译） | 131.5 | 78.7 | 仅作对照基线 |
+
+   - 本包主线相对厂商二进制均值 **1.36×**（23/24 点 ≥ 厂商）；自编译 FA3（v3.0.0 线）相对厂商二进制 **1.28×**，
+     但 S512 小序列因 Python 适配层开销略低（D64 c0 71.9 vs FA2 直调 95.7）。
+   - 因此「参考 FA2 自行实现 FA3 并自编译」的结论：**FA3 API 可完全自实现并自持；device 性能上限受平台 ISA 约束在
+     FA2 级（~140 TFLOPS）；在生产上要更高 d=128 吞吐则用 SDK HCFLASH 内核后端**。
+
+## 构建与验证口径（HCFLASH 代际）
+
+- 纯 Python `py3-none-any` wheel（无需 GPU/编译器）：`python -m pip wheel . --no-index --no-deps --no-build-isolation -w dist/`；
+  版本戳默认 `3.1.0+mars3.10.2.6torch2.13`（env `FA3_WHEEL_VERSION` 可整体覆盖）。
+- `libhcFlashAttn.so` 为 out-of-band SDK 运行时依赖，**不写入 `install_requires`**（保证离线 `--no-index` 可装）；
+  首次调用进程级懒加载（~1.5GB .so，数秒），不静默降级 FA2。
+- 运行 `LD_LIBRARY_PATH` 须包含 `/opt/hpcc/ompi/lib:/opt/hpcc/lib64:/opt/hpcc/lib` 与 torch lib 目录（缺 ompi 会报 `libmpi.so.40`）。
+- 真卡回归门禁：`tests/fa3_e2e.py` **32/32**、`tests/fa3_backward.py` **32/32**、`fa3_error_parity.py` 报错契约；
+  `mars/tests/` 为同步副本；Demo `mars/samples/dense-fwd-bwd/`。
+- 纯 torch `flash_attn_combine` 语义：`lse = logsumexp(lse_partial, dim=0)`，按 `exp(lse_s - lse)` 加权求和
+  `out_partial`（dense `[ns,B,S,H,D]` 与 varlen `[ns,total,H,D]` 两种布局均支持），实测与 fp32 手工参考 maxdiff 0.0。
+
+## 仓库规范化（2026-12-24）
+
+本仓已按 `mars-hpcc-github` §6A 重整 `mars/`（`README.md`/`QUICK_START.md`/`ENV.md`/`PERF.md`/`benchmarks/`/`docs/`/`ops/`/`samples/`），
+根 README 改为英文十节规范；同步镜像 GitHub + Gitee（`gitee` remote 已配）。
+
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] **dense/varlen split-KV 在 HCFLASH 主线落地**：当前仅 kvcache 路径实装 `num_splits`，dense/varlen 因 C API 内部恒 1 为 no-op。验证条件：确认 HCFLASH 是否有暴露 dense/varlen num_splits 的内部符号或延长 C API，避免私自改库。
+- [ ] **v3.0.0（FA2 路由线）S512 小序列 Python 包装开销优化**：S512 比 FA2 直调低 ~25%（71.9 vs 95.7 TFLOPS）；假设为 `FlashAttnFunc.apply` autograd 上下文开销；验证条件：用 inference_mode/no_grad 对比直调 `_flash_attn_forward` 耗时。
+- [ ] **`get_scheduler_metadata` 支持路径**：C API 无入口；若需该接口，可参照上游 `mha_fwd_get_scheduler_metadata` 语义以纯 Python 计算 tile/split 调度表实现并双轨对拍厂商输出。
+- [x] ~~<本技能待真机验证的适配/性能结论>~~（已回填 HCFLASH 代际与 5 实现对比实测结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
