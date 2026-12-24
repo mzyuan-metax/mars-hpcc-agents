@@ -47,3 +47,4 @@
 |---|---|---|---|
 | `mars-hpcc-github` | 跨项目模式晋升计数口径（≥2 项目）待多项目实测校准 | 规范自演进 | ⏳ |
 | `mars-hpcc-github` | 全 68 技能「待验证 / 已知缺口」节补齐进度 | 规范自演进 | 🔄 |
+| `mars-hpcc-offline-build` | whisperx-mars 全量测试套件在 gpu-run `-t 1800` 下的端到端时长待实测校准（实测 `-t 900` 不足、套件中段被 kill） | whisperx-mars | ⏳ |

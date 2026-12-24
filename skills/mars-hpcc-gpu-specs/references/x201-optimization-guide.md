@@ -294,6 +294,8 @@ htcc -x hpcc -offload-arch native -O3 -std=c++17 \
 | llama.cpp（Qwen3-0.6B Q4_K_M，2 卡切层） | tok/s | **144.6**（CPU 基线 95–98） | 贪心 32 tokens，输出与 CPU 逐字一致 |
 | ggml `test-backend-ops` | 用例 | 47483 通过 / 0 失败 | 含 MUL_MAT 5831、MUL_MAT_ID 3212、FLASH_ATTN_EXT 9142、SSM_SCAN 112、GATED_DELTA_NET 216 |
 
+**基线口径（2026-12-24 确立）**：项目性能基线以 **Mars SDK 自带算子库（hcBLAS / hcDNN / HCFLASH 等）同 shape / dtype / 精度 / 卡数下的真卡实测**为第一参照；CPU 基线（如 llama.cpp 行）仅作功能一致性辅助，不作平台性能基线。**基线不是上限**——SDK 算子库往往仍有优化空间（host dispatch 配置、per-shape 表、grid layout、warp64 语义、htcore MMA 分块、HCCL 编排、融合减访存等），达到 SDK 基线后仍须评估是否存在提升空间，详见 `mars-hpcc-github` §6A.15。
+
 ---
 
 ## 11. Profiling

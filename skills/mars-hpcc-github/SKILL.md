@@ -165,8 +165,8 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 1. 会话门禁 | 加载通用底座（含 `mars-hpcc-audit`）+ 平台技能 + 项目专属技能；**三类反哺技能**（§0.10） | §0.9 / §0.10 / §0.11 |
 | 2. 适配 | 源码移植 + 构建打通 + 上游差异清单 | §1A 分支拓扑；`mars/docs/PORT-DIFF.md`、`mars/QUICK_START.md`、`mars/ENV.md` |
 | 3. 功能测试 | 五类覆盖 + 逐项支持/不支持清单（四态 + 转支持） | §5A；`mars/reports/`、`mars/docs/`、`mars/tests/` |
-| 4. 性能测试 | 对照口径 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
-| 5. 平台特性性能优化 | 依托 warp64/htcore MMA/HCCL/VMM 等的优化台账 + 经验反哺技能 | §0.10 / §6A.15；`mars/PERF.md`、平台技能 |
+| 4. 性能测试 | SDK 自带算子库同口径基线 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
+| 5. 平台特性性能优化 | 基线不是上限：评估优化空间，依托 warp64/htcore MMA/HCCL/VMM 等优化 + 经验反哺技能 | §0.10 / §6A.15；`mars/PERF.md`、平台技能 |
 | 6. Demo 案例 | 一案例一文件夹（入口/数据/结果/README） | §6A.10；`mars/samples/` |
 | 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14,18–19；`mars/README.md`、`mars/QUICK_START.md` |
 | 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
@@ -592,9 +592,20 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
     **不含内网 IP / 凭据 / SSH 密码**（§0.4 红线）；与 AGENTS.md 的关系：ENV.md 记环境
     事实，AGENTS.md 记约束、踩坑与过程。
 15. **性能基准与优化台账 `mars/PERF.md` + `mars/benchmarks/`（2026-12-24 确立）**：
-    - **不强制相对基线**（多数项目无官方/CPU 同口径基线）；但**必须记录对照口径与真实
-      测得的绝对值**（吞吐/延迟/加速比、模型/输入规模/并发/卡数/精度、SDK 版本、命令），
-      有基线则对比、无基线则记绝对值 + 测试条件——**不造假、不因缺基线卡流程**。
+    - **Mars 基线定义（2026-12-24 确立）**：性能基线的**第一参照 = Mars SDK 自带算子库
+      （如 hcBLAS / hcDNN / HCFLASH / hcTriton 等）在同等 shape / dtype / 精度 / 卡数 /
+      输入规模下实测的性能**；这才是 Mars 平台上的"同口径基线"，而非 CPU / 上游官方
+      硬件的跨口径数字。基线值必须来自真卡实测、写清 SDK 版本与测试命令，存入
+      `mars/benchmarks/` 原始数据。
+    - **基线不是上限（重要）**：SDK 自带算子库往往**仍有优化空间**（例如 host dispatch
+      配置、per-shape 表、grid layout、warp64 语义、htcore MMA 分块、HCCL 编排、融合
+      减少访存等）。达到或接近 SDK 基线**不代表优化结束**，须评估是否存在可提升空间：
+      有空间则在阶段 5 继续优化并在台账登记；确无空间时写明判断依据与回退条件。
+      **禁止把"对齐 SDK 基线"当作性能终点而跳过优化分析**。
+    - **不强制相对基线**（部分项目无 SDK 同口径可对照项，如纯 Python 编排层）；但
+      **必须记录对照口径与真实测得的绝对值**（吞吐/延迟/加速比、模型/输入规模/并发/
+      卡数/精度、SDK 版本、命令），有基线则对比、无基线则记绝对值 + 测试条件——
+      **不造假、不因缺基线卡流程**。
     - **平台特性性能优化台账**：逐项记录「优化项 | 依托的 Mars 平台特性（warp64 /
       htcore MMA / HCCL / VMM / hcTriton / 编译器选项等）| 优化前 | 优化后 | 收益 |
       回退条件 | 对应技能/提交」，与 `docs/PORT-HISTORY.md` 的「性能优化项」互相引用；
@@ -676,8 +687,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **`mars/README.md` + `mars/QUICK_START.md` + `mars/ENV.md` 就位**（§6A.12/.13/.14）：
       mars 目录说明与维护技能；详细编译/验证/运行入 QUICK_START，根目录 README 这三节只留代码块；
       ENV.md 记真机环境快照（无 IP/凭据）
-- [ ] **性能基准与优化台账就位**（§6A.15）：`mars/PERF.md`（对照口径+真实绝对值，不强制基线；
-      平台特性优化台账：优化前/后/收益/回退条件）+ `mars/benchmarks/` 脚本与原始结果
+- [ ] **性能基准与优化台账就位**（§6A.15）：`mars/PERF.md`（以 SDK 自带算子库同口径实测为
+      第一基线 + 真实绝对值；**基线不是上限**，须评估优化空间并写明结论；平台特性优化台账：
+      优化前/后/收益/回退条件）+ `mars/benchmarks/` 脚本与原始结果
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
 - [ ] **上游同步追踪就位**（§6A.17）：`mars/docs/UPSTREAM-TRACK.md` 记录官方新版本同步/取舍
