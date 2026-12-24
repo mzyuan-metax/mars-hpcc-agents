@@ -53,6 +53,7 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 | `X509` / `X509_free` | 误报 | OpenSSL 证书类型（vendor/cpp-httplib） |
 | `X60` / `X100` / `X200` | 误报 | Spacemit RISC-V CPU 核名（上游文档） |
 | `NVCV_*` 宏实参 `X000`/`X128` | 误报 | CV-CUDA 图像格式/通道记号 |
+| `X000`（`tools/linter/adapters/flake8_linter.py` 的 `X000 linting` 正则） | 误报 | 上游 PyTorch lint 工具 flake8 超时错误占位码（非 GPU 型号）；pytorch-mars 全版本分支复现（2026-12-24 全树审计确认）；是否入 audit.sh 过滤清单待用户审批（规则性改动，§0.11 审批闸） |
 | `macaw` / `macaron` / `MACaddress` / `gpuDirectRDMA` / `TMACache` / `MmaCallback` | 误报 | 自然词与上游标识符（脚本已过滤） |
 | `py3-none-any` / `cp312-none-*` | 误报 | PEP 425 合法 ABI 标签，非占位符 |
 | `HTHPCC SDK ≥ X.Y.Z` | 豁免 | README 最低版本约束（§5.2 例外①） |

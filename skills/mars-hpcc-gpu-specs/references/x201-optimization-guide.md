@@ -118,6 +118,37 @@ __device__ __forceinline__ T WarpAllReduce(T v) {
 - **上游 32-lane 硬编码代码的适配模式**（AutoDock-GPU 勘察归纳，见 SKILL.md「待验证/已知缺口」）：上游 CUDA 代码常带 32-lane warp 假设——warpmask/warpbits 常量（31/5）、`0xffffffff` 掩码 + `^1..^16` 五步 XOR 蝶形归约、warp 槽数组 `[32]` + `blockDim.x/32` + "warp 0 收尾"两级归约。移植时：warpmask/warpbits 改 63/6、蝶形加第 6 步 `^32`、掩码用 `0xffffffffffffffffULL` + `width 64`（本文 §4 已实测模式）；或保 32 组语义（需先跑掩码行为探针，两种实证主张有冲突）。半 warp 参与（如仅 warp 0 收尾分支）的 `__shfl_sync` 收敛语义为最敏感点，移植前真机自检。
 - `__vsub4`、`__vcmpne4`、`__byte_perm`、`__ffs/__clz/__brev/__mul24`、`__hmax2/__hmin2` 原生可用【实测】。
 
+### 4.1 ballot / redux / all / 掩码语义（warp64 关键——cudf-mars W7 真机实证）
+
+> 来源：cudf-mars W7 深层 kernel 正确性攻克（Mars GPU，htcore1000，SDK 3.10.2.6，真机探针
+> 实证）。**这是「每 32-lane 写一个 word / 做集合操作」类 kernel（bitmask 打包、validity 掩码、
+> warp 聚合、归约）移植到 warp64 硬件的头号坑**——32 位掩码原语在 64-lane warp 上静默算错。
+
+| 原语（32 位掩码 `0xFFFFFFFF`） | warp64 实测语义 | 后果 |
+|---|---|---|
+| `__shfl_down/xor/up_sync(0xFFFFFFFF, v, off)` | **独立 32-lane 子组**内 NVIDIA 语义（lane 0-31 与 32-63 各自成组；边界 lane 31/63 返自身） | 32-lane shuffle 集合**可用**（映射到硬件子组） |
+| `__ballot_sync(0xFFFFFFFF, pred)` | **低 32 位恒反映 lanes 0-31 的谓词**；lanes 32-63 拿不到自己的谓词（也得到 0xffffffff 类的低半值） | **上 32-lane 子组的 ballot 全错** |
+| `__all_sync(0xFFFFFFFF, pred)` | **恒假**（即使掩码内所有 lane 谓词为真；实测应 1 得 0） | all 聚合不可用 |
+| `__any_sync(0xFFFFFFFF, pred)` | 正常 | 可用 |
+| `__reduce_add_sync(0xFFFFFFFF, v)` | **按 32-lane 子组归约**（lane0 得 Σ(子组0)、lane32 得 Σ(子组1)，不跨 32/64） | 全 warp 归约错 |
+
+**正确做法（warp64）**：
+- **64 位掩码 + 64 位返回值**：`unsigned long long b = __ballot_sync(0xFFFFFFFFFFFFFFFFull, pred)`
+  → bit k = 硬件 lane k 的谓词（全 lane 得到同一 64 位值）【实测可用，llama.cpp 移植 47483 算子
+  全过同源】。`__shfl_*_sync(0xFFFFFFFFFFFFFFFFull, v, off, 64)` 同理（6 步归约 32→1）。
+- **bitmask 打包 / validity 类 kernel**（每 32 lane 写一个 32-bit word 的模式，如 cudf
+  `valid_if_kernel`）：32 位 ballot 会让**上 32-lane 子组 leader 写错 word**（奇数 word 全损）。
+  修式：改 64 位 ballot，硬件 warp 的 **lane0 与 lane32 两个子组 leader 各写自己的 32-bit word**
+  （`ballot64 & 0xFFFFFFFF` / `ballot64 >> 32`，leader 判据 `threadIdx.x % 32 == 0` 不变）。
+  cudf-mars P87（`valid_if.cuh`）即此修，真机 n=1…65537 全尺寸匹配 CPU。
+- **全 warp 归约**：用 64 位掩码 shfl/redux（6 步），或 shared memory + `__syncthreads`（整 block
+  正确【实测】）；勿依赖 32 位 redux 跨 64 lane。
+- **诊断范式**：设备端结果 vs host 转换分离取证（`to_numpy`/`to_cupy` 对拍 `to_pandas`）可快速
+  区分「kernel 计算错」与「host 转换/打包错」；逐 kernel 独立设备探针（控制组 manual kernel +
+  原语直测 + 修复方案 vs CPU 参考）是 warp64 正确性攻克的有效范式。
+- ⚠️ **`warpSize` 仅报告值（=64）**；32 位掩码原语的硬件同步粒度仍是 32 lane。勿以 `warpSize`
+  推断掩码语义。`__CUDA_ARCH__` 不定义（用 `__HPCC_ARCH__=1000` / `__HPCCCC__`）。
+
 ---
 
 ## 5. Block 级优化

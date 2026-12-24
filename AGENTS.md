@@ -14,6 +14,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
+| `scripts/update-org-profile.py` | 组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 的 §3 清单维护脚本（§12） | 近期适配仓库清单变化时 |
 
 ## 2. 技能包规范（skills/）
 
@@ -113,6 +114,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 建立并纳入本库维护（§12）——全英文门面 README + 二维码 + 近期适配清单生成脚本 `scripts/update-org-profile.py`。
 - **2026-12-24（三）**：技能更新追踪迭代与受控 RSI 机制建立（§11）——三类反哺（项目技能/Mars 平台技能/项目规范技能）、`skills/CHANGELOG.md` 流水、四自动触发点 + 三道闸门；`mars-hpcc-github` §0.10/§0.11 同步升级。
 
 - **2026-12-23（三）**：每日盘点批次——新增 5 个维护技能（diffsynth/cupy/faiss/
@@ -193,3 +195,21 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 - **全技能覆盖与自主队列**：全部 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」
   节；`skills/CHANGELOG.md` 汇总队列（按技能索引），项目会话启动读、收尾写，
   使多项目适配/性能优化持续驱动全部技能提升，而非仅用户点名的技能。
+
+## 12. 组织 profile 仓库维护（2026-12-24 确立）
+
+组织门面仓库 `mzyuan-metax/mzyuan-metax` 的 README 与项目清单由本资产库统一维护。
+
+1. **仓库定位**：GitHub 组织 profile 特殊仓库，README 自动显示在组织主页；全英文，
+   含 Overview / Agents / Repositories / Maintenance / Support / Disclaimer；
+   `images/wechat.png` 与 `images/donate.png` 为纯二维码。
+2. **§3 Repositories 约定**：
+   - 仅列**最近适配提交**的 `*-mars` 仓库；分类顺序与说明见 `scripts/update-org-profile.py` 的 `CATEGORIES`；
+   - 表格列固定 `Framework | Version | Introduction`；Version 只写**最新适配上游版本**
+     （去 SDK / 栈后缀），其余适配版本在 Introduction 单独换行写 `Supported versions: ...`；
+   - 空分类（如 Training）保留占位行 `*No repositories yet* | — | Reserved for upcoming ports`。
+3. **维护工具**：`scripts/update-org-profile.py`（`--check` 对比现有 README、`--days N` 调整时间窗、
+   `--write --readme <path>` 写回）；自动生成结果须人工复核分类与简介后，再过
+   `mars-hpcc-audit` 审计门禁（`audit.sh`）。
+4. **同步流程**：更新 profile README → `audit.sh` 门禁 → 推送 `mzyuan-metax/mzyuan-metax`
+   → 回读远端 README 与文件树 → 在本库 `skills/CHANGELOG.md` 记一笔。
