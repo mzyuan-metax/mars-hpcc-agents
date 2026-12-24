@@ -35,6 +35,8 @@
 | 2026-12-24 | ② | `mars-hpcc-gpu-specs` | `references/x201-optimization-guide.md` 新增 §14「Host 侧 dispatch 调优」：config/grid/table 模式、已实例化集合交集防 undefined symbol、多点重复计时防粗测误判、同机同次对比、split-KV trap 判据与进程隔离跑危险探针；SKILL.md 与缺口队列同步 | FA2 移植 host 调优真机实测（含早期 gtype 误判被 24 点复测推翻、splitkv trap cfg0 亦复现） | 本地已更新，待提交 |
 | 2026-12-24 | ② | `mars-hpcc-dev-libraries` | 新增 HCFLASH（`libhcFlashAttn.so`）条目与实测 C API 契约要点（mha_fwd/varlen/kvcache/bwd、extend inline 结构体、GQA group-reduce、lse 布局、split-KV 无 trap、与厂商 wheel 区别）；frontmatter 触发词补 HCFLASH/libhcFlashAttn/mha_* | flash-attn-3-mars `_hcflash.py` ctypes 直绑真卡验证（mha_bwd 32/32、split-KV 3.0e-5 无 trap） | 本地已更新，待提交 |
 
+| 2026-12-24 | ① | `mars-hpcc-flash-linear-attention` | 功能测试闭环沉淀：算子 29/32 族（90.6%）/API 253/255（99.2%）聚焦套件 111 PASS；STATIC_WARPS 32→16 教训、shfl.sync 新命中（chunk_dplr/chunk_rwkv7，跨项目晋升候选）、chunk_log_linear PassManager、moba/deltaformer 外部 flash-attn 依赖、mean_pooling 上游缺陷、公共 API kwargs 不转发、RWKV6/7 LAPACK 缺口；gdn-demo 真机结果与上游 pytest 矩阵入档 | flash-linear-attention-mars 真机实测（commit 1eeedab/c8de540/133004a，mars/reports/ 四态清单）；项目 PORT-HISTORY「反哺去向」互链 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
