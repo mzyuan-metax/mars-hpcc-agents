@@ -29,7 +29,6 @@
 
 | 2026-12-24 | ③ | `org-profile/` + 资产库 §12 | 组织门面权威源纳入资产库，GitHub `.github` + Gitee 双端同步；二维码一行三列靠左 Donate/空/WeChat | 远端渲染验证 | 本地已更新 |
 
-| 2026-12-24 | ③ | `mars-hpcc-github` §6A.18/19 + 资产库 §13 | 项目维护技能 `mars/skills/`、分支保鲜 A+B、`sync-project-skills.sh` 汇聚脚本 | RSI 权限解耦（用户约定） | 本地已更新 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 

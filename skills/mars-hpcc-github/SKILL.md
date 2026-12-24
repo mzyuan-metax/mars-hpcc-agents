@@ -78,7 +78,6 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
    - **按项目加载（项目专属技能）**：目标项目若有专属技能（如 `mars-hpcc-llamacpp` /
      `mars-hpcc-vllm` / `mars-hpcc-flash-attention` / `mars-hpcc-torch` / `mars-hpcc-sglang` …，
      共 54 个 L2 技能），**必须加载**——项目约定优先于通用规范（见分工表）；
-     若项目仓 `main:mars/skills/` 已有该项目技能，**优先读取 `origin/main` 的最新版本**（§6A.19-B）；
    - **范围边界**：`mars-metax-*` 为厂商侧（MetaX/MACA）适配，与对外发布/RSI 提升无关，
      不纳入本规范反哺范围。
    - 加载动作本身在会话开头完成（`skill` 工具调用），**先加载、后动手**；纯讨论/诊断
@@ -89,7 +88,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 
     | 类 | 经验性质 | 反哺目标 | 典型内容 |
     |---|---|---|---|
-    | **① 项目技能** | 项目本身迭代（适配、转支持、测试、版本升级） | `mars/skills/mars-hpcc-<project>/`（项目 `main` 分支，§6A.18）→ 汇聚至 `mars-hpcc-agents` 同名技能 | 该项目新版本基线、新增支持/转支持、已知坑、构建与验证口径、项目特有优化 |
+    | **① 项目技能** | 项目本身迭代（适配、转支持、测试、版本升级） | `mars-hpcc-<project>`（项目专属技能） | 该项目新版本基线、新增支持/转支持、已知坑、构建与验证口径、项目特有优化 |
     | **② Mars 平台技能** | 属 Mars 平台性质的适配/性能优化（跨项目可复用） | `mars-hpcc-gpu-specs` / `mars-hpcc-dev-*` / `mars-hpcc-offline-build` / `mars-hpcc-dev-overview` / `mars-hpcc-convert` / `mars-hpcc-docker` | htcore MMA、warp64 语义、HCCL 编排、VMM 行为、编译器/工具链坑、性能收益与回退条件、真卡实测推翻旧结论 |
     | **③ 项目规范技能** | 项目上的好设计、好规范、可通用化的流程 | **`mars-hpcc-github`**（本技能，总规范） | 新的目录/文档约定、测试报告与门禁机制、分支/发布实践、可复用的项目组织范式 |
 
@@ -159,7 +158,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 4. 性能测试 | 对照口径 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
 | 5. 平台特性性能优化 | 依托 warp64/htcore MMA/HCCL/VMM 等的优化台账 + 经验反哺技能 | §0.10 / §6A.15；`mars/PERF.md`、平台技能 |
 | 6. Demo 案例 | 一案例一文件夹（入口/数据/结果/README） | §6A.10；`mars/samples/` |
-| 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 + `mars/skills/` 维护技能 | §5 / §6 / §6A.11–14,18–19；`mars/README.md`、`mars/QUICK_START.md` |
+| 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14,18–19；`mars/README.md`、`mars/QUICK_START.md` |
 | 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
 | 9. 发布 | tag/Release/wheel/`.run` + 审计门禁（`mars-hpcc-audit`）+ Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars-hpcc-audit`；`mars/docs/UPSTREAM-TRACK.md` |
 
@@ -524,7 +523,6 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
    ├── samples/         # 【有 demo 案例的项目】一案例一文件夹：可运行入口+数据+结果+案例 README；samples/README.md 总述（第 10 条）
    ├── tests/           # 测试代码（入仓、可复现，§5A）
    ├── plugins/         # 插件代码（不直接改项目源码的扩展实现）
-   ├── skills/          # 【本项目维护技能】mars-hpcc-<project>/SKILL.md（第 18、19 条）
    └── scripts/         # 脚本：install_deps.sh（依赖安装，离线感知）、pack.sh 等 .run 打包/发布脚本（第 6、7 条）、构建/测试/验证/工具链包装
    ```
 
@@ -598,30 +596,6 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
 17. **上游同步追踪 `mars/docs/UPSTREAM-TRACK.md`（2026-12-24 确立）**：记录官方上游
     main / tag 的新版本追踪——`日期 | 上游 commit/tag | 本次同步/取舍 | 对拍结论 |
     对应分支`；服务 §1A main 跟官方 main 的长期迭代，以及版本分支的 tag 移植决策。
-18. **本项目维护技能 `mars/skills/`（2026-12-24 确立，RSI 权限解耦）**：
-    项目会话在**自己的仓库**拥有完整写权限，因此项目专属技能由项目自身维护，
-    避免 RSI 反哺受限于资产库 / 本地技能目录权限：
-    - 目录结构：`mars/skills/mars-hpcc-<project>/SKILL.md`（可附 `references/`、
-      `scripts/`），技能名与 `mars-hpcc-agents` 资产库**沿用同名**（如
-      `mars-hpcc-llamacpp`），同步时直接覆盖，零映射成本；
-    - 反哺路径：项目迭代 / 性能优化 / 转支持 / 踩坑规避（§0.10 ①）→ 直接更新
-      `main:mars/skills/mars-hpcc-<project>/` → `mars-hpcc-agents` 汇聚脱敏与门禁
-      → 安装回 `~/.dsh/skills/` → 下一个项目 §0.9 直接受益；
-    - 技能内容同样遵守 §0.1/§0.4/§0.6 红线与「待验证 / 已知缺口」节（§0.10）。
-19. **分支间技能保鲜（A+B 组合，2026-12-24 确立）**：
-    **`main` 分支的 `mars/skills/` 是本项目技能的唯一权威、唯一可写源**；
-    官方 tag 版本分支不独立演进技能，按两层保鲜：
-    - **B（会话按需读 main）**：任何分支会话启动（§0.9）加载项目技能时，
-      一律优先从 `origin/main:mars/skills/mars-hpcc-<project>/` 读取最新内容
-      （`git show origin/main:mars/skills/...`），不依赖当前分支副本是否过期；
-      技能改动只提交到 `main` 分支；
-    - **A（同步脚本刷分支）**：`mars-hpcc-agents/scripts/sync-project-skills.sh`
-      从 `main:mars/skills/` 拉取，将技能快照刷新到各活跃版本分支，
-      有变化时才产生一次 `chore: sync project skills` 提交，保证离线 clone
-      任一版本分支也携带完整技能；
-    - 版本分支若需针对该版本记录技能差异，写入 `mars/docs/` 或 `PORT-HISTORY.md`，
-      **不改技能本体**，避免跨分支分叉。
-
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash

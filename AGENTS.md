@@ -16,7 +16,6 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 | `org-profile/` | 组织门面唯一权威源（README + 二维码），同步至 GitHub `.github` / Gitee（§12） | profile 内容变更时 |
 | `scripts/update-org-profile.py` | 组织 profile §3 清单自动生成与双端同步脚本（§12） | 资产库迭代时 |
-| `scripts/sync-project-skills.sh` | 项目仓 `main:mars/skills/` → 资产库 → 环境汇聚与分支刷新（§13） | 项目技能 RSI 反哺后 |
 
 ## 2. 技能包规范（skills/）
 
@@ -116,7 +115,6 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
-- **2026-12-24（三）**：项目维护技能 `mars/skills/` 与分支保鲜 A+B 方案（§13），`sync-project-skills.sh` 汇聚脚本入库；`mars-hpcc-github` §6A.18/19 同步。
 - **2026-12-24（三）**：组织 profile 内容纳入本库 `org-profile/` 作为唯一权威源（§12），GitHub `.github` + Gitee 双端同步；Gitee 组织 description 已同步，正文为网页端字段。
 - **2026-12-24（三）**：组织 Overview 修正为 `.github/profile/README.md`（GitHub 官方规则）——同名仓库 `mzyuan-metax/mzyuan-metax` 不显示于组织主页，已改由 `mzyuan-metax/.github` 承载并验证渲染；§12 与 `update-org-profile.py` 同步。
 - **2026-12-24（三）**：组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 建立并纳入本库维护（§12）——全英文门面 README + 二维码 + 近期适配清单生成脚本 `scripts/update-org-profile.py`。
@@ -237,21 +235,3 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    或 Gitee 组织介绍需网页端编辑时，才人工处理；常规版本更新一律自动。
 7. **登记**：自动更新结果记入 `skills/CHANGELOG.md`
    （日期 | profile 自动更新 | `--days` 值 | commit SHA | 仓库数），随本库迭代一并提交。
-
-## 13. 项目维护技能汇聚（2026-12-24 确立）
-
-项目 RSI 反哺受限于资产库/环境写权限时，由项目仓在**自身仓库**维护技能，
-本资产库负责汇聚、脱敏、门禁与分发（规范见 `mars-hpcc-github` §6A.18 / §6A.19）。
-
-1. **权威源**：项目 `main:mars/skills/mars-hpcc-<project>/SKILL.md`（与资产库同名，沿用
-   `mars-hpcc-<project>`）。版本分支不独立演进技能。
-2. **分支保鲜（A+B）**：B = 会话启动优先读 `origin/main:mars/skills/`；
-   A = `sync-project-skills.sh --sync-branches` 将 `main` 技能快照刷新到各活跃版本分支。
-3. **汇聚流程**：
-   ```bash
-   bash scripts/sync-project-skills.sh <project-repo-dir> [--sync-branches]
-   bash scripts/sync-project-skills.sh --all [--sync-branches]
-   ```
-   从项目 `main` 导出 `mars/skills/` → 脱敏 → 覆盖 `skills/` → 安装到 `~/.dsh/skills/`
-   → 过 `sync-sanitize.sh --check` → 随本库一并提交推送（GitHub + Gitee）。
-4. **登记**：在 `skills/CHANGELOG.md` 记一笔（日期 | 类别① | 项目技能 | 同步来源 | 状态）。
