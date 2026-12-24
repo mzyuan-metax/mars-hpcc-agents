@@ -1,16 +1,22 @@
 # mars-hpcc-agents
 
-面向 Mars HTHPCC 软件栈（Mars X 系列 GPU）的 Agent 技能与知识库，支撑 AI 框架向 Mars 平台的移植与迭代。
+## 1. 概述
 
-主要功能：
+面向 Mars HTHPCC 软件栈（Mars GPU）的 Agent 技能与知识库，支撑 AI 框架向 Mars 平台的
+移植与迭代；当前 80 个 Agent 技能，跟踪 64 个 AI 框架的移植、编译、测试与发布状态。
+
+> 本仓库由 mzyuan-metax 组织维护；[MIT](LICENSE) 许可。英文组织门面见
+> [mzyuan-metax/.github](https://github.com/mzyuan-metax/.github)。
+
+## 2. 特性
 
 - **技能安装**：提供 80 个 Agent 技能（一仓一维护技能 + 平台开发 / 硬件规格 / 发布规范知识库），覆盖框架迁移、离线真卡编译、镜像迁移、平台开发与发布规范，支持命令行或提示词一键安装；
 - **框架移植跟踪**：记录 PyTorch、vLLM、SGLang、Triton 及注意力 / 算子 / RAPIDS / 生信等 64 个框架的移植、编译、测试与发布状态；
 - **开发经验沉淀**：编译链、命名替换、验证门禁、离线工程等关键经验与坑点，供后续迭代直接引用。
 
-## 安装（DSH）
+## 4. 提示词
 
-把技能包复制到 DSH 技能目录 `~/.dsh/skills/`，新开会话生效。
+安装（DSH）：把技能包复制到 DSH 技能目录 `~/.dsh/skills/`，新开会话生效。
 
 **方式一：命令行**
 
@@ -29,7 +35,10 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 共安装 80 个技能，清单见 [skills/README.md](skills/README.md)。
 
-## AI 框架
+## 9. Release 情况
+
+已移植到 Mars HTHPCC 的 AI 框架（64 个，按层分类）；每行含仓库链接、已支持版本与
+维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
 ### Release（2026-12-24）
 
@@ -109,7 +118,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 | [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | TVM FFI（一等 hpcc 设备类型，DLPack 张量交换） | 0.1.11 | [mars-hpcc-tvm-ffi](skills/mars-hpcc-tvm-ffi/) |
-| [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d / 3.10.2.6 | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
+| [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
 
 #### GPU 管理与监控层
 
@@ -145,6 +154,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [`scripts/`](scripts/) | 维护脚本（技能脱敏同步、发布跟踪、org-profile 同步） |
 | [`AGENTS.md`](AGENTS.md) | 仓库约定与规则 |
 
-## 开源协议
+## Disclaimer / 免责声明
 
-[MIT](LICENSE)
+本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
+
+The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer. Contact: labelnet@foxmail.com.
