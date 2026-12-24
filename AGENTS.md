@@ -204,7 +204,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 
 ## 12. 组织 profile 自动维护（2026-12-24 确立）
 
-组织门面内容以本库 `org-profile/` 为**唯一权威源**（标题 `# Mars HTHPCC <sub><em>by mzyuan</em></sub>`，上下空行）（`README.md` + `images/`），
+组织门面内容以本库 `org-profile/` 为**唯一权威源**（标题 `# Mars HTHPCC Adaptation <sub><em>by mzyuan</em></sub>`，上下空行）（`README.md` + `images/`），
 随本资产库迭代**自动同步**到 GitHub / Gitee 组织主页，无特别要求时不做人工复核；
 **驱动源是本资产库的清单规则与迭代，而非默认时间窗**。
 
