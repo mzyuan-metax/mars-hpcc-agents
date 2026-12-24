@@ -108,15 +108,13 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
       红线同样适用于本地技能内容；平台技能涉及型号仅按 §0.6 允许的技术口径，对外发布文本禁）；
     - 反哺后**重读该技能确认上下文连贯**，必要时同步其 frontmatter 描述与触发词。
 
-    **跨工作区技能反哺与安装门禁（2026-12-24 确立）**：项目会话通过 profile 的
-    `sandbox-policy.additionalWritableRoots` 获得对 `mars-hpcc-agents` 的可读写权限，
-    因此反哺时**直接更新 `mars-hpcc-agents/skills/<技能>/`**（单一权威源，不另立项目副本）：
-    1. 修改技能 → 在 `mars/docs/PORT-HISTORY.md` 或 `KNOWN-ISSUES.md` 记「反哺去向」；
-    2. **必须执行安装** `bash ~/dsh-space-mars/mars-hpcc-agents/scripts/install-skills.sh`
-       （或带技能名只装该项）→ 安装到 `~/.dsh/skills/`，**新开会话才生效**；
-       脚本先过 `sync-sanitize.sh --check` 脱敏门禁，不通过则拒绝安装；
-    3. 提交并推送 `mars-hpcc-agents`（GitHub + Gitee）完成资产落盘；
-    4. **未执行安装与推送的反哺不算完成**（§8 清单必检）。
+    **跨工作区技能反哺顺序（2026-12-24 确立）**：profile 的
+    `sandbox-policy.additionalWritableRoots` 对 `mars-hpcc-agents` 与 `~/.dsh/skills`
+    均开放读写（无安装脚本）。项目会话更新技能时**必须按顺序双写**：
+    ① 先更新 `mars-hpcc-agents/skills/<技能>/`（权威源）；
+    ② 再同步更新 `~/.dsh/skills/<技能>/`（环境生效，新开会话加载）；
+    ③ 过 `sync-sanitize.sh --check` 门禁、记 CHANGELOG、提交推送资产库。
+    只写一处不算完成（§8 清单必检）。
 
     **反哺时机与追溯**：
     - 时机：项目迭代完成、性能调优有结论、「初判不支持→转支持」（§5A）、踩坑并规避、
@@ -636,8 +634,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **审计门禁通过**（`mars-hpcc-audit`）：全树红线 + `--text` + `--names` + `--desc` +
       资产库 `sync-sanitize --check` 按场景执行，结论与误报定性已留 ledger
 - [ ] **三类反哺技能**（§0.10）：① 项目迭代经验 → 项目技能；② Mars 平台适配/性能优化经验 →
-      平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；直接更新 `mars-hpcc-agents/skills/`，
-      在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」，**执行 `install-skills.sh` 安装并推送资产库**
+      平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；仅反哺真卡验证有效的通用结论，
+      在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」
 - [ ] **分支拓扑与 README 口径**（§1A）：main=上游 main 基线+适配优化且全英文+全版本矩阵；上游 tag
       版本分支承载该版本适配/优化；版本分支 README 内容按版本裁剪；免责声明双语固定文案不变
 - [ ] **tag 分支不自动移植**（§1A）：未指明目标 tag 时已停下提醒并询问，未自行挑选/批量移植
