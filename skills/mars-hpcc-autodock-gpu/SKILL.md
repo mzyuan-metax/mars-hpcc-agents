@@ -18,7 +18,7 @@ description: 维护 autodock-gpu-mars 仓库（AutoDock-GPU CUDA 分子对接流
 | 仓库 | mzyuan-metax/autodock-gpu-mars |
 | 上游基线 | autodock-gpu develop @ e28e631（v1.6-21；上游 tag 分支不自动移植，仅显式要求时建） |
 | Mars 版本标识 | `autodock-gpu1.6-hpcc3.10.2.6`（仓内唯一载体） |
-| 分支 | main（上游 develop 基线 + Mars 适配） |
+| 分支 | main（上游 develop @ e28e631 基线 + Mars 适配，tag v-main-hpcc3.10.2.6）+ **1.6**（上游 tag v1.6 @ e63e6f6 基线 + 同款适配，tag v1.6-hpcc3.10.2.6；版本分支制备 2026-12-24） |
 | 交付形态 | 可执行（bin/autodock_gpu_128wi + bin/adgpu_analysis；NUMWI 档位） |
 | 工作树 | dsh-space `autodock-gpu-mars-work/AutoDock-GPU/` |
 
@@ -105,6 +105,14 @@ libruntime_cu.so）+ GCC≥9 + GNU make。单 TU 设备编译（kernels.cu inclu
 
 ## 更新说明
 
+- 2026-12-24：**v1.6 版本分支制备完成**（分支 1.6 + tag v1.6-hpcc3.10.2.6，本地制备待推送）。
+  基线核对法：`git diff v1.6 e28e631` 仅 10 文件（全 host/OpenCL/python）——适配面 6 文件
+  （cuda/ 3 + performdocking.h + defines.h + Makefile.Cuda）与测试资产两基线**逐字节一致**
+  → main 适配 1:1 重放，host 仍零改动。真卡验证：构建 BUILDEXIT=0；5 系统 oracle 全 rc=0；
+  1stp 预算匹配全局最小差 0.01 kcal/mol（GPU 参考）；REPRO 3ce3 --seed 42 ×2 → 100/100
+  逐位一致；stderr 零 HCR。**性能测量新纪律**（已反哺 mars-hpcc-offline-build）：固定预算
+  基准未钉 --devnum 时墙时可被争用夸大 ~53×（180.5s vs 空闲钉卡 3.37s，复现 2 次）——
+  钉空闲卡 + 复跑 + 吞吐交叉核对后才可发布性能数据。
 - 2026-12-24：v-main-hpcc3.10.2.6 发布（可执行形态）；维护技能建立。warp64 32-lane
   掩码裁决与 32-lane 模式 2/2 晋升已反哺 mars-hpcc-gpu-specs（RSI 通道）。
 

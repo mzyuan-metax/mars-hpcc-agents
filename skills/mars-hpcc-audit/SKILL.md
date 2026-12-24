@@ -56,6 +56,7 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 | `NVCV_*` 宏实参 `X000`/`X128` | 误报 | CV-CUDA 图像格式/通道记号 |
 | `X000`（`tools/linter/adapters/flake8_linter.py` 的 `X000 linting` 正则） | 误报 | 上游 PyTorch lint 工具 flake8 超时错误占位码（非 GPU 型号）；pytorch-mars 全版本分支复现（2026-12-24 全树审计确认）；是否入 audit.sh 过滤清单待用户审批（规则性改动，§0.11 审批闸） |
 | `macaw` / `macaron` / `MACaddress` / `gpuDirectRDMA` / `TMACache` / `MmaCallback` | 误报 | 自然词与上游标识符（脚本已过滤） |
+| `Whatchamacallit`（watcha-**maca**-llit） | 误报 | 上游 rapidsai/cudf `skills/` 评测夹具自然英语词（cudf-csv-etl eval 产品名列表）；cudf-mars 全树审计实证（2026-12-24）——上游 eval 内容保留、记录放行；audit.sh FP_FILTER 加白建议待用户审批（§0.11 审批闸） |
 | `py3-none-any` / `cp312-none-*` | 误报 | PEP 425 合法 ABI 标签，非占位符 |
 | `HTHPCC SDK ≥ X.Y.Z` | 豁免 | README 最低版本约束（§5.2 例外①） |
 | `*-hpcc<SDK>-x86_64.run` / `+mars<SDK>` | 豁免 | 具体包名 / wheel PEP 440 本地段（§5.2 例外②③、§3） |

@@ -97,6 +97,7 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 - CPU 上限自动分档：脚本扫到编译进程（cmake/ninja/make/htcc/gcc…）→ 保守档 GPU 50%（1卡32核/2卡64核）、CPU 50%；无编译 → 高档 GPU 90%（1卡57核/2卡114核）、CPU 85%（`-g 0` 纯 CPU 任务，不占 GPU 令牌）。`systemd-run --user --scope -p CPUQuota` 硬限制，防止测试自旋打满 CPU 让 sshd 拿不到时间片。
 - 每个 GPU 任务用 `timeout` 包裹（`-t <秒>`），超时 kill 进程组并释放令牌——防止假死占卡（GPU 0% + CPU 100% 自旋是典型症状）。
 - 用 `~/gpu-run.sh`（`scripts/gpu-run.sh` 部署）统一入口，`flock` 保护卡数状态；SSH 断开也可归还令牌。
+- **性能测量必须钉卡 + 复跑验证（2026-12-24 AutoDock-GPU v1.6 实证）**：共享卡上墙时可被外部争用夸大数十倍——同一设备代码的固定预算基准，未钉 `--devnum` 时 180.5s vs 钉到确认空闲卡 3.37s（~53×差；两次独立运行复现 3.374/3.375s；两基线 oracle 级吞吐一致 130–170K eval/s，证明差异源于测量环境而非代码）。纪律：测量前 `ht-smi` Process 段确认目标卡空闲；应用层 `--devnum`/`--device-id` 钉到该卡；至少复跑 2 次确认可重复；发布性能数据注明测量条件（卡号/负载态/gpu-run 模式）。墙时数据入库前先与同口径吞吐交叉核对。
 - DSH 侧配合：长测试用 `nohup setsid ... &` 后台化 + 轮询，或把 shell 工具超时提到 300s+，避免 60s 默认超时触发重试、重复下发任务。
 - 完整规则、调用模板与验证记录：`references/gpu-run-scheduler.md`。
 
