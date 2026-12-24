@@ -49,6 +49,7 @@
 | 2026-12-24 | ③ | `scripts/update-org-profile.py` | org-profile 同步两处 bug 修复：① 审计容器名误报——克隆目录名 ".github" 触发 audit.sh 检查 #2 `find -name ".github"` 自匹配（profile 仓库本体即 .github 仓、内容无 CI 文件），克隆目录改中性名 "repo" 让审计按树内容评估；② Gitee push remote 名——克隆默认 remote 为 origin 而 push 目标名为 remote 参数（"gitee"），克隆后 remote≠origin 时更名 | 每日盘点首跑（2026-12-24）复现两处失败 → 修复后双端成功（GitHub 2caa42a / Gitee dbe3f8c，exit 0） | 已脱敏同步 |
 | 2026-12-24 | ③ | org-profile 自动更新（§12.7 登记） | 每日盘点口径首跑：`--days 1`；§3 Repositories 清单 31 仓（9 分类）；GitHub `.github/profile` @ 2caa42a、Gitee `.github` @ dbe3f8c；审计门禁通过（容器名修复后）；双端回读校验 | `scripts/update-org-profile.py --auto --days 1`（exit 0） | 已脱敏同步 |
 | 2026-12-24 | ③ | `scripts/update-org-profile.py` + 资产库 §12.4 | §3 Repositories 全量化修复：时间窗过滤（--days 1）致 vLLM/sglang/vllm-omni/sglang-omni/llama.cpp/DiffSynth/cuda-samples 等主力框架从远端消失（用户发现）；build_sections 去窗改全量（63 -mars + hcoplib = 64 仓），REPO_CATEGORY/INTRO 补全至 64 仓十类分组，HEADER 改全量措辞，--days 降兼容参数；中文清单确认 README Release 表全覆盖 | 远端回读 64 行核验（vLLM 等主力框架回位）；红线扫描仅 org URL（与既有 profile 一致） | 已脱敏同步 |
+| 2026-12-24 | ③ | org-profile 自动更新（§12.7 登记） | 全量化修复后同步：§3 Repositories 64 仓（十类分组：Inference Serving 7 / Model Toolchains 7 / Frameworks 3 / Attention 16 / Quantization-Kernels 12 / Compilers-Memory 11 / Benchmarks 1 / Scientific Computing 3 / AI4S 4 / Training 0 占位）；GitHub `.github/profile` @ 05fbce5、Gitee `.github` @ 342dfd3；审计门禁通过；双端回读 64 行核验（主力框架全回位） | `scripts/update-org-profile.py --auto`（exit 0） | 已脱敏同步 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
