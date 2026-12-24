@@ -74,6 +74,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-sageattention` + `mars-hpcc-gpu-specs` | sageattention 功能测试闭环：树等价（main==2.0.1，远端孤儿重写对齐+本地 tag 修正）；四态算子 8/8=100%（INT8-QK+FP16-PV 17 配置网格 53 项、FP8 两路径门控+强制 54/54、hcTriton 三量化器）、API 12/13=92.3%（唯一不支持 sageattn_varlen=有意裁剪）；厂商契约分层对照 A 11/11 + B1 6/6 + B2 有意偏离 5 配置逐项一致；runner 7 步端到端 PASS（含「安装包==仓库树」sha256 门禁）；性能未调优如实（0.79–5.05 vs FA2 9–63 TFLOPS，6 项优化空间登记 PERF）；②晋升 gpu-specs 缺口队列 2 项（Partialreduce64 行归约/ALayout==CLayout+INT8 收缩路线 ≥2 候选） | sageattention-mars 真机实测（commit bdf930b..328a885 main + 2bfcfee 2.0.1，mars/reports/ 四态清单+benchmarks JSON）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-spargeattention` + 平台技能×2 | spargeattention 功能测试闭环：树等价（main/2.0.1/origin 同指 462f62a）；四态算子 7/9=77.8%（融合量化器/top-cdf 块选择/稀疏注意力内核/PV-skip/GQA/bottom-right causal/LSE；不支持=LUT 公开路径+fp8/fp4/int4 双缺）、API 6/10=60.0%（不支持=HND 布局 NHD-only 断言/varlen/反向/公开 LUT）；真机 136+28+35+11 全过 + oracle 归因 11/11（DEV=11/VENDOR-FAIL=2 参照缺陷预期形态 MINE-FAIL=0）；厂商 .so Arch1000 符号 116 处/Arch1500-1600 零固化回归门禁；**KI-SP08 masked-load 无 other 尾块未定义面**（厂商逐行保留保真不修→dev-frameworks 缺口队列，探针面口径）；HCFLASH 同口径基线如实（当前实现 0.12–0.39×，内核级块跳过收益 ~1.4×@topk=0.8，优化台账登记）；②gpu-specs INT8 收缩路线第 2 项目复现（晋升计数 +1） | spargeattention-mars 真机实测（commit 96962cd/44c8e8a/085a245 main + 796e4db 2.0.1，mars/reports/ 四态清单+benchmarks JSON）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
