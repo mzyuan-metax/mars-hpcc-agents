@@ -37,6 +37,7 @@
 
 | 2026-12-24 | ① | `mars-hpcc-flash-linear-attention` | 功能测试闭环沉淀：算子 29/32 族（90.6%）/API 253/255（99.2%）聚焦套件 111 PASS；STATIC_WARPS 32→16 教训、shfl.sync 新命中（chunk_dplr/chunk_rwkv7，跨项目晋升候选）、chunk_log_linear PassManager、moba/deltaformer 外部 flash-attn 依赖、mean_pooling 上游缺陷、公共 API kwargs 不转发、RWKV6/7 LAPACK 缺口；gdn-demo 真机结果与上游 pytest 矩阵入档 | flash-linear-attention-mars 真机实测（commit 1eeedab/c8de540/133004a，mars/reports/ 四态清单）；项目 PORT-HISTORY「反哺去向」互链 | 已脱敏同步 |
 | 2026-12-24 | ② | `mars-hpcc-offline-build` | 新增「运行环境坑（torch 音频/媒体链）」节：libhtomp.so 运行解析（`htgpu_llvm/lib` + 非交互 shell 须 source env 脚本）、torch inductor hpcc 导出 venv 补丁、ffmpeg xcb wrapper、gpu-run `-t` 须覆盖排队+全套时长（实测 900s 中段 kill）；frontmatter 触发词扩充；缺口队列 +1（全套 1800s 校准） | whisperx-mars 真机实测（run_all.sh 重跑：libhtomp 修复后 env_probe/imports/audio/vad/transcribe_cpu 全 PASS；`-t 900` kill 复现；项目 commit 18a45aa，PORT-HISTORY「反哺去向」互链） | 已脱敏同步 |
+| 2026-12-24 | ③ | `mars-hpcc-github` | Runner 可复现门禁（§5A 新段 + §8 新检查项）：AGENTS 宣称的测试结论必须可被入库 `mars/tests/` runner 复现、runner 相对路径须对仓库结构自检；§0B 悬空引用修正（`§6A.11–14,18–19`→`§6A.11–14,17`，§6A 实止 17 条） | whisperx-mars 真机实测（run_all.sh upstream_pytest 路径 bug：宣称 12/12 却 rc=4 不可复现，修正后 PATH_OK）；**用户批准 A+B（§0.11 审批闸）** | 已脱敏同步 |
 
 | 2026-12-24 | ② | `mars-hpcc-offline-build` | 主机侧 C++ USE_CUDA 构建面：libsymbol_cu.so（291 个 cuda* 符号）使 runtime 链接面可行 + 构建侧适配三件套（兼容头/libcudart 替身/-I/-L+存根库）；「可配置 ≠ 可构建」——止步点多在构建携带设备传输组件的 driver API 命名面（CUmemFabricHandle/export_handle 类，mooncake p2p_device_transport 实证） | mooncake-mars 2026-12-24 真机 USE_CUDA 构建实验系列日志 + KI-5 定界 | 已脱敏同步 |
 

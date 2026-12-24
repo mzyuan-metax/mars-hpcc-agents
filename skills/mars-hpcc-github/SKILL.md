@@ -168,7 +168,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 4. 性能测试 | SDK 自带算子库同口径基线 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
 | 5. 平台特性性能优化 | 基线不是上限：评估优化空间，依托 warp64/htcore MMA/HCCL/VMM 等优化 + 经验反哺技能 | §0.10 / §6A.15；`mars/PERF.md`、平台技能 |
 | 6. Demo 案例 | 一案例一文件夹（入口/数据/结果/README） | §6A.10；`mars/samples/` |
-| 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14,18–19；`mars/README.md`、`mars/QUICK_START.md` |
+| 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14,17；`mars/README.md`、`mars/QUICK_START.md` |
 | 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
 | 9. 发布 | tag/Release/wheel/`.run` + 审计门禁（`mars-hpcc-audit`）+ Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars-hpcc-audit`；`mars/docs/UPSTREAM-TRACK.md` |
 
@@ -477,6 +477,10 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
 
 **测试代码**：入项目 `mars/tests/`，**可复现**（一键运行；依赖与运行条件注明在
 文件头或 AGENTS.md）；真卡实测数据同步到 AGENTS.md §6 验证状态。
+**Runner 可复现门禁（2026-12-24 确立）**：AGENTS §6 宣称的测试结论**必须可被入库的
+`mars/tests/` runner 复现**——runner 写完/改动后须实跑一遍验证；runner 相对路径
+（`$HERE/..`）须对实际仓库结构自检（教训：多写一层 `..` 指向仓库根的父目录，宣称
+全过实际 rc=4 不可复现）。「宣称了但 runner 复现不了」视为不合规。
 
 **与既有技能的关系**：真卡验证流程/工具链见 `mars-hpcc-offline-build`；
 算子级对拍验证（test-backend-ops 等）见对应项目技能。
@@ -675,6 +679,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       （不涉及的整行不写、不留占位），涉及类别必须给覆盖率/支持率结论（禁空话）；
       支持/不支持清单（含原因）入 `mars/reports/`，**「初判不支持」与「转支持」四态追踪**
       与 PORT-HISTORY「转支持记录」一致，测试代码入 `mars/tests/` 且可复现
+- [ ] **Runner 可复现**（§5A runner 可复现门禁，2026-12-24 确立）：AGENTS §6 宣称的测试
+      结论可被入库 `mars/tests/` runner 复现（runner 改动后实跑一遍；相对路径对仓库结构自检）
 - [ ] **目录结构就位**（§6A）：源码原始结构 + README.md（上游 README 已备份）+ AGENTS.md +
       `mars/` 目录（README.md / QUICK_START.md / ENV.md / PROMPT.md / docs /
       requirements.txt·DEPS.md / reports / models·ops·samples / tests / plugins / scripts）
