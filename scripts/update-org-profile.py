@@ -217,6 +217,7 @@ def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audi
         static_base = base_text.replace(
             "<sub><em>by mzyuan</em></sub>\n\n> Open-source",
             "<sub><em>by mzyuan</em></sub>\n\n---\n\n> Open-source", 1)
+        static_base = "\n" + static_base
     new_text = apply_section(static_base, generated)
     if readme.exists() and readme.read_text(encoding="utf-8") == new_text:
         # 仍检查图片是否齐全
