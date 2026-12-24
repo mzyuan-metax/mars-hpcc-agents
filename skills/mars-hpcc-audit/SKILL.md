@@ -59,6 +59,7 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 | `py3-none-any` / `cp312-none-*` | 误报 | PEP 425 合法 ABI 标签，非占位符 |
 | `HTHPCC SDK ≥ X.Y.Z` | 豁免 | README 最低版本约束（§5.2 例外①） |
 | `*-hpcc<SDK>-x86_64.run` / `+mars<SDK>` | 豁免 | 具体包名 / wheel PEP 440 本地段（§5.2 例外②③、§3） |
+| `mzyuan-metax/.github` 组织 profile 仓库 | **永久豁免** | 非 `*-mars` 移植仓，`audit.sh` 全树模式直接 PASS；其权威源为 `mars-hpcc-agents/org-profile/`，由 `sync-sanitize.sh` 门禁保证（§12） |
 
 **新误报**：确认后先追加到 `audit.sh` 的过滤清单（真规则误伤）或本判例库，并在 ledger 留痕；
 不得仅口头放行。

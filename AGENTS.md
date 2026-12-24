@@ -227,6 +227,9 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    - **Gitee**：组织 `mzyuan-metax` 的组织介绍读 `.github/README.md` + 根目录 `images/`
      （相对路径 `images/xxx.png` 解析到仓库根；GitHub 侧是 `profile/`，故双端图片路径不同）；
      组织 description 同步为同一门面简述。
+   - **审计豁免**：两端 `.github` profile 仓库在 `mars-hpcc-github/scripts/audit.sh`
+     全树模式下**永久豁免**（非 `*-mars` 移植仓；内容由 `org-profile/` 权威源 +
+     `sync-sanitize.sh` 门禁保证），详见 `mars-hpcc-audit` §3 判例库。
 3. **§3 规则源（以 mars-hpcc-agents 为主）**：`scripts/update-org-profile.py` 的
    `CATEGORIES` / `REPO_CATEGORY` / `INTRO` 为权威规则源；分类顺序与说明、表格列
    `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions

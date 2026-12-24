@@ -147,6 +147,21 @@ else
   DIR="${1:-.}"
   [ -d "$DIR" ] || { echo "用法: bash audit.sh <repo目录> | --text <文件> | --names <产物名>... | --desc <repo名>"; exit 2; }
 
+  # 永久豁免（2026-12-24）：组织 profile 仓库（mzyuan-metax/.github）不是 *-mars 移植仓，
+  # 其内容由 mars-hpcc-agents/org-profile/ 权威源与 sync-sanitize.sh 门禁保证。
+  # 判定：仓库根为 .github 且含 profile/README.md（GitHub），或 remote 指向 mzyuan-metax/.github（Gitee）。
+  PROFILE_DIR=0
+  if [ "$(basename "$DIR")" = ".github" ] && [ -f "$DIR/profile/README.md" ]; then
+    PROFILE_DIR=1
+  elif git -C "$DIR" remote -v 2>/dev/null | grep -qE '[:/]mzyuan-metax/\.github(\.git)?[[:space:]]'; then
+    PROFILE_DIR=1
+  fi
+  if [ "$PROFILE_DIR" -eq 1 ]; then
+    echo "== 组织 profile 仓库永久豁免 =="
+    echo "AUDIT PASS (org profile exempt — 权威源 org-profile/ + sync-sanitize.sh 门禁)"
+    exit 0
+  fi
+
   echo "== 1. 禁串扫描（子串级、大小写不敏感）=="
   check_forbidden "$DIR" || HITS=1
 
