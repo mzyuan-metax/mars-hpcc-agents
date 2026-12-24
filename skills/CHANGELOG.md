@@ -58,6 +58,8 @@
 
 | 2026-12-24 | ①+② | `mars-hpcc-flagtree` + `mars-hpcc-dev-frameworks` | flagtree 功能测试闭环：四态算子 12/15（80%）/API 23/27（85.2%）+3 初判；runner 42/42 实跑全过；wheel mars-only 口径核验；**KI-FT-01 tl.trans 独立 store 后端血统级缺口**（双安装交叉实证→按 §0.11 晋升写入 dev-frameworks 缺口队列，xfail 跟踪+诊断脚本固化）；浅克隆 tag 残留致 Gitee 误推即时回正教训（tag 推送前 SHA 比对） | flagtree-mars 真机实测（commit cff7e0da..e1d126db，mars/reports/ 四态清单+realcard 日志）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-24 | ①+② | `mars-hpcc-cupy` + `mars-hpcc-dev-libraries` | cupy 双线功能测试闭环（main=14.3.0 / 12.0 厂商对齐线分别构建验证）：算子 main 14/14 族 100%、12.0 13/13；API main 113/116=97.4%、12.0 102/104=98.1%+9 初判（ndimage jitify 转支持候选）；parity 21/21×双线 + JIT 9/9×双线 + SoftLink 8/8×双线 + 补丁面 26/26+18/18；runner 五步双线 ALL PASS；**KI-CUPY-06 hcspCoo2CsrKernel 重复项 ATU trap**（隔离取证→晋升 dev-libraries 缺口队列）；KI-CUPY-01 fp32 GEMM=TF32 级（平台库行为，对拍须 fp64 严格口径）；PERF：hcBLAS 直调 27–29 vs CuPy 28.5–28.6 TFLOPS 桥接无 measurable 损失 | cupy-mars 真机实测（main 4fdee6d / 12.0 75c233b，mars/reports/ 四态清单分线注明）；PORT-HISTORY 反哺去向（③ 覆盖率数据卫生候选只记录） | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

@@ -122,6 +122,7 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 8. 本机 Windows 无法编译/运行这些库，需真机 Linux + `/opt/hpcc`。
 
 ## 待验证 / 已知缺口
+- [ ] hcSPARSE `hcspCoo2CsrKernel` COO 重复项 ATU trap：含重复 (row,col) 项的 COO→CSR 转换触发 trap（隔离取证：含重复 trap / 无重复 OK / 另一主线同输入 OK → 版本/输入面相关）；规避=构造前去重；验证条件：hcSPARSE 版本 + 重复项构造单测；来源：cupy-mars 12.0 线 KI-CUPY-06
 
 - [ ] **HCFLASH C API 的 `leftpad_k` 与 extend 参数完整矩阵补测**：已确认 leftpad 为死参数；其余 block_table/softcap 组合已在 flash-attn-3-mars 覆盖；剩余未测边界（如 head_dim=512 fwd、alibi/attn_mask 非 FA3 面参数）可按需补探针。
 - [x] ~~<本技能待真机验证的适配/性能结论>~~（已回填 HCFLASH C API 实测契约）
