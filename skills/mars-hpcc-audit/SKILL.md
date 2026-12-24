@@ -31,6 +31,7 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 **四个模式的检查项**（与 `audit.sh` 对齐，规则细节以脚本为准）：
 - 全树：① 禁串（子串级、大小写不敏感）② CI/治理文件 ③ 运维信息/凭据 ④ README GPU 型号
   ⑤ X 系型号全树 ⑥ README SDK 版本号（≥ 约束与具体包名豁免）
+  （④⑥ 的 `README*.md` 扫描覆盖 `README.md` 与 `README_CN.md` 两版，红线同等适用）
 - `--text`：禁串 + GPU 型号 + 版本号模式
 - `--desc`：X 系型号 / 架构编号 / 厂商标识 / `on Mars HTHPCC Platform` 模板
 - `--names`：占位标识（含大小写、`:`/`/` 分隔；wheel `py3-none-any` 等 ABI 标签豁免）
