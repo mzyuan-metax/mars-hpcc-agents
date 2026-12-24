@@ -44,6 +44,7 @@
 | 2026-12-24 | ① | `mars-hpcc-mooncake` | 功能测试闭环沉淀：四态 API 31/34（91.2%）/CLI 2/6（33.3%，4 项上游二进制未打包）；43 项 0 失败（34 PASS+9 INFO，复跑可复现）；KI-5 *_on_cuda 4 API 已定界（cu-bridge 可配置但止步设备传输组件 driver API 命名面，转支持方向=构建侧门控+命名适配）；8 条新坑（报告计数滞后复跑核验、无 RDMA 设备 TCP 验证面等） | mooncake-mars 真机实测（commit 626c2fe/14a7dd1/921e7ab，mars/reports/ 四态清单+复跑日志入库）；平台经验 USE_CUDA 构建面已随类别②入 offline-build（ae4dc6f） | 已脱敏同步 |
 
 | 2026-12-24 | ① | `mars-hpcc-deep-gemm` | 功能测试闭环沉淀：main 六套件 ALL PASS + v0.5.0 独立树 ALL PASS；四态算子 21/32（65.6%）/API 78/107（72.9%，含转支持 2）；初判清零（dist 探针转支持）；**FP4 静默别名诚实性缺陷修复**（packed FP4 按 FP8 解释不报错数值全错 max-rel 683.8→显式 HardwareGapError，v0.5.0 已发布不回填）；FP8 门控双口径（与 TE 批互证：API 面可用 vs 硬件加速缺口分列）；性能基线 bf16 187.5/213.2 TFLOPS、fp8 语义轨 4.54e-6 | deep-gemm-mars 真机实测（commit 335d38e/63994bf，mars/reports/ 四态清单 + benchmarks/ 原始 JSON）；PORT-HISTORY 反哺去向三行 | 已脱敏同步 |
+| 2026-12-24 | ② | `mars-hpcc-gpu-specs` | warp64 32 位掩码行为主张冲突裁决完成（AutoDock-GPU 移植步①探针，真机 8 测试全过）：shfl/any 子组场景 H1「独立 32 组」成立（段相对寻址）、半 warp 参与无死锁、部分 warp 正确；策略 A 落地验证（warp 逻辑零改动 + 5 系统 .dlg 结果级对拍）；32-lane 硬编码适配模式复现计数 2/2（cv-cuda-mars + AutoDock-GPU）晋升正文门槛达标——正文晋升与优化指南 §4 冲突主张修正待 lead 审批（审批闸）；ballot 未覆盖留待验证子项 | AutoDock-GPU 移植真卡验证（探针 + oracle + REPRO 确定性矩阵，SDK 3.10.2.6） | 已脱敏同步 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
@@ -55,3 +56,4 @@
 | `mars-hpcc-github` | 跨项目模式晋升计数口径（≥2 项目）待多项目实测校准 | 规范自演进 | ⏳ |
 | `mars-hpcc-github` | 全 68 技能「待验证 / 已知缺口」节补齐进度 | 规范自演进 | 🔄 |
 | `mars-hpcc-offline-build` | whisperx-mars 全量测试套件在 gpu-run `-t 1800` 下的端到端时长待实测校准（实测 `-t 900` 不足、套件中段被 kill） | whisperx-mars | ⏳ |
+| `mars-hpcc-gpu-specs` | warp64 32 位掩码裁决完成：shfl/any 子组=独立 32 组（段相对寻址）、半 warp 无死锁、部分 warp 正确；32-lane 硬编码适配模式 2/2（cv-cuda-mars + AutoDock-GPU）晋升正文门槛达标——正文晋升 + 优化指南 §4 冲突主张修正待 lead 审批；ballot 未覆盖留待验证 | AutoDock-GPU + cv-cuda-mars 真卡 | ✅ 已裁决，晋升待审批 |
