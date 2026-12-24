@@ -115,6 +115,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：每日盘点批次——新增 9 个维护技能（ctranslate2/whisperx/
+  cugraph/cuml/raft/pyg/gasal2/ngia/autodock-gpu，技能总数 80）；README Release 表
+  登记 9 新仓并新增「科学计算与生信」层；CHANGELOG 流水登记；frameworks-status
+  追加 §9 批次记录。
 - **2026-12-24（三）**：组织 profile 内容纳入本库 `org-profile/` 作为唯一权威源（§12），GitHub `.github` + Gitee 双端同步；Gitee 组织 description 已同步，正文为网页端字段。
 - **2026-12-24（三）**：组织 Overview 修正为 `.github/profile/README.md`（GitHub 官方规则）——同名仓库 `mzyuan-metax/mzyuan-metax` 不显示于组织主页，已改由 `mzyuan-metax/.github` 承载并验证渲染；§12 与 `update-org-profile.py` 同步。
 - **2026-12-24（三）**：组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 建立并纳入本库维护（§12）——全英文门面 README + 二维码 + 近期适配清单生成脚本 `scripts/update-org-profile.py`。

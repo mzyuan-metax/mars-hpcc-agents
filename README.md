@@ -31,7 +31,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ## AI 框架
 
-### Release（2026-12-23）
+### Release（2026-12-24）
 
 #### 推理服务层
 
@@ -47,6 +47,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | llama.cpp 推理引擎 | 1.2.0 | [mars-hpcc-llamacpp](skills/mars-hpcc-llamacpp/) |
 | [ollama-mars](https://github.com/mzyuan-metax/ollama-mars) | Ollama 本地 LLM 服务（零源码补丁集成） | 0.40.23 | [mars-hpcc-ollama](skills/mars-hpcc-ollama/) |
 | [triton-inference-server-mars](https://github.com/mzyuan-metax/triton-inference-server-mars) | Triton Inference Server 推理服务栈 | 2.77.0 | [mars-hpcc-triton-server](skills/mars-hpcc-triton-server/) |
+| [ctranslate2-mars](https://github.com/mzyuan-metax/ctranslate2-mars) | CTranslate2 Transformer 推理库（cuDNN conv1d + Qwen3 LLM 端到端） | 4.9.4 | [mars-hpcc-ctranslate2](skills/mars-hpcc-ctranslate2/) |
+| [whisperx-mars](https://github.com/mzyuan-metax/whisperx-mars) | whisperX 时间精确语音识别（transcribe GPU ≈3.9× / alignment ≈70×） | 3.8.6 | [mars-hpcc-whisperx](skills/mars-hpcc-whisperx/) |
 
 #### 主框架层
 
@@ -61,6 +63,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | ONNX Runtime 推理运行时（HPCC EP 契约面） | 1.12.0 | [mars-hpcc-onnxruntime](skills/mars-hpcc-onnxruntime/) |
 | [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | Transformer Engine（Python API 契约层，FP8 硬件门控） | 2.22 | [mars-hpcc-transformer-engine](skills/mars-hpcc-transformer-engine/) |
 | [DiffSynth-Studio-mars](https://github.com/mzyuan-metax/DiffSynth-Studio-mars) | DiffSynth-Studio 扩散模型推理/训练框架（零源码修改，多卡 CFG/SP 解锁） | 2.2.5 | [mars-hpcc-diffsynth](skills/mars-hpcc-diffsynth/) |
+| [pyg-mars](https://github.com/mzyuan-metax/pyg-mars) | PyTorch Geometric 图神经网络库（零源码语义改动，GNN 算子 12/12） | 2.8.1 | [mars-hpcc-pyg](skills/mars-hpcc-pyg/) |
 
 #### 算子与内核库层
 
@@ -93,6 +96,9 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [cupy-mars](https://github.com/mzyuan-metax/cupy-mars) | CuPy GPU NumPy/SciPy 库（cu-bridge SoftLink 适配，双版本线） | 14.3.0 / 12.0.0 | [mars-hpcc-cupy](skills/mars-hpcc-cupy/) |
 | [faiss-mars](https://github.com/mzyuan-metax/faiss-mars) | Faiss 相似度搜索库（CPU 路线，官方 oracle 对拍） | 1.16.1 | [mars-hpcc-faiss](skills/mars-hpcc-faiss/) |
 | [flash-attn-4-mars](https://github.com/mzyuan-metax/flash-attn-4-mars) | FlashAttention-4 独立 kernel（内置 codegen → htcc） | 0.1.0 / 0.2.0 | [mars-hpcc-flash-attn-4](skills/mars-hpcc-flash-attn-4/) |
+| [cugraph-mars](https://github.com/mzyuan-metax/cugraph-mars) | cuGraph 单 GPU 图算法子集（六算法 GO，双通道 vs networkx） | 26.12.00 | [mars-hpcc-cugraph](skills/mars-hpcc-cugraph/) |
+| [cuml-mars](https://github.com/mzyuan-metax/cuml-mars) | cuML scikit-learn 兼容 GPU 机器学习库（单卡 cuvs-free 子集，双轨 55/55） | 26.12.00 | [mars-hpcc-cuml](skills/mars-hpcc-cuml/) |
+| [raft-mars](https://github.com/mzyuan-metax/raft-mars) | RAPIDS raft 共享算法库（17 项手术 + CCCL 墙补丁，pytest 53/0） | 26.12.00 | [mars-hpcc-raft](skills/mars-hpcc-raft/) |
 
 #### 编译器与 Kernel DSL 层
 
@@ -119,6 +125,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 |---|---|---|---|
 | [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（8 分支 = 4 版本 × 两态，覆盖率报告） | 11.6 / 12.8 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
 
+#### 科学计算与生信
+
+| 框架 | 简要说明 | 已支持版本 | 维护技能 |
+|---|---|---|---|
+| [gasal2-mars](https://github.com/mzyuan-metax/gasal2-mars) | GASAL2 GPU DNA/RNA 序列比对（kernel 零改动，score 对拍 100/100） | main（106d94ee） | [mars-hpcc-gasal2](skills/mars-hpcc-gasal2/) |
+| [ngia-mars](https://github.com/mzyuan-metax/ngia-mars) | nGIA 序列聚类（作者样例字节对拍，8 项平台适配） | main（205e2443） | [mars-hpcc-ngia](skills/mars-hpcc-ngia/) |
+| [autodock-gpu-mars](https://github.com/mzyuan-metax/autodock-gpu-mars) | AutoDock-GPU 分子对接（host 零改动，oracle 0.02 kcal/mol 内） | 1.6 | [mars-hpcc-autodock-gpu](skills/mars-hpcc-autodock-gpu/) |
+
 ### Features
 
 | 框架 | 简要说明 | 状态 |
@@ -129,7 +143,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 目录 | 说明 |
 |---|---|
-| [`skills/`](skills/) | 通用 Agent 技能包（70 个，清单见其 README） |
+| [`skills/`](skills/) | 通用 Agent 技能包（80 个，清单见其 README） |
 | [`dsh/`](dsh/) | DSH 插件包与技能体系经验总结 |
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |

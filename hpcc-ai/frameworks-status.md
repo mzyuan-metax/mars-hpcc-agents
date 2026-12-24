@@ -193,3 +193,23 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
   rmm（GPU 管理与监控层）；skills/README 清单同步 70 个；
 - Gitee 镜像核查（§9 双仓库发布约定）：54 个 -mars 仓 Gitee 镜像全覆盖零缺失（另 7 个
   非 -mars 仓在镜像内；未镜像的 20 仓为厂商侧 *-metax 与 cuda-samples-hpcc/mars-samples）。
+
+## 9. 12-24 盘点批次（9 新仓：RAPIDS 族/生信/GNN/语音/推理）
+
+> 盘点来源：每日盘点 SOP（org 仓库/tag/Release 实况核查，2026-12-24）；维护技能已建（见 skills/）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| ctranslate2-mars | v4.9.4 | CUDA/C++ 源码直移 + cu-bridge（cv-cuda 同路线）；thrust::hc 后端 + __device__-only functor __host__ 修复；cuDNN conv1d 经 bridge hcDNN；AWQ portable dequant 路由；Qwen3-0.6B 真实 LLM 端到端；FA2 四后端评估定界 | mars-hpcc-ctranslate2 |
+| whisperx-mars | v3.8.6 | 零源码功能改动（纯 Python 依赖栈对齐 + pin 放宽）；运行环境三件修复（inductor hpcc 补丁/libhtomp/ffmpeg xcb）；transcribe GPU ≈3.9×、alignment ≈70× | mars-hpcc-whisperx |
+| cugraph-mars | v26.12.00 | 六算法 GO 子集 + pylibcugraph 契约绑定；自定义构建 harness（非上游 CMake）；hcThrust tuple 代际墙 87/191 TU 定界；RTLD_LAZY 预载兼容 259 raw 未定义符号；双通道 21 PASS vs networkx | mars-hpcc-cugraph |
+| cuml-mars | v26.12.00 | 单卡 cuvs-free estimator 子集；P0-P3 守护化 + C1/C3 墙补丁 + iota-diff；htcc int128×counting_iterator 墙与基类尾部不填充墙（W-C6）；双轨 55/55 vs sklearn/scipy | mars-hpcc-cuml |
+| raft-mars | v26.12.00 | 17 项可审计手术 S1-S17 + staged CCCL 3.6 墙补丁 15 族；自包含 Random123 Philox；pytest 53/0、API surface 100%；svds TN 诚实定界（hcsparseSpMM TN status=10） | mars-hpcc-raft |
+| pyg-mars | v2.8.1 | 零源码语义改动（版本串对齐 2 文件 2 行）；纯 Python 无 CUDA 扩展；HPCC_PATH 门控坑；GNN 算子 12/12 + pytest 子集 179/1 + API 面 84.9% | mars-hpcc-pyg |
+| gasal2-mars | v-main-hpcc3.10.2.6 | thread-per-task 零 warp 敏感构造；源码适配仅 3 文件；上游 4 缺陷受控实证不修（移植保真）；MAX_QUERY_LEN≤768 边界；score 对拍全模式 100/100 | mars-hpcc-gasal2 |
+| ngia-mars | v-main-hpcc3.10.2.6 | CUDA 原生直移 + 8 项平台适配（私有内存 4KB/线程 line 栈→全局 scratch 等）；作者样例字节对拍；__reduce_add_sync 32-lane 分组语义实证 | mars-hpcc-ngia |
+| autodock-gpu-mars | v-main-hpcc3.10.2.6 | 设备端仅 5 文件 ~15 行；host 零改动（89 cuda* 经 bridge 映射）；warp 逻辑不变（32-lane 分组归约探针实证）；oracle 1stp 全局最小 0.02 kcal/mol 内；REPRO 确定性矩阵 | mars-hpcc-autodock-gpu |
+
+**登记修正（12-24）**：
+- README Release 表新增「科学计算与生信」层（gasal2/ngia/autodock）；
+- skills/README 清单同步 80 个；CHANGELOG 流水登记（类别① 批次条目）。
