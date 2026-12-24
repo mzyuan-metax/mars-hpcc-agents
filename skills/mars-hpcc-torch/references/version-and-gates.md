@@ -56,6 +56,7 @@ torch-<上游版本>+mars<SDK版本>-cp<pythonXY>-cp<pythonXY>-linux_<arch>.whl
 ### 2.1 CA-1 版本命名
 
 - 产物文件名 / METADATA version / `torch.__version__` / 版本元数据 SDK 字段 / 运行时 cuda 接口字段——**五项与参照包精确一致**；
+- **本地版本段归一化口径（2026-12-24 实测，PEP 427/440）**：PEP 440 本地版本段中的 `-` 分隔符被 setuptools 在 **wheel 文件名与 METADATA Version 字段**中归一化为 `.`（如本地段 `torch<X>-hpcc<SDK>` → 文件名/METADATA `torch<X>.hpcc<SDK>`）；安装后 `torch.__version__`（来自构建期生成的 version.py）**保留原始 `-` 标识**——验证链中两形态并存时先统一口径：文件名/METADATA 匹配门禁按归一化形态写预期名（或模式匹配），安装后 `__version__` 验证用原始标识（见 pitfalls C10）；
 - git_version 走白名单（§1.5）。
 
 ### 2.2 CA-2 函数/符号覆盖
@@ -95,6 +96,8 @@ torch-<上游版本>+mars<SDK版本>-cp<pythonXY>-cp<pythonXY>-linux_<arch>.whl
 2. 关键 `.so` mtime 新鲜度（确系本轮重编）；
 3. nm 对照新符号/修复符号在位 + 旧字符串消失（防「验证了旧产物」）。
 4. **关键扩展模块存在性**：wheel 内 `torch/_C*.so` 在位（新版 scikit-build-core 迁移的 `if(SKBUILD)` install 暗坑，2.15 r19 实证）+ import 冒烟。
+
+> **configure 失败残留变体（2026-12-24 实测）**：configure 失败后残留半配置 `build/` 目录（CMakeCache），重跑会跳过 configure 直接产出骨架 wheel（setup.py 链路仍 exit 0）——重跑前必须 `rm -rf build dist`；硬门槛（体积下限 + 关键 .so 存在性 + 文件名匹配）可拦截（见 pitfalls B15）。
 
 ### 2.7 R22 归因法（docstring/行为不符项，四步）
 

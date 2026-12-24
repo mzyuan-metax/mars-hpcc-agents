@@ -41,7 +41,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 1. **上游基线**：官方框架目标版本 tag 源码独立成提交（可追溯、可与适配 diff 分离）。
 2. **参照包解析**：官方 Mars wheel-only 包解包分析——wheel 清单与命名规范、Python 面/头文件与源码树的对照基线（逐字节对齐是强证据）、版本戳口径（git_version 等元数据差异白名单）。
-3. **历史适配层三方合并**（版本升级移植）：`base=上一版上游`、`ours=新版上游`、`theirs=上一版适配成品`，逐文件三方合并、冲突逐处解决；上一版工具链适配（编译器开关/命名修复）移植到新版。
+3. **历史适配层三方合并**（版本升级移植）：`base=上一版上游`、`ours=新版上游`、`theirs=上一版适配成品`，逐文件三方合并、冲突逐处解决；上一版工具链适配（编译器开关/命名修复）移植到新版。 版本生成脚本（本地版本段注入）若在新基线侧无对应文件，会保留 theirs 的旧标识格式——合并提交后核对其输出符合当前命名规范（见 references/pitfalls.md C11）。
 4. **参照 wheel overlay 对齐**（可选强证据路径）：把参照 wheel 内 Python 面/头文件 overlay 回源码树，保证与官方发布逐字节一致（含新版新特性）。
 
 ### S2 命名适配
@@ -58,9 +58,10 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 1. **编译链**：cu-bridge 提供 CUDA 兼容链——`nvcc` 接口 → cu-bridge `cucc` 包装器 → `htcc` 设备编译器；`CUCC_PATH=$HPCC_PATH/tools/cu-bridge`。注意 **htcc 位于 `$HPCC_PATH/htgpu_llvm/bin/`**（不在 `bin/`，后者是运行时工具），PATH 未配时 `which htcc` 失败≠SDK 缺件。
 2. **构建入口**（PyTorch 范式）：`hpcc_tools/build_and_run.sh --hpcc_path <sdk> --py_setup_cmd bdist_wheel --max_jobs <N>`；内部口径 `CUCC_CMAKE_ENTRY=2`、`CUCC_TARGETS=htcore1000`（目标架构，可按机型覆盖）。包装脚本模式（离线依赖注入+日志+硬门槛核验）可复用。
 3. **离线依赖**：Python 3.12（cp312）venv + `pip install --no-index --find-links <deps>`（构建依赖与运行依赖分别凑齐；缺包清单先跑一遍 dry-run 收齐）。
-4. **硬门槛**：构建脚本必须防「骨架 wheel」——make 失败仍 exit 0 并打包空壳是真实发生过的坑；门槛 = wheel 存在 + 体积下限（如 >100MB）+ verify 脚本非零退出即失败。
+4. **硬门槛**：构建脚本必须防「骨架 wheel」——make 失败仍 exit 0 并打包空壳是真实发生过的坑；门槛 = wheel 存在 + 体积下限（如 >100MB）+ verify 脚本非零退出即失败。 同族变体：configure 失败后残留半配置 build/ 目录（CMakeCache），重跑跳过 configure 直接产出骨架 wheel——重跑前必须 `rm -rf build dist`（见 references/pitfalls.md B15）。
 5. **防假 PASS 三步核验**（产物可信）：① make/构建 RC=0；② 关键 `.so` mtime 新鲜度（确系本轮重编）；③ nm 对照新符号/修复符号在位。
 6. **include 路径**：宿主 g++ 编译的 TU 需要 SDK include 全子目录（头文件可能位于 `include/<子目录>/`，如运行时头在 `include/hcr/`）；htcc 有内置路径兜底、g++ 没有——报「缺头」先查子目录而非判 SDK 缺件。
+7. **上游子模块完整性检查**：上游新版本线可能在 cmake 前置步骤新增「子模块目录必须含 CMakeLists.txt/LICENSE 等，否则 FATAL_ERROR」检查（遍历 .gitmodules 全部 path）；移植构建树常有意不物化无关子模块（Android 专用/CPU 专属库等）→ configure 即失败。处置：按 .gitmodules 对应 gitlink pin 物化命中目录（离线机经传输注入上游 tarball），仅物化检查命中目录、不必全量；若该子模块自身构建仍缺嵌套子模块，按嵌套 pin 逐个物化或评估关闭对应特性开关（见 references/pitfalls.md B14）。
 
 ### S4 版本命名
 
@@ -68,6 +69,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 2. **产物**：`torch-<上游版本>+mars<SDK版本>-cp312-cp312-linux_x86_64.whl`——与官方参照包命名**精确一致**（CA-1 判据）。
 3. **接口口径对齐**：cu-bridge 呈现的 CUDA 接口版本、cudnn 版本等随参照包核对（不一致会导致行为/符号差异）。
 4. **元数据预期差异白名单**：git_version 戳（源码 commit 必然不同）、构建路径/时间戳、RECORD 哈希等天然差异项预先登记为 expected，避免一致性核验误报。
+5. **本地版本段归一化口径**：wheel 本地版本段中的 `-` 分隔符会被 setuptools 在**文件名与 METADATA** 中归一化为 `.`（如本地段 `torch<X>-hpcc<SDK>` → 文件名/METADATA `torch<X>.hpcc<SDK>`），而安装后 `torch.__version__`（来自构建期生成的 version.py）保留原始连字符标识——「文件名/METADATA 匹配」类门禁的预期名按归一化形态书写（或模式匹配），「安装后版本」类验证用原始标识（见 references/version-and-gates.md §2.1、pitfalls C10）。
 
 ### S5 算子适配与功能缺口处置
 
@@ -81,7 +83,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 ### S6 验证门禁
 
-1. **CA-1 版本命名**：产物名/METADATA/`torch.__version__`/SDK 版本字段与参照包精确一致；元数据预期差异走白名单。
+1. **CA-1 版本命名**：产物名/METADATA/`torch.__version__`/SDK 版本字段与参照包精确一致；元数据预期差异走白名单；注意本地版本段归一化口径——文件名/METADATA 与安装后 `__version__` 可能形态不同（S4.5）。
 2. **CA-2 函数/符号覆盖**：torch.ops schema 与参照全等（实证案例 4362=4362）；dir 公共面全等；内部下划线属性差异按基线树差异定性。
 3. **算子精度（G2 范式）**：算子矩阵 × dtype（fp32/fp16/bf16）× shape（S/M），**GPU vs CPU 参考**、容差分级（TF32 关闭保公平）；偏差项逐一定性（脚本缺陷/容差标定/真缺陷）；稳定性套件（大 matmul/长循环 nan/显存泄漏/多卡/分布式冒烟）。
 4. **框架测试（G3 范式）**：API P0/P1 分级 + 应用场景（训练/推理/checkpoint 往返）+ 覆盖率（行覆盖/算子矩阵）；失败逐条定性闭环。
@@ -93,7 +95,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 移植方法论止于 S6 门禁；发布为下游组织特定步骤，引用 release runbook 模式：push 审批锁定的分支/tag（**tag 命名与用户/组织约定对齐**，如有的用户要求不带 v 前缀）→ GitHub/GitLab release + 产物附件 → 产物归档 + SHA256SUMS 校验和链 → 发布记录（含审批副本与回滚预案）。发布前复验产物 sha256、大文件传输后接收端必须重算（0 字节损坏件真实发生过）。
 
-## 已知坑 top-12（详表见 `references/pitfalls.md`）
+## 已知坑 top-16（详表见 `references/pitfalls.md`）
 
 1. **hctlass 头包含顺序**：cu-bridge `cuda_bf16.h` 无条件 `#define __HPCC_NO_BFLOAT16_CONVERSIONS__` → hctlass 头必须先于 ATen/cuda_bf16 链包含，否则 SDK 自家 kernel 的 `static_cast<float>` 编译失败（SDK 级宏冲突，include 顺序规避）。
 2. **TORCH_FN/yaml 注册 = 加载期地址物化**：yaml dispatch 注册的 kernel 符号缺席 → dlopen 失败 → `import torch` 必败（构建「成功」也不代表可用）；符号扫描必须含 yaml + 显式注册 + 全树 C++ 引用三面；stub 保注册是标准处置。
@@ -107,6 +109,10 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 10. **NCCL 表面缺口门控**：cu-bridge 对 NCCL 新特性表面处置不一致（有的真缺、有的是 inline wrapper 转调实有符号）——逐符号 nm 探 hccl\* 目标定论，真缺才门控降级。
 11. **构建 wrapper 吞退出码 → 门禁假 PASS**：cu-bridge `cmake_hpcc` 使 make 失败仍 BUILD_RC=0、wheel 打包旧库（mtime 陈旧）——门禁三件：RC + **日志级 `\] Error [0-9]+` 检测** + 关键 .so mtime/内容抽检（2.15 r22 实证）。
 12. **新版构建系统迁移暗坑（2.15+ scikit-build-core）**：`_C` 等扩展模块的 install 规则仅 `if(SKBUILD)` 生效——setuptools 路径构建的 wheel 缺 `torch/_C*.so`（import 必败）；须补非 SKBUILD install 规则，wheel 硬门槛加关键扩展模块存在性检查（2.15 r19→r20 实证）。另：切 cmake 开关（USE_DISTRIBUTED 等）后 CMakeCache 残留旧值不自动 reconfigure——sed 缓存 + touch CMakeLists 强制重配置。
+13. **wheel 本地版本段 PEP 427 归一化**：本地版本段中的 `-` 分隔符在 wheel 文件名与 METADATA Version 字段被归一化为 `.`，安装后 `__version__` 保留原始连字符——「文件名/METADATA 匹配」门禁按归一化形态写预期名（或模式匹配），「安装后版本」验证用原始标识（C10）。
+14. **上游子模块完整性检查阻断 configure**：新版本线遍历 .gitmodules 全部 path 检查「目录须含 CMakeLists.txt/LICENSE 等」，未物化子模块（Android 专用/CPU 专属库等）即 FATAL_ERROR——按 gitlink pin 物化命中目录，仅物化检查命中的（B14）。
+15. **失败 configure 残留 build 目录 → 骨架 wheel**：半配置 CMakeCache 使重跑跳过 configure、make 报「No rule to make target install」、setup.py 仍 exit 0 打出十几 MB 空壳 wheel——重跑前必须 `rm -rf build dist`（B15；与 #11 同族但触发路径不同：configure 残留 vs make 失败被吞）。
+16. **三方合并后版本标识脚本滞后**：版本生成脚本在新基线侧无对应文件 → 保留 theirs 旧标识格式——合并提交后核对版本脚本输出符合当前命名规范，不符则单独 fix 提交（C11）。
 
 ## 文件导览
 

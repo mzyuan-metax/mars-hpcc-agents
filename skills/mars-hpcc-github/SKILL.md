@@ -775,6 +775,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     发布时仍用旧描述模板（含 GPU 型号）——发布**会话早于技能更新**或引用了缓存约定。
     对策：发布流程开始处重新加载 `mars-hpcc-github`；发布后必跑
     `bash $S/scripts/audit.sh --desc <repo>`（远端描述回读门禁，X 系型号/厂商标识/模板核验）。
+18. **Gitee SSH 推送受本机 ssh 系统配置损坏影响**（2026-12-24 实测）：本机 `/etc/ssh/ssh_config.d/` 存在损坏配置时，git 对 Gitee 的 SSH 操作报「Bad owner or permissions on /etc/ssh/ssh_config.d/...」→ 用 `GIT_SSH_COMMAND="ssh -F /dev/null"` 前缀执行 git push/ls-remote（与 §9.5 ssh/scp/rsync `-F /dev/null` 同口径，补 git 场景；§12.2 gitee remote 即 SSH）。另 **Gitee API token 与 git 凭据可能不同源**：credential store 里的 gitee 条目可能是 git 口令而非 API 个人令牌——API 401 时勿反复重试，标记待用户补充令牌。
 
 ## 10. 存量仓库整改（可选，高风险操作）
 
@@ -877,7 +878,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范
   推全部分支 + tag → 按 tag_name 对齐、补建 Gitee 缺失 Release（标题/正文与 GitHub 同）。
 - **凭据**：Gitee token 经环境变量 `GITEE_TOKEN` 或 git credential store
   （`protocol=https host=gitee.com`）；GitHub token 经 credential store
-  （host=github.com）。token 不落命令行、不入库（§0.4）。
+  （host=github.com）。token 不落命令行、不入库（§0.4）。 注意：credential store 的 gitee 条目可能是 git 口令而非 API 个人令牌（两者可能不同源）——API 401 时勿反复重试，标记待用户补充令牌（§9.18）。
 - **Release 附件**：Gitee 官方 API **完整支持**上传/列表/下载/删除（2026-12-23 实测，
   端点与约束详见 `references/gitee-release-api.md`）；单文件上限 **100MB**——超限附件
   无法上传，默认处置为 Release 正文挂 GitHub 附件链接（Pages 等替代方案见参考文档 §4）；

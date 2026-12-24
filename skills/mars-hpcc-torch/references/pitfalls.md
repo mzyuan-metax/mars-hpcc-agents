@@ -1,6 +1,6 @@
 # 坑点详表（框架移植 Mars HTHPCC 实战）
 
-> 五分类：构建链 / 算子 / 命名替换 / 一致性 / 工具链。每条 = 现象 / 根因 / 处置 / 实证来源（来源以「案例」通用化表述；数字为真机实证锚）。配套 `SKILL.md` top-10 摘要。
+> 五分类：构建链 / 算子 / 命名替换 / 一致性 / 工具链。每条 = 现象 / 根因 / 处置 / 实证来源（来源以「案例」通用化表述；数字为真机实证锚）。配套 `SKILL.md` top-16 摘要。
 
 ## 一、构建链类
 
@@ -19,6 +19,8 @@
 | B11 | wheel 缺 `torch/_C*.so` → `import torch` 必败（构建 RC=0、体积正常） | 上游新版（2.15+）迁移 PEP 517/scikit-build-core：`install(TARGETS _C)` 仅 `if(SKBUILD)` 生效；setuptools 路径（cu-bridge cmake_hpcc 集成）无 SKBUILD → `_C` 从 CMake 构建但永不安装 | `torch/CMakeLists.txt` 增非 SKBUILD `else()` install 规则（DESTINATION "." = 安装前缀根 = TORCH_DIR，setup.py `package_data` `_C{EXT_SUFFIX}` 恰好拾取）；**wheel 硬门槛增关键扩展模块存在性检查**（_C.so 在位） | 2.15 r19→r20（缺 _C.so 的 wheel 连发两版才暴露） |
 | B12 | 构建门禁假 PASS：make 失败（Error 2）但 BUILD_RC=0，wheel 打包**旧库**（mtime 陈旧） | cu-bridge `cmake_hpcc` wrapper 吞 make 退出码 → setup.py 感知不到编译/链接失败 → bdist_wheel 用 build/lib 旧产物继续打包 | 门禁不能只信 RC：**日志级 `\] Error [0-9]+` 检测**（build_old_ver.sh 已内置）+ 关键 .so mtime 新鲜度 + wheel 内容抽检（_C.so/nm 符号）；发现假 PASS 先比对库 mtime 与构建时间 | 2.15 r22（分布式构建失败但 GATE 全过、wheel 274MB 旧库） |
 | B13 | 切换 USE_DISTRIBUTED（等 cmake 开关）后新源不参与构建、无报错 | CMakeCache.txt 残留旧值；构建系统自认 up-to-date 不重新 configure（env 变化不触发 reconfigure） | 改开关后：sed CMakeCache 对应值 + `touch CMakeLists.txt`（强制下次 make 重新 configure）；或 clean 构建；验证 configure 阶段真实发生（日志 `Configuring done`） | 2.15 r21（USE_DISTRIBUTED=1 已导出但缓存=0、构建静默复用旧构建系统） |
+| B14 | configure 即失败：上游 cmake 前置步骤报 FATAL_ERROR「子模块目录必须含 CMakeLists.txt/LICENSE 等」（遍历 .gitmodules 全部 path） | 上游新版本线新增子模块完整性检查；移植构建树常有意不物化无关子模块（Android 专用库、CPU 专属库等）→ 空目录命中检查 | 按 .gitmodules 对应 gitlink pin 物化命中目录：从上游下载该子模块 tarball（离线机经传输注入）放到对应目录后重跑；仅物化检查命中的目录、不必全量。回退：若该子模块自身构建仍缺嵌套子模块，按嵌套 pin 逐个物化或评估关闭对应特性开关 | pytorch-mars 某版本线（2026-12-24 实测：oneDNN、android/libs/fbjni 两个未物化子模块连续拦截，物化后通过） |
+| B15 | 骨架 wheel 新变体：首次 configure 失败（如 B14）后残留半配置 build/ 目录（CMakeCache），重跑时构建入口检测到已有 build 目录跳过 configure，直接 make 报「No rule to make target install」，setup.py 链路仍 exit 0 并打出仅含 Python 文件的十几 MB 骨架 wheel | configure 失败残留——与 B12「make 失败被 wrapper 吞」触发路径不同：构建入口「build 目录存在→跳过 configure」逻辑不区分半配置状态 | 重跑前必须 `rm -rf build dist`；产物硬门槛（体积下限 + 关键 .so 存在性 + 文件名匹配）可拦截 | pytorch-mars 某版本线（2026-12-24 实测：被 B14 连续拦截两次，重跑产出骨架 wheel，清理后重建通过） |
 
 ## 二、算子类
 
@@ -61,6 +63,8 @@
 | C7 | 一致性 verdict 有 FAIL 但全是「未分类」噪声 | 差异未逐条定性 | 差异全分类进台账（expected/reasonable-remove/reasonable-add），**unclassified=0 才过**；台账条目数与消费重跑账目自核验（N=M+N 吻合） | G4 实践（1396 条全消费范例） |
 | C8 | 合并丢失成员声明/类系断裂（编译期才暴露） | theirs（旧版适配层）的 .cpp 方法体进来了，但 .hpp 成员声明丢了（`avoidRecordStreams_`：2.13:1544 声明、合并后 .cpp 引用悬空）；且新版可能重构类系（2.15 ProcessGroup 与 Backend 为独立类系——SDMA 虚函数在 Backend、init.cpp 绑定 ProcessGroup，转发虚函数须补） | theirs 侧每个新方法核对声明/宏依赖是否随迁；**跨类系检查**（绑定目标类是否真有该方法/虚函数）；override 关键字是免费探测器（基类缺声明时 override 编译报错） | 2.15 分布式启用（avoidRecordStreams_ + allgather_into_tensor_coalesced_sdma 双案例） |
 | C9 | 合并工具单字符损坏（latent）：`FSDPCommContext`→`FSDPUommContext`（C→U ×2） | 合并/冲突处理引入的 typo；**Python 文件无编译检查**——损坏潜伏至 import 才暴露（r20 功能测试未 import fsdp 故漏网） | 合并后跑 **import 级检查**（关键模块逐一 import：torch.distributed.fsdp/torch._dynamo/torch.onnx…）；小 diff 文件逐条审查（见 N6）；功能测试套件应含分布式/量化模块 import 冒烟 | 2.15 fsdp 案例（dist_test 首跑暴露） |
+| C10 | CA-1 版本门禁失配：构建脚本按 wheel 本地段连字符名预期（如本地段 `torch<X>-hpcc<SDK>`），实际产物文件名/METADATA 为点号归一化形态（`torch<X>.hpcc<SDK>`） | PEP 427/440 归一化行为：本地版本段（`+` 后部分）中的 `-` 分隔符被 setuptools 在 **wheel 文件名与 METADATA Version 字段**中归一化为 `.`；而安装后 `torch.__version__`（来自构建期生成的 version.py）**保留原始 `-` 标识**——两形态天然不一致，非构建错误 | 以「文件名/METADATA 匹配」做门禁的构建脚本，预期名按归一化形态书写（或模式匹配）；以「安装后 __version__」为准的验证用原始标识；验证链两形态并存时先统一口径再比对。回退条件：无（规范行为） | pytorch-mars 某版本线重发布（2026-12-24 实测：门禁按连字符预期名失配、实际产物为点号归一化名、安装后版本标识为连字符式） |
+| C11 | 三方合并重移植后版本标识脚本滞后：wheel 本地版本段仍为旧标识格式 | 以旧版本适配层为 theirs 做三方合并时，版本生成脚本（注入 wheel 本地版本段的逻辑）若在新基线侧无对应文件/结构，合并会保留 theirs 的旧标识格式 | 合并提交后核对版本脚本输出是否符合当前命名规范（新标识格式）；不符则单独 fix 提交。适用条件：版本升级/基线重移植的合并阶段 | pytorch-mars 版本线重移植（2026-12-24 实测：合并后本地段标识滞后，独立 fix 提交修正） |
 
 ## 五、工具链与环境类
 
