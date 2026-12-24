@@ -65,8 +65,11 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 
 ## 4. 审计 ledger 与 RSI 反哺
 
-- **ledger**：每次门禁结论记入 `mars-hpcc-agents/skills/CHANGELOG.md`「审计记录」小节或项目
-  `mars/docs/PORT-HISTORY.md`：`日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理`。
+- **ledger**：每次门禁结论记入**项目 `AGENTS.md`「审计记录」小节**（§6 验证状态或
+  §5 已知问题与规避下）、`mars-hpcc-agents/skills/CHANGELOG.md`「审计记录」小节，
+  或项目 `mars/docs/PORT-HISTORY.md`：`日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理`。
+  **严禁写入 `README.md` / `README_CN.md`**——README 是面向用户的门面，
+  不承载审计日志、门禁输出、AUDIT PASS/FAIL 或误报定性过程（见 `mars-hpcc-github` §6）。
 - **反哺（§0.10 ③）**：审计中出现的新红线、新误报模式、新场景 → 反哺本技能与
   `mars-hpcc-github`；规则性改动（改 `audit.sh` 过滤/检查项）须经实测验证并记入 ledger。
 - **RSI 接入**：本技能同样维护「待验证 / 已知缺口」节；审计经验的跨项目复现（≥2 项目）

@@ -192,6 +192,8 @@ GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、**SDK 版
 - ✅ <迁移/编译/测试逐项结论，含关键数字>
 - **测试覆盖明细**：五类覆盖率清单见 `mars/reports/`（ops/api/cli/service-api/web-coverage.md，
   不支持项须注明原因）；测试代码见 `mars/tests/`（可复现）；覆盖率总结同步至 README「功能」节。
+- **审计记录**（不进 README）：`日期 | 场景 | 结论 | 误报定性 | 处理`；记录门禁输出与
+  误报定性，README / README_CN.md 不出现审计日志或 AUDIT PASS/FAIL 过程。
 
 ## 7. 已知限制 / 边界
 

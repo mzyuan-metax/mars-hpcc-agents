@@ -518,6 +518,13 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
 本文件是仓内 **mars 版本标识 / SDK 版本号（§3/§5.2）的唯一载体**——README 禁 SDK 版本号。
 §6 验证状态下增设「测试覆盖明细」小节，引用 `mars/reports/` 清单与 `mars/tests/` 复现入口。
 
+**2026-12-24 补充（审计记录归属）**：**README（`README.md` / `README_CN.md`）不出现
+审计日志、门禁输出、AUDIT PASS/FAIL 记录、误报定性与审计过程描述**；此类过程性记录
+一律入 `AGENTS.md`（建议在 §6 验证状态或 §5 已知问题与规避下增设「审计记录」小节：
+日期 | 场景 | 结论 | 误报定性 | 处理），或入 `mars-hpcc-audit` 技能 §4 指定的 ledger
+（`mars-hpcc-agents/skills/CHANGELOG.md`「审计记录」、项目 `mars/docs/PORT-HISTORY.md`）。
+README 只呈现面向用户的能力、验证结论与入口命令，保持门面简洁。
+
 ## 6A. 项目目录结构规范（2026-12-23 确立）
 
 1. **源码原始结构**：移植仓库目录遵循上游源码原始结构，只增加下列文件，不重组源码树。
@@ -656,7 +663,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       + `mars-hpcc-convert` + `mars-hpcc-audit` + **平台技能底座**（gpu-specs/dev-*/offline-build 按涉及面）
       + 目标项目专属技能（项目约定优先）；纯诊断也先加载再结论
 - [ ] **审计门禁通过**（`mars-hpcc-audit`）：全树红线 + `--text` + `--names` + `--desc` +
-      资产库 `sync-sanitize --check` 按场景执行，结论与误报定性已留 ledger
+      资产库 `sync-sanitize --check` 按场景执行，结论与误报定性已留 `AGENTS.md`「审计记录」
+      或 ledger，**未写入 README / README_CN.md**
 - [ ] **三类反哺技能**（§0.10）：① 项目迭代经验 → 项目技能；② Mars 平台适配/性能优化经验 →
       平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；仅反哺真卡验证有效的通用结论，
       在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」

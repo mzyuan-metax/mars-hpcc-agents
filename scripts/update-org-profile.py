@@ -205,8 +205,16 @@ def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audi
     gitee_rule=True 时在标题与简介之间插入 `---`：Gitee 的 h1 无 border-bottom，
     需水平线模拟下划线；GitHub 的 h1 自带下划线，不能再加（否则出现两条线）。
     """
-    repo_dir = Path(tempfile.mkdtemp(prefix="org-profile-auto-")) / ".github"
+    # 克隆容器名中性化（"repo"）：audit.sh 检查 #2 以 find -name ".github" 匹配
+    # CI/治理文件，若容器目录名为 ".github" 会匹配到审计目标自身目录名（容器名
+    # 误报——组织 profile 仓库本体即 .github 仓，内容并无 CI 文件）。中性名让审计
+    # 按树内容评估。2026-12-24 每日盘点修复。
+    repo_dir = Path(tempfile.mkdtemp(prefix="org-profile-auto-")) / "repo"
     run(["git", "clone", "-q", url, str(repo_dir)])
+    # 克隆默认 remote 为 origin；push 目标名与 remote 参数一致（gitee 平台需更名，
+    # 否则 `git push gitee` 找不到 remote）。2026-12-24 每日盘点修复。
+    if remote != "origin":
+        run(["git", "remote", "rename", "origin", remote], cwd=repo_dir)
     readme = repo_dir / target_dir / "README.md"
     readme.parent.mkdir(parents=True, exist_ok=True)
     img_dst = repo_dir / image_dir
