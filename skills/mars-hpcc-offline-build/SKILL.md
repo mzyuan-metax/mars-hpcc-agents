@@ -120,6 +120,8 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 工作区级规则见 `/home/yuanmingzhuo/dsh-space/AGENTS.md`（会话自动加载）。
 
 ## 待验证 / 已知缺口
+- [ ] SDK 库版本串前缀致 int() 解析失败类问题：SDK 基线库版本串带前缀（如 `n4.4.3`）时消费侧 int() 解析失败——验证条件：版本串解析路径 + SDK 版本；来源：torchcodec-mars KI-TC-01
+- [ ] venv 运行库闭包取证法：厂商/本包 wheel 运行所需运行库闭包经 objdump/readelf NEEDED 逐项取证（torchcodec FFmpeg 三件套 libavcodec.so.58 系→后缀 4 + libruntime_cu/libhcruntime 显式 NEEDED 实证）；来源：torchcodec-mars 验证方法
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
