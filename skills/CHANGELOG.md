@@ -66,6 +66,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-torchcodec` + `mars-hpcc-offline-build` | torchcodec 功能测试闭环：树等价（main==0.6.0 同提交 6ba05ed）；四态算子 17/20=85.0%、API 54/55=98.2%+1 初判（VPU）；双轨 oracle 165 项 failures=0（H.264 双流/HEVC/AV1/AAC/PCM/file-like/cuda 探针）+ golden ≤3/255 舍入带定性 + ffmpeg CLI 双流字节级一致；上游套件 ours==vendor 逐项一致判据（509f/197p/2s 为 SDK 基线属性非移植缺口）；**新发现 KI-TC-08**：SDK FFmpeg 4.4.3 纯 fmt PCM WAV 返回 0 通道帧（厂商同状）；runner 5 遍实跑终遍 8/8 PASS；PERF nasa best 1975.5 fps = CLI 基线 1.32×；②晋升 offline-build 缺口队列 2 项（SDK 版本串 int() 解析/venv 运行库闭包取证法） | torchcodec-mars 真机实测（commit 90595ca/f2ee20a/e38a3e0，mars/reports/ 四态清单+benchmarks JSON）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-torchaudio` + `mars-hpcc-offline-build` | torchaudio 功能测试闭环：双检出对齐（主=检出 B，A 为历史快照仅文档层差异）；树等价（main=2.4.1=tag 同指 2f24c4a）；四态算子 61/66=92.4%（CUCTC GPU 解码 10/10 vs 纯 torch 贪心参考完全一致 + CPU 51/51；linalg 5 项=平台 torch 无 CPU LAPACK 约束非移植缺口）、API 118/124=95.2%；上游套件子集 3169 项通过（含 cuda_ctc_decoder_test 3/3、sox CLI oracle 322/330），失败 2408 项全部归因环境/平台**零项归因移植缺陷**；**新发现上游缺陷 KI-TA-12** CUCTC nbest>1 IndexError（移植保真不修）；runner 8 轮实跑终轮 overall PASS；torio/xcb 依赖链定界（libavdevice→libxcb-shm）晋升 offline-build 缺口队列；CUCTC 吞吐峰值 73,004 frames/s | torchaudio-mars 真机实测（commit cc0d5d6/3c8e962/d923a7f main + 6624067 2.4.1，mars/reports/ 四态清单+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
