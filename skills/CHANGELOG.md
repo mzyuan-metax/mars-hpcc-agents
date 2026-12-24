@@ -25,6 +25,8 @@
 
 | 2026-12-24 | ③ | 资产库 §12 + `scripts/update-org-profile.py` | 组织 profile 自动更新：以资产库规则为主、随迭代自动同步、`--days` 必填无默认、并发拉取+审计门禁+自动推送 | 资产库迭代（用户约定） | 本地已更新 |
 
+| 2026-12-24 | ③ | 资产库 §12 + `scripts/update-org-profile.py` | 组织 Overview 修正为 `.github/profile/README.md`（GitHub 官方规则），同名仓库不显示；已验证组织主页渲染 | 组织主页 HTML 渲染验证 | 本地已更新 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

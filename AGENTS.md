@@ -14,7 +14,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
-| `scripts/update-org-profile.py` | 组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 的 §3 清单维护脚本（§12） | 近期适配仓库清单变化时 |
+| `scripts/update-org-profile.py` | 组织 profile 仓库 `mzyuan-metax/.github` 的 `profile/README.md` §3 清单维护脚本（§12） | 近期适配仓库清单变化时 |
 
 ## 2. 技能包规范（skills/）
 
@@ -114,6 +114,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：组织 Overview 修正为 `.github/profile/README.md`（GitHub 官方规则）——同名仓库 `mzyuan-metax/mzyuan-metax` 不显示于组织主页，已改由 `mzyuan-metax/.github` 承载并验证渲染；§12 与 `update-org-profile.py` 同步。
 - **2026-12-24（三）**：组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 建立并纳入本库维护（§12）——全英文门面 README + 二维码 + 近期适配清单生成脚本 `scripts/update-org-profile.py`。
 - **2026-12-24（三）**：技能更新追踪迭代与受控 RSI 机制建立（§11）——三类反哺（项目技能/Mars 平台技能/项目规范技能）、`skills/CHANGELOG.md` 流水、四自动触发点 + 三道闸门；`mars-hpcc-github` §0.10/§0.11 同步升级。
 
@@ -197,11 +198,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   使多项目适配/性能优化持续驱动全部技能提升，而非仅用户点名的技能。
 - **组织门面自动同步**：本库迭代收尾按当次口径执行
   `python3 scripts/update-org-profile.py --auto --days <N>`（§12），随技能/规则/清单变化
-  自动刷新 `mzyuan-metax/mzyuan-metax` 的 §3，无需人工复核；`--days` 无默认值，由当次迭代自定义。
+  自动刷新 `mzyuan-metax/.github` 的 `profile/README.md` §3，无需人工复核；`--days` 无默认值，由当次迭代自定义。
 
 ## 12. 组织 profile 仓库自动维护（2026-12-24 确立）
 
-组织门面仓库 `mzyuan-metax/mzyuan-metax` 的 README 随本资产库迭代**自动更新**，
+组织门面仓库 `mzyuan-metax/.github` 的 README 随本资产库迭代**自动更新**，
 无特别要求时**不做人工复核**；**驱动源是本资产库的清单规则与迭代，而非默认时间窗**。
 
 1. **仓库定位**：GitHub 组织 profile 特殊仓库，README 自动显示在组织主页；全英文，
@@ -219,7 +220,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    ```bash
    python3 scripts/update-org-profile.py --auto --days <N>
    ```
-   脚本自动完成：文件锁 → clone profile → 生成 §3 → `mars-hpcc-audit` 门禁
+   脚本自动完成：文件锁 → clone `.github` → 生成 `profile/README.md` §3 → `mars-hpcc-audit` 门禁
    （`audit.sh`，不通过则不推送、不改远端）→ commit `docs: auto-update repository listing`
    → push `main` → 回读远端校验 → 退出。无变化直接退出 0。
 5. **人工介入条件（仅特例）**：需调整 §1/§2/§4/§5/Disclaimer 静态内容或二维码、

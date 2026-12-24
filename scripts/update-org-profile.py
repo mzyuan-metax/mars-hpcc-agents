@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""update-org-profile.py —— 自动维护组织 profile 仓库 mzyuan-metax/mzyuan-metax 的 README §3 Repositories 表。
+"""update-org-profile.py —— 自动维护组织 profile 仓库 mzyuan-metax/.github 的 README §3 Repositories 表。
 
 用法:
   python3 scripts/update-org-profile.py --auto   # 全自动：生成 → 审计 → 推送 → 回读 → 登记
@@ -206,8 +206,8 @@ def auto_update(days):
         fcntl.flock(lf, fcntl.LOCK_EX)
         tmp = Path(tempfile.mkdtemp(prefix="org-profile-auto-"))
         repo_dir = tmp / "mzyuan-metax"
-        run(["git", "clone", "-q", f"git@github.com:{ORG}/{ORG}.git", str(repo_dir)])
-        readme = repo_dir / "README.md"
+        run(["git", "clone", "-q", f"git@github.com:{ORG}/.github.git", str(repo_dir)])
+        readme = repo_dir / "profile" / "README.md"
         old = readme.read_text(encoding="utf-8")
         buckets = build_sections(days)
         new_text = apply_section(old, render(buckets))
@@ -222,7 +222,7 @@ def auto_update(days):
         if "AUDIT PASS" not in out:
             print("AUDIT FAIL — abort auto update", file=sys.stderr)
             return 1
-        run(["git", "add", "README.md"], cwd=repo_dir)
+        run(["git", "add", "profile/README.md"], cwd=repo_dir)
         # 无实际 staged 差异则退出
         diff = run(["git", "diff", "--cached", "--name-only"], cwd=repo_dir)
         if not diff:
@@ -232,7 +232,7 @@ def auto_update(days):
         run(["git", "push", "origin", "main"], cwd=repo_dir)
         sha = run(["git", "rev-parse", "--short", "HEAD"], cwd=repo_dir)
         # 回读验证
-        remote_readme = gh(f"/repos/{ORG}/{ORG}/readme")
+        remote_readme = gh(f"/repos/{ORG}/.github/contents/profile/README.md")
         import base64
         remote_text = base64.b64decode(remote_readme["content"]).decode("utf-8")
         assert remote_text == new_text, "remote README mismatch"
