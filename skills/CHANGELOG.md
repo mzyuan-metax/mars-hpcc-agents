@@ -63,3 +63,4 @@
 | `mars-hpcc-offline-build` | whisperx-mars 全量测试套件在 gpu-run `-t 1800` 下的端到端时长待实测校准（实测 `-t 900` 不足、套件中段被 kill） | whisperx-mars | ⏳ |
 | `mars-hpcc-gpu-specs` | warp64 32 位掩码裁决完成：shfl/any 子组=独立 32 组（段相对寻址）、半 warp 无死锁、部分 warp 正确；32-lane 硬编码适配模式 2/2（cv-cuda-mars + AutoDock-GPU）晋升正文门槛达标——正文晋升 + 优化指南 §4 冲突主张修正待 lead 审批；ballot 未覆盖留待验证 | AutoDock-GPU + cv-cuda-mars 真卡 | ✅ 已裁决，晋升待审批 |
 | 2026-12-24 | ② | `mars-hpcc-gpu-specs` | §4 冲突主张修正 + 32-lane 适配模式晋升正文：§4「0xffffffff 一律静默算错」全称主张修正为按原语区分（shfl/any=独立 32 组可用 / ballot/all/reduce=静默算错，对齐 §4.1 实证表）；32-lane 硬编码适配模式清单+策略 A/B+AutoDock 落地结论晋升 x201-optimization-guide.md §4 正文（2/2 跨项目晋升门槛达标） | AutoDock-GPU 真机探针 8 测试全过 + cv-cuda-mars 同结论（2/2）+ cudf-mars W7 掩码语义实证；用户审批（§0.11 审批闸 2026-12-24） | 已提交 |
+| 2026-12-24 | ① | `mars-hpcc-vllm-omni` | 0.35 线状态更新（main=0.35 线）；Music3 双卡 2gpu YAML gmu 标定坑 + SSE 流式契约；H3 矩阵/Ref2VA 真机结论；TTS MRv2 MTP 缺口；四态覆盖口径与「框架不支持不实测」约定；mars/ 规范文件落点 | vllm-omni-mars 真机（22/22+4/4、11/11） | 已提交 |

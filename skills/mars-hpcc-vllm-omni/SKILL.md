@@ -12,10 +12,10 @@ description: 维护 vllm-omni-mars 仓库（vllm-omni 多模态插件 → Mars H
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | mzyuan-metax/vllm-omni-mars（main=128ac50〔0.32 线〕、v0.30.0-dev=abb79a7） |
+| 仓库 | mzyuan-metax/vllm-omni-mars（main=0.35 线〔128409e+docs〕；版本分支 v0.30.0-dev / v0.34.0-dev / v0.35.0-dev；0.32 基线由 tag 保留） |
 | 提交形态 | 孤儿单提交（信息 `vllm-omni 0.30.0`，作者 pytorch-mars <dev@pytorch-mars.org>，92 文件） |
 | wheel | `vllm_omni_mars-0.30.0+gabb79a.hpcc3.10.2.6.torch2.13.0-py3-none-any.whl` |
-| 新版本线 | 0.34.0 / 0.35.0rc1 进行中（分支未建，12-18 核实） |
+| 版本线 | 0.30 / 0.32 / 0.34 / 0.35 全建分支并真机验证（0.35 线：H3 矩阵 + Music3 + Ref2VA，2026-12-24） |
 
 ## 依赖关系
 
@@ -77,7 +77,30 @@ token 被 pytest 断言重写 .pyc 捕获）→ 干净推送替换。**今后本
 换 SDK：host 侧 vllm_mars 需同 SDK 重编（五处转换修复族在新 SDK 上重新核查）；
 探针 12/12 + 生成循环 e2e 作门禁；新版本线（0.34/0.35rc1）建分支后按 0.30 线 SOP 走。
 
+## 0.35 线真机验证与坑（2026-12-24 反哺）
+
+1. **MiniMax-H3 视频矩阵**：单卡/双卡 TP2/Ref2VA 共 22/22 + 4/4 真机通过（t2va / fl2va 首帧 /
+   首+尾帧 / ref2va 图 / 图+音口型；5/10/15s；多分辨率）。双卡重负载（15s、960×960）加速
+   1.48–1.55×，轻负载 0.90×（TP 通信开销）回退单卡层式 offload。
+2. **MiniMax-Music3 音乐**：双卡（stage0→GPU0、stage1→GPU1）11/11 例通过（中/英歌词、8s/20s、
+   wav/mp3、SSE 流式、并发、4 负向校验）。**坑**：默认单卡 `minimax_music3.yaml` 的 gmu 按
+   140 GB 参考卡标定（stage-1 0.2 ≈12.8 GiB < ≈19.6 GiB 权重）→ 64 GiB 卡 stage-1 静默卡死
+   超时；必须 `--deploy-config minimax_music3_2gpu.yaml`（0.85/0.6）或上调 stage-1 gmu。
+   **流式契约**：`stream=true` 返回 SSE `speech.audio.delta` base64 分块（25 fps / 8s 窗口）+
+   `speech.audio.done`，非裸字节流；`max_new_tokens` = 帧预算（25 帧/秒）。
+3. **Qwen3-TTS 缺口**：compile 模式 MRv2 MTP graph capture 失败、eager 模式缺 Talker-MTP frame
+   （请求 500）→ 0.35.0rc1 Mars 栈不可部署，待 Mars 侧补 eager frame 或上游修复。
+4. **模型库盘点口径（用户约定）**：框架注册表不支持的模型（LLM/GGUF/布局不匹配）**不做真机
+   实测**，仅按四态记录原因；覆盖清单用四态（支持/不支持/初判不支持/转支持），
+   覆盖率 =（支持+转支持）/（支持+转支持+不支持），「初判不支持」不计分母。
+5. **规范文件落点**：逐项四态清单 `mars/docs/SERVICE-API-ITEMS.md`、移植史/已知问题/差异/上游
+   追踪 `mars/docs/`、基准原始数据 `mars/benchmarks/raw/`、性能台账 `mars/PERF.md`、Demo
+   案例 `mars/samples/<案例>/`、详细步骤 `mars/QUICK_START.md`、环境快照 `mars/ENV.md`；
+   根 README 中英双版（main：README.md 英文默认 + README_CN.md），版本分支单版英文。
+
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [ ] Qwen3-TTS eager Talker-MTP frame：Mars 侧补丁或上游修复后复测 0.35.0rc1（现象：eager 请求 500「Eager Talker-MTP frame missing」）
+- [ ] MiniMax-Music3 单卡路径：上调 stage-1 gmu（>0.3）能否在 64 GiB 单卡起服务并生成（假设待实测）
+- [ ] SD1.5 diffusers 适配器权重加载布局问题（根目录当单文件检查点）：跟进上游修复后复测
+- [ ] 跨项目复现后拟晋升为平台技能的候选经验：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
