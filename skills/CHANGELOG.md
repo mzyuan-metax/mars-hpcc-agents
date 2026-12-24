@@ -62,6 +62,8 @@
 
 | 2026-12-25 | ① | `mars-hpcc-faiss` | 功能测试闭环复核：索引 108/108=100%（全集口径 76.6%，GPU 族 33 项架构性定界❌）、API 751/751=100%（成员级 0 不匹配）；Track A 12/12 + Track B oracle 4/4（labels 全等 match_fraction=1.0、距离 rel err=0.0 逐位一致）复核通过；**dd SIMD dispatch 专项 7/7 新增**（SPR 分派与 /proc/cpuinfo 一致、AVX2 降级回退后搜索逐位精确——-mavx512fp16 剥离后运行时分派正确性实证）；runner 六步 PASS=10 FAIL=0；samples ann_search 真机结果（Flat 38K/IVF 126K/HNSW 167K QPS）；KI-05 SWIG property 不可 int() | faiss-mars 真机实测（commit b7bf9fd..e890185 双分支，mars/reports/ 四态清单+benchmarks 绝对值）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ① | `mars-hpcc-spconv` | 功能测试闭环：四态算子 16/17=94.1%（含 4 转支持⬆️ 2D 路径四模块）、API 103/104=99.0%+29 初判；CPU 参考路径厂商 oracle 逐位一致（0.0）+ GPU oracle 15/15 + fp64/fp32 严格对拍 ≤8.1e-6；backend.py CSR 编码修复补完 4 处（前代理意图核实+完成，含 inverse 维度 bug/kernel_hash 契约/_devoxelize_backward 块索引）；runner 实跑 PASS (all tracks)；samples SECOND demo 真机跑通（60k 点→59949 体素→BEV 10196 cells）；benchmarks subm3d 1267 GFLOP/s vs SDK 稠密参照 45281（优化空间入 PERF.md）；KI-1~KI-10 登记 | spconv-mars 真机实测（commit c6eb2f4..8416977 main / 8552d3d 2.1.0，mars/reports/ 四态清单）；PORT-HISTORY 反哺去向（②平台候选：双权重布局陷阱+双 venv 缺陷定界法） | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
