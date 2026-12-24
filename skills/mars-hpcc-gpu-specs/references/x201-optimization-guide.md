@@ -89,7 +89,7 @@ for (int i = tid; i < hidden/2; i += stride) {
 
 ## 4. Warp 级优化（核心差异：64 宽 wave）
 
-- 一个 warp = 64 个 lane，从 0 到 63。**所有 shuffle / ballot 的掩码必须是 64 位**：`0xffffffffffffffffULL`（`unsigned long long`）。用 `0xffffffff`（32 位）只会覆盖前 32 lane，后 32 lane 静默算错 —— 不报错，最难排查。
+- 一个 warp = 64 个 lane，从 0 到 63。**全 warp 集合操作一律用 64 位掩码**：`0xffffffffffffffffULL`（`unsigned long long`）。⚠️ **32 位掩码 `0xffffffff` 的语义须按原语区分**（真机探针实证，详表见 §4.1）：`__shfl_*_sync` / `__any_sync` 用 32 位掩码 = **独立 32-lane 子组** NVIDIA 语义（lane 0-31 与 32-63 各自成组、段相对寻址；半 warp 参与无死锁——AutoDock-GPU / cv-cuda-mars 跨项目 2/2 实证）；而 `__ballot_sync`（上 32-lane 子组全错）/ `__all_sync`（恒假）/ `__reduce_add_sync`（仅 32-lane 子组内归约）用 32 位掩码会**静默算错**——不报错，最难排查。全 warp 语义统一用 64 位掩码规避歧义。
 - 经 llama.cpp 移植实测（47483 条算子测试全过）验证可用的写法【实测】：`__shfl_sync(mask64, v, src, 64)`、`__shfl_xor_sync(mask64, v, off, 64)`、`__shfl_up_sync(mask64, v, delta, 64)`；`ggml_cuda_thread_mask_t = uint64_t`。
 
 **Warp 归约（64 宽，6 步）**：
@@ -115,7 +115,7 @@ __device__ __forceinline__ T WarpAllReduce(T v) {
 
 - `__ballot_sync(mask64, pred)` 返回 64 位掩码（`unsigned long long`），popcount 用 `__builtin_popcountll`（注意：`__popcll` 在 htcc 里只在设备端可用【实测】）。
 - 需要 32 宽的"半 warp"子归约时：shfl 接口带 `width` 参数（`__shfl_xor_sync(mask, v, off, 32)`）存在；该组合未在最终日志单独验证数值，**首次使用时请写自检**。
-- **上游 32-lane 硬编码代码的适配模式**（AutoDock-GPU 勘察归纳，见 SKILL.md「待验证/已知缺口」）：上游 CUDA 代码常带 32-lane warp 假设——warpmask/warpbits 常量（31/5）、`0xffffffff` 掩码 + `^1..^16` 五步 XOR 蝶形归约、warp 槽数组 `[32]` + `blockDim.x/32` + "warp 0 收尾"两级归约。移植时：warpmask/warpbits 改 63/6、蝶形加第 6 步 `^32`、掩码用 `0xffffffffffffffffULL` + `width 64`（本文 §4 已实测模式）；或保 32 组语义（需先跑掩码行为探针，两种实证主张有冲突）。半 warp 参与（如仅 warp 0 收尾分支）的 `__shfl_sync` 收敛语义为最敏感点，移植前真机自检。
+- **上游 32-lane 硬编码代码的适配模式（跨项目晋升——AutoDock-GPU + cv-cuda-mars 2/2 实证，正文晋升 2026-12-24 用户批准）**：上游 CUDA 代码常带 32-lane warp 假设，典型形态：① warpmask/warpbits 运行时常量硬编码 31/5（单点设置）；② `__shfl_sync/__any_sync(0xffffffff)` + `^1..^16` 五步 XOR 蝶形归约（32-lane 假设）；③ 两级归约 warp 槽数组 `[32]` + `blockDim.x/32` + "warp 0 收尾"；④ `__CUDA_ARCH__==NNN` 条件编译。**适配策略二选一**：**A 保 32 组语义**——warp 逻辑零改动（warpmask=31/warpbits=5 原样、REDUCE 五步蝶形原样），依赖 `__shfl_sync(0xffffffff)`=独立 32 组真机实证（AutoDock-GPU 策略 A 真卡验证通过：5 系统+4 参考 .dlg 结果级对拍 1stp 全局最小差 ≤0.02 kcal/mol、REPRO 100/100；cv-cuda-mars 同结论）；**B 64-lane 全适配**——warpmask/warpbits 改 63/6、蝶形加第 6 步 `^32`、掩码用 `0xffffffffffffffffULL` + `width 64`（本文 §4 已实测模式，llama.cpp 47483 算子实测）。半 warp 参与（如仅 warp 0 收尾分支）的 `__shfl_sync` 收敛语义为最敏感点（AutoDock 实证半 warp 无死锁值正确），移植前真机自检；`__CUDA_ARCH__==750` 条件在目标工具链自然走 #else 分支（launch_bounds minBlocks 被忽略=良性）。补充（AutoDock-GPU 实测）：设备侧真正的移植改动常不在 warp 面——内联 PTX mov.b64（htcc asm 仅 32 位整型→memcpy 替代）、遗留 `ulong` typedef→uint64_t、死依赖 curand 摘除、`__constant__` ToSymbol/FromSymbol 经兼容层直接可用。
 - `__vsub4`、`__vcmpne4`、`__byte_perm`、`__ffs/__clz/__brev/__mul24`、`__hmax2/__hmin2` 原生可用【实测】。
 
 ### 4.1 ballot / redux / all / 掩码语义（warp64 关键——cudf-mars W7 真机实证）
