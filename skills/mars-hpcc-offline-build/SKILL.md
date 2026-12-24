@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-offline-build
-description: 在离线真卡机（air-gapped、无 docker、无外网）上编译运行 HPCC/Mars 栈项目（flash-attention-mars、triton-mars、torchvision-mars 等）：conda-py312+venv 离线装依赖、cu-bridge(nvcc/gnu→cucc→htcc) 编译链、make kernel 全量 GPU kernel + setup.py 出 wheel、ht-smi 查 GPU + 真卡功能测试。触发词：离线机编译、真卡编译运行、离线安装依赖、venv 编译、HPCC 离线编译、mars 真卡、真卡验证、离线编译 flash-attention/triton/torchvision、cu-bridge 编译环境、无 docker 编译、offline build、realcard test。
+description: 在离线真卡机（air-gapped、无 docker、无外网）上编译运行 HPCC/Mars 栈项目（flash-attention-mars、triton-mars、torchvision-mars 等）：conda-py312+venv 离线装依赖、cu-bridge(nvcc/gnu→cucc→htcc) 编译链、make kernel 全量 GPU kernel + setup.py 出 wheel、ht-smi 查 GPU + 真卡功能测试。触发词：离线机编译、真卡编译运行、离线安装依赖、venv 编译、HPCC 离线编译、mars 真卡、真卡验证、离线编译 flash-attention/triton/torchvision、cu-bridge 编译环境、无 docker 编译、offline build、realcard test、libhtomp 运行解析、torch inductor hpcc 补丁、ffmpeg xcb wrapper、gpu-run 超时。
 ---
 
 # mars-hpcc-offline-build —— 离线真卡机 venv 编译运行
@@ -47,6 +47,30 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - 硬件门控：fp8 attention 需 htcore1600 系列；splitkv kernel htcore1000 num_splits>1 即 ATU trap；64-lane warp 下 32-warp 配置（2048 线程）必超限
 - 厂商 wheel 取证四件套 + A-lite 路线决策树 + htcore 原生重写件套 + GitHub 发布工具链教训（9 包批次方法论）→ 见 `AGENTS.md` §7.2
 - 删 tag 重建后旧 release 可能不自动消失——重写式发布后必查 release 数并清理
+
+## 运行环境坑（torch 音频/媒体链，2026-12-24 whisperx-mars 真机验证）
+
+纯 Python 项目（whisperX 等）运行期依赖 torch 家族 + 音频链（torchaudio/ffmpeg/pyannote），
+真机**运行时**高频坑（区别于构建期坑）：
+
+- **libhtomp.so 运行解析**：mars 扩展 wheel（torchaudio/torchvision/torchcodec 等）RUNPATH
+  指向构建机路径，`libhtomp.so` 实在 `${HPCC_PATH}/htgpu_llvm/lib`。非交互 ssh shell 不读
+  `~/.bashrc` → 直接跑 torch 音频/媒体导入链即 `OSError: libhtomp.so: cannot open shared
+  object file`（全套测试 wiped）。规避：项目 env 脚本（如 `env_mars.sh`）把
+  `${HPCC_PATH}/htgpu_llvm/lib` 加入 `LD_LIBRARY_PATH`，运行前必须 source。验证：补路径后
+  whisperx-mars `run_all.sh` env_probe/imports/audio/vad/transcribe_cpu 全 PASS。
+- **torch inductor hpcc 导出补丁**：平台 torch build 的 `_inductor/config.py` 缺 `hpcc`
+  模块级导出 → 任何触及 torch._inductor 的导入链（torchvision/torchcodec/pyannote/
+  lightning 等）`ImportError: cannot import name 'hpcc' from 'torch._inductor.config'`。
+  规避：幂等补丁脚本向 venv 内 torch 追加 `from torch._inductor.config_hpcc import hpcc`
+  （venv 局部补丁、非上游源码；重建 venv 须重打）。
+- **ffmpeg xcb wrapper**：真机 `/usr/bin/ffmpeg` 依赖 miniconda 自带 xcb 库
+  （`libxcb-shm.so.0` 等）→ `error while loading shared libraries`。规避：`bin/ffmpeg`
+  wrapper 脚本局部注入库路径（不污染全局环境），wrapper 目录前置 PATH。
+- **gpu-run `-t` 须覆盖「排队 + 全套」时长**：`-t` 防假死之外，全量 CPU+CUDA 套件
+  （transcribe/alignment/cli × 双设备，cli e2e 单项 47–78s）+ GPU 排队等待可超 900s——
+  实测 `run_all.sh` 被 `-t 900` 在 alignment_cpu 段 kill（无 SUMMARY；GPU 令牌正常归还）。
+  全套用 `-t ≥1800` 或拆 CPU/CUDA 两轮跑。
 
 ## 文件导览
 
@@ -97,3 +121,4 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [ ] whisperx-mars 全量测试套件在 gpu-run `-t 1800` 下的端到端时长待实测校准（实测 `-t 900` 不足、套件中段被 kill；来源 whisperx-mars 2026-12-24）

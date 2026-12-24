@@ -36,6 +36,7 @@
 | 2026-12-24 | ② | `mars-hpcc-dev-libraries` | 新增 HCFLASH（`libhcFlashAttn.so`）条目与实测 C API 契约要点（mha_fwd/varlen/kvcache/bwd、extend inline 结构体、GQA group-reduce、lse 布局、split-KV 无 trap、与厂商 wheel 区别）；frontmatter 触发词补 HCFLASH/libhcFlashAttn/mha_* | flash-attn-3-mars `_hcflash.py` ctypes 直绑真卡验证（mha_bwd 32/32、split-KV 3.0e-5 无 trap） | 本地已更新，待提交 |
 
 | 2026-12-24 | ① | `mars-hpcc-flash-linear-attention` | 功能测试闭环沉淀：算子 29/32 族（90.6%）/API 253/255（99.2%）聚焦套件 111 PASS；STATIC_WARPS 32→16 教训、shfl.sync 新命中（chunk_dplr/chunk_rwkv7，跨项目晋升候选）、chunk_log_linear PassManager、moba/deltaformer 外部 flash-attn 依赖、mean_pooling 上游缺陷、公共 API kwargs 不转发、RWKV6/7 LAPACK 缺口；gdn-demo 真机结果与上游 pytest 矩阵入档 | flash-linear-attention-mars 真机实测（commit 1eeedab/c8de540/133004a，mars/reports/ 四态清单）；项目 PORT-HISTORY「反哺去向」互链 | 已脱敏同步 |
+| 2026-12-24 | ② | `mars-hpcc-offline-build` | 新增「运行环境坑（torch 音频/媒体链）」节：libhtomp.so 运行解析（`htgpu_llvm/lib` + 非交互 shell 须 source env 脚本）、torch inductor hpcc 导出 venv 补丁、ffmpeg xcb wrapper、gpu-run `-t` 须覆盖排队+全套时长（实测 900s 中段 kill）；frontmatter 触发词扩充；缺口队列 +1（全套 1800s 校准） | whisperx-mars 真机实测（run_all.sh 重跑：libhtomp 修复后 env_probe/imports/audio/vad/transcribe_cpu 全 PASS；`-t 900` kill 复现；项目 commit 18a45aa，PORT-HISTORY「反哺去向」互链） | 已脱敏同步 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
