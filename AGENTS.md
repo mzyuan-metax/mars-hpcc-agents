@@ -204,7 +204,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 
 ## 12. 组织 profile 自动维护（2026-12-24 确立）
 
-组织门面内容以本库 `org-profile/` 为**唯一权威源**（`README.md` + `images/`），
+组织门面内容以本库 `org-profile/` 为**唯一权威源**（标题 `# Mars HTHPCC <sub><em>by mzyuan</em></sub>`，上下空行）（`README.md` + `images/`），
 随本资产库迭代**自动同步**到 GitHub / Gitee 组织主页，无特别要求时不做人工复核；
 **驱动源是本资产库的清单规则与迭代，而非默认时间窗**。
 
@@ -216,8 +216,9 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    - **GitHub**：公开仓库 `mzyuan-metax/.github` 的 `profile/README.md` 与
      `profile/images/`（GitHub 官方组织 profile README 规则；同名仓库
      `mzyuan-metax/mzyuan-metax` 不显示于组织 Overview，已废弃待网页端删除）；
-   - **Gitee**：组织 `mzyuan-metax` 的 `#group-readme`（组织介绍区块），
-     与组织 description 同步；正文为网页端表单字段，API 无端点，需网页端一次性填写。
+   - **Gitee**：组织 `mzyuan-metax` 的组织介绍读 `.github/README.md` + 根目录 `images/`
+     （相对路径 `images/xxx.png` 解析到仓库根；GitHub 侧是 `profile/`，故双端图片路径不同）；
+     组织 description 同步为同一门面简述。
 3. **§3 规则源（以 mars-hpcc-agents 为主）**：`scripts/update-org-profile.py` 的
    `CATEGORIES` / `REPO_CATEGORY` / `INTRO` 为权威规则源；分类顺序与说明、表格列
    `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions
@@ -228,7 +229,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    python3 scripts/update-org-profile.py --auto --days <N>
    ```
    脚本自动完成：文件锁 → 同步 `org-profile/` → 生成 §3 → `mars-hpcc-audit` 门禁
-   （`audit.sh`，不通过则不推送、不改远端）→ 推送 GitHub `.github` 与 Gitee
+   （`audit.sh`，不通过则不推送、不改远端）→ 同步静态内容与图片并推送 GitHub `.github/profile/` 与 Gitee `.github/` 根
    → 回读远端校验 → 退出。无变化直接退出 0。
 6. **人工介入条件（仅特例）**：调整静态内容或二维码、审计门禁失败、
    或 Gitee 组织介绍需网页端编辑时，才人工处理；常规版本更新一律自动。

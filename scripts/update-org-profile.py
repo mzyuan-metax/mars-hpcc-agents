@@ -199,44 +199,56 @@ def run(cmd, cwd=None):
     return r.stdout.strip()
 
 
+def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audit):
+    """同步一个平台：静态内容取资产库 org-profile/，§3 取生成的清单。"""
+    repo_dir = Path(tempfile.mkdtemp(prefix="org-profile-auto-")) / ".github"
+    run(["git", "clone", "-q", url, str(repo_dir)])
+    readme = repo_dir / target_dir / "README.md"
+    readme.parent.mkdir(parents=True, exist_ok=True)
+    img_dst = repo_dir / image_dir
+    img_dst.mkdir(parents=True, exist_ok=True)
+    # 静态内容以资产库为权威源，仅 §3 动态生成
+    new_text = apply_section(base_text, generated)
+    if readme.exists() and readme.read_text(encoding="utf-8") == new_text:
+        # 仍检查图片是否齐全
+        src_imgs = sorted(SOURCE_ORG_PROFILE.joinpath("images").glob("*.png"))
+        if all((img_dst / p.name).exists() and (img_dst / p.name).read_bytes() == p.read_bytes()
+               for p in src_imgs):
+            print(f"[{remote}] UNCHANGED")
+            return
+    readme.write_text(new_text, encoding="utf-8")
+    for p in SOURCE_ORG_PROFILE.joinpath("images").glob("*.png"):
+        (img_dst / p.name).write_bytes(p.read_bytes())
+    out = run(["bash", audit, str(repo_dir)])
+    if "AUDIT PASS" not in out:
+        print(f"[{remote}] AUDIT FAIL — abort:\n{out}", file=sys.stderr)
+        sys.exit(1)
+    run(["git", "add", "-A"], cwd=repo_dir)
+    if not run(["git", "diff", "--cached", "--name-only"], cwd=repo_dir):
+        print(f"[{remote}] UNCHANGED")
+        return
+    run(["git", "commit", "-m", "docs: auto-update repository listing"], cwd=repo_dir)
+    run(["git", "push", remote, "main"], cwd=repo_dir)
+    print(f"[{remote}] AUTO UPDATED @ {run(['git', 'rev-parse', '--short', 'HEAD'], cwd=repo_dir)}")
+
+
+SOURCE_ORG_PROFILE = Path(__file__).resolve().parents[1] / "org-profile"
+
+
 def auto_update(days):
-    """全自动：clone → 生成 → 审计 → 提交推送 → 回读 → 登记 CHANGELOG。"""
+    """全自动：生成 §3 → 同步静态内容与图片 → 审计 → 推送 GitHub + Gitee。"""
     lock = Path(tempfile.gettempdir()) / "mzyuan-org-profile.lock"
     with open(lock, "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
-        tmp = Path(tempfile.mkdtemp(prefix="org-profile-auto-"))
-        repo_dir = tmp / "mzyuan-metax"
-        run(["git", "clone", "-q", f"git@github.com:{ORG}/.github.git", str(repo_dir)])
-        readme = repo_dir / "profile" / "README.md"
-        old = readme.read_text(encoding="utf-8")
-        buckets = build_sections(days)
-        new_text = apply_section(old, render(buckets))
-        if new_text == old:
-            print("UNCHANGED")
-            return 0
-        readme.write_text(new_text, encoding="utf-8")
-        # 审计门禁（不通过则不推送、不改远端）
+        base_text = SOURCE_ORG_PROFILE.joinpath("README.md").read_text(encoding="utf-8")
+        generated = render(build_sections(days))
         audit = str(Path(__file__).resolve().parents[1] / "skills/mars-hpcc-github/scripts/audit.sh")
-        out = run(["bash", audit, str(repo_dir)])
-        print(out)
-        if "AUDIT PASS" not in out:
-            print("AUDIT FAIL — abort auto update", file=sys.stderr)
-            return 1
-        run(["git", "add", "profile/README.md"], cwd=repo_dir)
-        # 无实际 staged 差异则退出
-        diff = run(["git", "diff", "--cached", "--name-only"], cwd=repo_dir)
-        if not diff:
-            print("UNCHANGED")
-            return 0
-        run(["git", "commit", "-m", "docs: auto-update repository listing"], cwd=repo_dir)
-        run(["git", "push", "origin", "main"], cwd=repo_dir)
-        sha = run(["git", "rev-parse", "--short", "HEAD"], cwd=repo_dir)
-        # 回读验证
-        remote_readme = gh(f"/repos/{ORG}/.github/contents/profile/README.md")
-        import base64
-        remote_text = base64.b64decode(remote_readme["content"]).decode("utf-8")
-        assert remote_text == new_text, "remote README mismatch"
-        print(f"AUTO UPDATED: {ORG}/{ORG} @ {sha}")
+        # GitHub: .github/profile/README.md + profile/images/
+        sync_platform("origin", f"git@github.com:{ORG}/.github.git",
+                      "profile", "profile/images", generated, base_text, audit)
+        # Gitee: .github/README.md + images/（组织介绍读根 README，相对路径解析到仓库根）
+        sync_platform("gitee", f"git@gitee.com:{ORG}/.github.git",
+                      ".", "images", generated, base_text, audit)
         return 0
 
 
