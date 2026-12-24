@@ -43,6 +43,8 @@
 
 | 2026-12-24 | ① | `mars-hpcc-mooncake` | 功能测试闭环沉淀：四态 API 31/34（91.2%）/CLI 2/6（33.3%，4 项上游二进制未打包）；43 项 0 失败（34 PASS+9 INFO，复跑可复现）；KI-5 *_on_cuda 4 API 已定界（cu-bridge 可配置但止步设备传输组件 driver API 命名面，转支持方向=构建侧门控+命名适配）；8 条新坑（报告计数滞后复跑核验、无 RDMA 设备 TCP 验证面等） | mooncake-mars 真机实测（commit 626c2fe/14a7dd1/921e7ab，mars/reports/ 四态清单+复跑日志入库）；平台经验 USE_CUDA 构建面已随类别②入 offline-build（ae4dc6f） | 已脱敏同步 |
 
+| 2026-12-24 | ① | `mars-hpcc-deep-gemm` | 功能测试闭环沉淀：main 六套件 ALL PASS + v0.5.0 独立树 ALL PASS；四态算子 21/32（65.6%）/API 78/107（72.9%，含转支持 2）；初判清零（dist 探针转支持）；**FP4 静默别名诚实性缺陷修复**（packed FP4 按 FP8 解释不报错数值全错 max-rel 683.8→显式 HardwareGapError，v0.5.0 已发布不回填）；FP8 门控双口径（与 TE 批互证：API 面可用 vs 硬件加速缺口分列）；性能基线 bf16 187.5/213.2 TFLOPS、fp8 语义轨 4.54e-6 | deep-gemm-mars 真机实测（commit 335d38e/63994bf，mars/reports/ 四态清单 + benchmarks/ 原始 JSON）；PORT-HISTORY 反哺去向三行 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
