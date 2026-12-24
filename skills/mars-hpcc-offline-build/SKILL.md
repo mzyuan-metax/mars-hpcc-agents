@@ -44,6 +44,7 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - 逐包适配要点（apex-mars / torchvision-mars / torchaudio-mars / sglang-mars 实战）→ 见 `AGENTS.md` §7.1
 - hcTriton 缺口（2026-12 批次实证）：bf16 tile `tl.sum` lowering 失败（绕=fp32 累加）、`hpcc.shfl.sync` 未注册（chunk 型 kernel 全灭，绕=token 递归）、private memory 4KB/线程溢出文案 "32 bit too large" 具误导（真因=寄存器溢出区超限）
 - htcc asm 约束仅 32 位整型寄存器（=f/=d/=h/=l 全 invalid）；cu-bridge 仅 flag 级翻译、**无 PTX 指令级翻译**（mma.sync/wgmma/TMA 全拒）
+- 主机侧 C++ USE_CUDA 构建：libsymbol_cu.so（291 个 cuda* 符号）使 runtime 链接面可行，但止步点多在构建携带的设备传输组件的 driver API 命名面（**可配置 ≠ 可构建**；mooncake 实证——先枚举组件 driver API 依赖再定路线）
 - 硬件门控：fp8 attention 需 htcore1600 系列；splitkv kernel htcore1000 num_splits>1 即 ATU trap；64-lane warp 下 32-warp 配置（2048 线程）必超限
 - 厂商 wheel 取证四件套 + A-lite 路线决策树 + htcore 原生重写件套 + GitHub 发布工具链教训（9 包批次方法论）→ 见 `AGENTS.md` §7.2
 - 删 tag 重建后旧 release 可能不自动消失——重写式发布后必查 release 数并清理

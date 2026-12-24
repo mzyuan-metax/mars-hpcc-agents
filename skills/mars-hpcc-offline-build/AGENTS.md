@@ -322,6 +322,22 @@ fla fused_recurrent_kda token 递归绕 shfl.sync 缺口）/ qwen_sparse_attn（
 - **fa-cudir bridge wrapper 链的宿主编译**：cuda.h→__cuda_runtime.h→cuda_driver_wrapper.h 链需要 SDK hc 头（hc_runtime_types.h 等）——宿主 g++ 编译路径（非 htcc）无 SDK include → **CPLUS_INCLUDE_PATH 指向 SDK 头目录全量集**（hcr/include/hcblas/hcdnn/hcrand/hcfft/hccl + common/hcsolver/hcsparse/hctx/htsml 等——**12 目录全量、wrapper 174 个外部头依赖全枚举核对**，仅构建期）（ORT 实证 2026-12-21）。
 - **mars torch H2D 语义**：厂商基线（≤2.13.0）4D 连续 CPU→CUDA `.to()`/`.cuda()` 隐式 ChannelsLast（PYTORCH_DEFAULT_NCHW 未设时）=语义偏离（值对布局错→连续布局假设 kernel trap）；**pytorch-mars 2.13.1 已修复**（plumbing 孤儿 d210ab63b；fa-venv 基线已对齐）。遇 4D `.to("cuda")` 布局异常先查 torch 版本。
 
+**主机侧 C++ 工程 USE_CUDA 构建面（2026-12-24 mooncake transfer engine 实证）**：
+- cu-bridge CUDA 兼容运行时的**主机侧链接面**：`/opt/hpcc/lib64/libsymbol_cu.so` 导出 291 个
+  `cuda*` 符号（cudaMalloc/cudaMemcpy(Async)/cudaStreamCreate/cudaLaunchHostFunc/
+  cudaPointerGetAttributes 等全在位，nm 导出计数实证）——主机侧 C++ 工程可直接链接
+  CUDA runtime API 面，无需设备代码。
+- 构建侧适配三件套：兼容头（fa-cudir：cuda.h/cuda_runtime.h/bridge/*）+ `libcudart.so`
+  替身（→ libhcruntime.so/libsymbol_cu.so）+ 上游硬编码 `/usr/local/cuda/include` 与
+  裸名链接（`cuda cudart rt mlx5` 类）的 `-I/-L` 适配 + 缺失依赖库存根（如 mlx5 存根）
+  ——据此 USE_CUDA=ON 可通过 CMake **配置**。
+- **可配置 ≠ 可构建**：止步点通常不在 runtime API，而在构建携带的**设备传输/IPC 组件的
+  CUDA driver API 命名面**（CUmemFabricHandle/export_handle 等与 cu-bridge 头命名不一致
+  → 编译失败；mooncake p2p_device_transport 实证——该组件 Mars 架构性排除且上游构建无
+  门控可单独剔除）。USE_CUDA 构建前先枚举构建携带组件的 driver API 依赖并评估可剔除/
+  门控性；不可行则按四态「初判不支持」定界登记（§5A 机制），支持方向=构建侧门控/裁剪 +
+  driver API 命名适配（或 SDK cu-bridge 头补齐命名面）。
+
 **htcore 原生 kernel 重写件套**（block-sparse/moba 两役定型）：
 HPCC_16x16x16 MMA 原子、kNThreads=kNWarps×64、LDSM→DefaultCopy（SDK LDSM 仿真仅 lane<32）、
 cp.async 关闭、64-lane 索引全链路（tidx/64、行=lane%16、列段=lane/16）、Partialreduce64 行归约、
