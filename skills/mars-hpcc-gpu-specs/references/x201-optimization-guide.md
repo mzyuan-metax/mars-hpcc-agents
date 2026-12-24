@@ -340,6 +340,40 @@ htcc -x hpcc -offload-arch native -O3 -std=c++17 \
 
 ---
 
+---
+
+## 14. Host 侧 dispatch 调优：kernel 配置选择与 grid 布局（2026-12-24 真卡实测）
+
+> 来源项目：`flash-attention-mars`（FA2 移植）在 htcore1000 上的实测调优。结论具有跨库通用性：
+> **在动 device kernel 代码之前，先确认预生成的 host dispatch 默认档位是否最优。**
+
+### 14.1 模式与收益（实测）
+
+| 调优维度 | 做法（纯 host 层） | htcore1000 注意力实测收益 | 适用条件 / 回退 |
+|---|---|---|---|
+| 前向 tile config（`block_m, block_n, k_nwarps`） | 按 head_dim/seqlen/causal 选已预生成 kernel traits（如 m64n64 4w → m128n64 4w），env 可覆盖 | d=128 峰值 102.3 → **140.3–140.9 TFLOPS（+38%）**；d=64 93.9 → **110.8（+18%）**；单 config 在 24 形状点中 22 个最优 | 仅限**已预生成**且 host `run_flash_*_template` 已实例化的 config；env 设回旧 config 即回退 |
+| grid 维度顺序（`block_type` / `gtype`） | 改变 grid 的 `(batch, head, m_block)` 维度排布顺序（0..5 枚举） | `block_type=4`（`(b,h,m)`）平均 **111.2 vs 101.9 TFLOPS（+9.3%）**，causal 形状收益最大（d=128 c1 S1024 79.3→101.9） | 纯 launch grid 映射变化，输出数值精度不变（已验证 fp16/bf16 对拍 PASS）；env 可改回 |
+| per-shape tuning table | 用 `table[(headdim, seqlen, causal, dtype)] -> cfg` 覆盖个别次优点，env override 优先级最高 | 剩余 2/24 点（d=64 大 S）由 m128n128 再提 ≤1% | env 覆盖永远排在表之前，便于线上回滚 |
+| 反向 tile config | 反向预生成 config 较少时（如每 dim 2 个），同样需实测切换而非沿用默认 | d=128 m32n64→**m32n128 8w**：fwdbwd +23%~+36%；d=64 m64n64→**m16n128 4w**：+12% | 改默认后必须重跑梯度精度门禁（与旧 config 逐位对比） |
+
+### 14.2 方法论与踩坑（通用结论）
+
+1. **host 迭代快**：改 dispatch 头文件或 `flash_launch_parameter` 只重编 host 静态库 + 链接扩展（分钟级），
+   不用重编数百个 device kernel TU——适合先快速扫参找到收益，再决定是否改 kernel 本体。
+2. **禁止盲加未实例化 config**：kernel 预生成 `.cpp` 与 host `run_*_template` 包装 `.cpp` 可能**数量不一致**
+   （实例：hdim64 的 fwd splitkv kernel 只生成了 2 个 tile 配置，而其余 3 个仅有普通 fwd 模板）。
+   只改 `switch` 加分支会导致链接期 `undefined symbol`（表现为 `import` 扩展 `.so` 失败而非编译失败）。
+   扫描前取「kernel 实例化集合 ∩ host run 模板实例化集合」。
+3. **粗测会误判默认值**：grid 布局早期只测 6 个点曾得出「原默认最好」的错误结论；改为**全 24 形状网格 +
+   每点多次取中位/最小**后，发现另一档平均快 9%、causal 快 25%。共享机器有 ±2–5 TFLOPS 噪声，**对比实验
+   必须同机同次、交替或紧邻计时**，避免跨时段把机器负载波动当成调优收益。
+4. **split-KV 路径先探活再调优**：htcore1000 上开源 FA2 的 `flash_fwd_splitkv_kernel` 在**所有 config**（含原默认）
+   下触发 `Xnack Error/ATU Fault (0x8)`（illegal memory access，会污染进程 GPU 上下文导致后续同进程用例级联报错，
+   每个 config 应在独立子进程跑）；而 SDK 的 HCFLASH 库（`libhcFlashAttn.so`）在 kvcache 路径的 split-KV 正常。
+   **区分「kernel 路径不可用」与「参数没调好」——cfg0 基线若同样 trap，即为平台/kernel 缺陷，不是调优问题。**
+5. **进程隔离跑危险探针**：每个待测 config / grid 模式在独立 Python 子进程执行并捕获 trap 日志；一旦某 config
+   触发 device trap，后续测量须重新起进程，避免上下文残留。
+
 ## 附：本指南依据的真机探针与日志
 
 - 设备属性：`/home/test/llama/probe/devprops.cu` → `devprops`（§2 全部实测值）

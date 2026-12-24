@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-dev-libraries
-description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSolverIT（AMGX 风格迭代求解器）、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy。每个库的定位、头文件/链接、数据布局与命名约定、主要 API 索引与常见坑，并指向对应手册摘要。触发词：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy、hcdnn、hcblasGemm、hcfftPlan。
+description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSolverIT（AMGX 风格迭代求解器）、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy、HCFLASH（原生 flash-attention 内核库）。每个库的定位、头文件/链接、数据布局与命名约定、主要 API 索引与常见坑，并指向对应手册摘要。触发词：hcBLAS、hcDNN、hcFFT、hcRAND、hcSOLVER、hcSPARSE、hcCUB、hcThrust、hcEigen、hcFaiss、hcJPEG、hcDF、hcPy、HCFLASH、libhcFlashAttn、mha_fwd、mha_bwd、hcdnn、hcblasGemm、hcfftPlan。
 ---
 
 # mars-hpcc-dev-libraries —— HTHPCC 计算库总览
@@ -12,6 +12,7 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 | 库 | 对应 CUDA 生态 | 定位 | 头文件/库（文档所见） | 详细 |
 |---|---|---|---|---|
 | **hcBLAS** | cuBLAS | 稠密线性代数 BLAS：Level1/2/3、batched/strided-batched、BLAS-Like 扩展（geam/dgmm/getrfBatched/matinvBatched/gemmEx…）、hourglass C99 API | 链接 `-lhcblas`（库名以 `/opt/hpcc/lib` 为准）；类型 `hcblasHandle_t`、`hcblas_int`、`hcblas_half`、`hcComplex` | `references/hcblas.md` |
+| **HCFLASH** | FlashAttention / FlashAttention-2 | 原生 flash-attention 注意力内核（forward/backward/varlen/kvcache，split-KV，原生 htcore kernel，torch 无关 C API） | `/opt/hpcc/include/flash_attn/flash_attn.h`；`libhcFlashAttn.so`（随 SDK hcflashattn deb 分发，~1.5GB 含全量实例化） | 见下文 HCFLASH 要点（C API 实测） |
 | **hcDNN** | cuDNN | 深度神经网络算子：推理/训练、CNN/RNN/CTC/归一化/激活/池化/张量变换等；API 按 `hcdnn_ops_infer`、`hcdnn_ops_train`、`hcdnn_cnn_infer`、`hcdnn_cnn_train`、`hcdnn_adv_infer`、`hcdnn_adv_train` 分模块 | `hcdnn.h` / `hcdnn_ops_infer.h` 等；`hcdnn*` 前缀 | `references/hcdnn.md` |
 | **hcFFT** | cuFFT | 1D/2D/3D FFT、批量、实数/复数变换（`hcfftReal`/`hcfftComplex` 等） | `hcfft.h` 类；`hcfftHandle`、`hcfftPlan*`、`hcfftExec*` | `references/hcfft.md` |
 | **hcRAND** | cuRAND | 伪随机/准随机数：XORWOW、MRG32k3a、MTGP32、Philox_4x32_10；主机 `hcrand.h` + 设备 `hcrand_kernel.h`；均匀/正态等分布 | `libhcrand.so` / `libhcrand_static.a`，`include/hcrand/hcrand.h` | `references/hcrand.md` |
@@ -73,6 +74,28 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 ### hcCUB / hcThrust / hcEigen
 - 均为模板/头文件库（类似 CUB/Thrust/Eigen 在 CUDA 生态的位置），包含 Warp/Block/Device 级原语或算法/迭代器；hcEigen 要 `#define EIGEN_USE_GPU` 后再包含头文件；详见各自摘要（hcCUB 含 33+ 个 `cub::*` 类、hcThrust 含 269 个 `thrust::*` 符号）。
 
+### HCFLASH（原生 flash-attention 内核库，`libhcFlashAttn.so`）
+
+- **定位与来源**：SDK 随 `hcflashattn` deb 包分发的正式组件（仅含 `flash_attn.h` 与 `libhcFlashAttn.so`），
+  原生 `htcore1000`/`htcore1500` 注意力 kernel + host tuning table（含 `hcKernelScheduler`/`MHA_SOLUTION_PATH`），
+  与厂商 wheel 里的 `flash_attn_3_cuda` 二进制**不同**（后者无 tuning/scheduler 层且 d=64 回退，性能更低）。
+- **C API 入口（torch 无关，`extern "C"`，可 ctypes 直绑）**：`mha_fwd`、`mha_varlen_fwd`、`mha_fwd_kvcache`、
+  `mha_bwd`、`mha_varlen_bwd`；Tensor 封装 `make_tensor1d..5d` / `release_tensor`（分配释放全在库内）；
+  `extend_param` 支持 softcap / leftpad / block_table 等扩展参数（注意 **`extend_param` 的构造函数为头文件 inline，
+  ctypes 调用方需自行复刻结构体布局**）；split 数辅助 `compute_num_splits`（`get_*_num_splits` 部分受宏门控）。
+- **实测契约要点（真机）**：
+  - `mha_fwd`：内部恒 `num_splits=1`（dense/varlen split-KV 不可经它开启）；`lse` 必须传入非空连续张量；
+    head_dim 须为 8 倍数（调用方做 0 填充）；支持 causal 底右对齐、window、GQA（`Hq % Hk == 0`）。
+  - `mha_varlen_fwd`：lse 内核布局为 `[B, H, max_seqlen_q]`（步长 `max_seqlen_q`），上层若需 FA3 的 `[H, total_q]` 契约需 gather/scatter。
+  - `mha_fwd_kvcache`：支持 k/v append（原地写入 cache 并参与注意力）、paged（`block_table`）、`cache_batch_idx`、
+    rotary 双模式与 **split-KV（`num_splits` 1..128，<1 报错；0 需先调 `compute_num_splits`；>1 须调用方提供 fp32 accum）**，
+    在 htcore1000 **无 Xnack/ATU trap**（与开源 FA2 的 `flash_fwd_splitkv_kernel` 形成对照）。注意 `leftpad` extend 参数未接入。
+  - `mha_bwd` / `mha_varlen_bwd`：head_dim ≤256；`softmax_d` 缓冲按 round128(sq) 分配；**GQA/MQA 的 dk/dv 按 `h_q`
+    头写出，调用方需自行 group-reduce 到 `h_k`**；deterministic 路径 `dq_accum` 需预置 zeros；varlen bwd 不支持 `seqused_k`。
+  - 无 `mha_combine`、无 scheduler metadata 入口；仅有 fp16/bf16 内核（无 fp8）。
+- **加载与调用注意**：库约 1.5GB，首次 `dlopen` 秒级；依赖 `libhcblas`/`libhcruntime` 与运行时库路径；
+  纯 Python 封装样例见 `flash-attn-3-mars` 仓 `flash_attn_3/_hcflash.py`（ctypes 直绑，零自有编译扩展）。
+
 ### hcFaiss / hcDF / hcJPEG / hcPy
 - **hcFaiss**：Faiss 的 HTHPCC 实现，支持 IVF/LSH/PQ/HNSW 索引与 Python/C++ 接口；编译需要 OpenBLAS 注意（coredump FAQ）；文档有 "Common problems / 环境变量设置" 章节。
 - **hcDF**：DataFrame on GPU（pandas 风格 API），含 `hcdf` Python 包、hcDF-c C++、Dask-hcDF；常见问题：numbax 报错、pyarrow 版本依赖、glibc 版本配套。
@@ -100,5 +123,6 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] **HCFLASH C API 的 `leftpad_k` 与 extend 参数完整矩阵补测**：已确认 leftpad 为死参数；其余 block_table/softcap 组合已在 flash-attn-3-mars 覆盖；剩余未测边界（如 head_dim=512 fwd、alibi/attn_mask 非 FA3 面参数）可按需补探针。
+- [x] ~~<本技能待真机验证的适配/性能结论>~~（已回填 HCFLASH C API 实测契约）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

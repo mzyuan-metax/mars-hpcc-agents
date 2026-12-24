@@ -56,6 +56,10 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
   warp/block 级优化、MMA 能力矩阵（f16/bf16/tf32/i8 16×16×16 可用，i8 16×16×32 htcore1000 不支持）、
   编译口径（`-offload-arch native`，`sm_80` 非法）、踩坑清单、实测性能基线（读带宽 1465 GB/s、
   MMA 吞吐、llama.cpp 端到端）。
+- **Host dispatch 调优模式（attention 类库实测，跨 kernel 库可复用）**：当预生成 kernel 库提供多个已编译
+  tile config 与多种 grid 维度映射时，host 侧「config selector + per-shape 表 + grid 维度顺序默认档」
+  可在**不重编 device kernel** 的前提下取得显著收益（htcore1000 注意力实测：前向 tile m64n64→m128n64 峰值
+  +38%、grid 顺序调优均值 +9%、反向 tile 切换 fwdbwd +12~36%）。详见 `references/x201-optimization-guide.md` §14。
 - **X203（htcore1500）共用软件栈与优化方法论**；微架构差异以真机探针先行为准
   （clang 头证据显示 i8 16×16×32 MMA 以 `__HPCC_ARCH__ >= 1500` 门控——X203 支持性待真机确认）。
 
@@ -68,6 +72,7 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
 | X203 OAM2.0 完整参数、散热、电气、订购 | `references/X203-OAM20.md` |
 | 三型号横向对照与选型要点 | `references/specs-summary.md` |
 | CUDA kernel 移植/调优（编译、warp、MMA、内存层次、踩坑） | `references/x201-optimization-guide.md` |
+| Host dispatch config / grid 布局调优、FA2 split-KV trap 判据 | `references/x201-optimization-guide.md` §14 |
 
 ## 使用注意
 
@@ -81,3 +86,4 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
 - [ ] **上游 32-lane warp 硬编码模式的移植适配清单（跨项目模式，晋升候选计数 +1）**：来源项目 AutoDock-GPU 勘察（2026-12-24，静态读源核实）——典型形态：① warpmask/warpbits 运行时常量硬编码 31/5（单点设置，改 63/6 即可）；② `__shfl_sync/__any_sync(0xffffffff)` + XOR 蝶形 ^1..^16 五步归约（32-lane 假设，64-lane 需第 6 步 ^32 + width 64）；③ 两级归约的 warp 槽数组 [32] + `blockDim.x/32` + 「warp 0 收尾」；④ `__CUDA_ARCH__==NNN` 条件编译（改 HPCC_ARCH 或固定分支）。适配策略二选一：A 保 32 组语义（依赖上一条探针裁决）/ B 64-lane 全适配（llama.cpp 已实测模式，推荐默认）。验证条件：AutoDock-GPU 移植落地时真卡对拍（输入 5 系统 + 参考 .dlg 输出）。来源项目 + 复现计数：AutoDock-GPU（1/2，待第二项目复现晋升正文）。
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [ ] **host dispatch 调优模式向 GEMM/卷积等预生成多配置 kernel 库推广验证**：注意力已验证（+38%）；假设：凡存在多 tile 实例化且默认 config 非自适应的 kernel 库均适用；验证条件：在 hcBLASLt/卷积自定义 dispatch 上用相同「env override + 24 形状网格 + 重复取中位」方法扫描。

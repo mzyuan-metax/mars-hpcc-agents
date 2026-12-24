@@ -30,6 +30,10 @@
 | 2026-12-24 | ③ | `org-profile/` + 资产库 §12 | 组织门面权威源纳入资产库，GitHub `.github` + Gitee 双端同步；二维码一行三列靠左 Donate/空/WeChat | 远端渲染验证 | 本地已更新 |
 
 
+| 2026-12-24 | ① | `mars-hpcc-flash-attention` | 新增「性能调优」节：host dispatch config selector（MHA_FWD_CFG 默认 m128n64 + per-shape 表、MHA_BWD_CFG 默认 d128 m32n128/d64 m16n128）与 grid 默认 block_type=4 的真卡收益（前向 +38%/+18%、fwdbwd +12~36%、grid 均值 +9%）与回退 env；split-KV 前向全 config Xnack/ATU trap 禁忌、未实例化 config 链接坑、升级无收益结论；frontmatter 触发词扩充 | flash-attention-mars 真机实测（commit cd768b0/bd714d7/6635ae6/9d249f8，`mars/reports/FA2_FWD_DISPATCH_TUNING.md`，verify_grads 12/12 PASS）；项目 PORT-HISTORY「反哺去向」互链 | 已脱敏同步（随 6a52c09 入库） |
+| 2026-12-24 | ① | `mars-hpcc-flash-attn-3` | 补全 HCFLASH 代际（v3.0.0-hcflash / v3.1.0）现状：ctypes 直绑 SDK libhcFlashAttn.so、反向与 combine 超集实现契约（GQA group-reduce、LSE 布局转换）、厂商 FA3 二进制取证（FA2 库内 FA3 API 内核、无 tuning 层、d64 回退）与厂商 wheel 三处缺陷纠正、5 实现同轮对比表（本包 1.36× 厂商、自编译 FA3 亦超厂商 1.28×）；frontmatter 描述更新为当代际 | flash-attn-3-mars 真卡 e2e 32/32 + backward 32/32 + 5 实现基准（`FA2_FA3_5WAY_REPORT.md`、`VERSIONS_PERFORMANCE.md`）；项目 PORT-HISTORY「反哺去向」互链 | 已脱敏同步（随 6a52c09 入库） |
+| 2026-12-24 | ② | `mars-hpcc-gpu-specs` | `references/x201-optimization-guide.md` 新增 §14「Host 侧 dispatch 调优」：config/grid/table 模式、已实例化集合交集防 undefined symbol、多点重复计时防粗测误判、同机同次对比、split-KV trap 判据与进程隔离跑危险探针；SKILL.md 与缺口队列同步 | FA2 移植 host 调优真机实测（含早期 gtype 误判被 24 点复测推翻、splitkv trap cfg0 亦复现） | 本地已更新，待提交 |
+| 2026-12-24 | ② | `mars-hpcc-dev-libraries` | 新增 HCFLASH（`libhcFlashAttn.so`）条目与实测 C API 契约要点（mha_fwd/varlen/kvcache/bwd、extend inline 结构体、GQA group-reduce、lse 布局、split-KV 无 trap、与厂商 wheel 区别）；frontmatter 触发词补 HCFLASH/libhcFlashAttn/mha_* | flash-attn-3-mars `_hcflash.py` ctypes 直绑真卡验证（mha_bwd 32/32、split-KV 3.0e-5 无 trap） | 本地已更新，待提交 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
