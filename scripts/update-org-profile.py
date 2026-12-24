@@ -199,8 +199,12 @@ def run(cmd, cwd=None):
     return r.stdout.strip()
 
 
-def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audit):
-    """同步一个平台：静态内容取资产库 org-profile/，§3 取生成的清单。"""
+def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audit, gitee_rule=False):
+    """同步一个平台：静态内容取资产库 org-profile/，§3 取生成的清单。
+
+    gitee_rule=True 时在标题与简介之间插入 `---`：Gitee 的 h1 无 border-bottom，
+    需水平线模拟下划线；GitHub 的 h1 自带下划线，不能再加（否则出现两条线）。
+    """
     repo_dir = Path(tempfile.mkdtemp(prefix="org-profile-auto-")) / ".github"
     run(["git", "clone", "-q", url, str(repo_dir)])
     readme = repo_dir / target_dir / "README.md"
@@ -208,7 +212,12 @@ def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audi
     img_dst = repo_dir / image_dir
     img_dst.mkdir(parents=True, exist_ok=True)
     # 静态内容以资产库为权威源，仅 §3 动态生成
-    new_text = apply_section(base_text, generated)
+    static_base = base_text
+    if gitee_rule:
+        static_base = base_text.replace(
+            "<sub><em>by mzyuan</em></sub>\n\n> Open-source",
+            "<sub><em>by mzyuan</em></sub>\n\n---\n\n> Open-source", 1)
+    new_text = apply_section(static_base, generated)
     if readme.exists() and readme.read_text(encoding="utf-8") == new_text:
         # 仍检查图片是否齐全
         src_imgs = sorted(SOURCE_ORG_PROFILE.joinpath("images").glob("*.png"))
@@ -248,7 +257,7 @@ def auto_update(days):
                       "profile", "profile/images", generated, base_text, audit)
         # Gitee: .github/README.md + images/（组织介绍读根 README，相对路径解析到仓库根）
         sync_platform("gitee", f"git@gitee.com:{ORG}/.github.git",
-                      ".", "images", generated, base_text, audit)
+                      ".", "images", generated, base_text, audit, gitee_rule=True)
         return 0
 
 
