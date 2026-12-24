@@ -64,6 +64,18 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
   NPP→兼容库；shared memory、warp 级原语（64-lane 适配）、cooperative groups
   （tiled_partition）、纹理/表面、UM/zero-copy、streams/events、C++11/14/17。
 
+## 环境层修复（harness 承载，不入源码树）
+
+- **culibos 空桩**：`-lculibos` 为 NVIDIA 内部库、SDK 无对应物；harness 对每个
+  mock lib64 生成空归档桩（simpleCUFFT_callback 等链接通过）。
+- **__macro_htcc.h 补链**：设备编译内建 `#__include_macros "__macro_htcc.h"` 需要
+  该桥接头在 -isystem 根；mock 工具包不 stage 它（fp16ScalarProduct 设备编译失败）；
+  harness 从真实 cu-bridge CUDA_DIR/include 软链进 mock include 根。
+- **mock nvcc/gnu 探测限制**：cmake_mock 的 bin/nvcc 仅模拟 CMake 探测（真实编译
+  no-op）；configure 后须替换为真实 cu-bridge 包装器，bin/g++ 须注入 hc* 链接闭包
+  与 -no-pie。
+- **并发约束**：编译 ≤5、运行 ≤2（对齐 2 卡）；htcc 默认无限线程会过订阅宿主机。
+
 ## 已知限制 / 边界
 
 - 图形 API 互操作（Direct3D*/OpenGL*/GLES/EGL/Vulkan）：平台无显示环境/相应栈；
@@ -75,6 +87,10 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-24：v12.9 版本线接入（新约定 §1A 单分支模型首版）：分支 `v12.9` =
+  上游 tag 基线孤儿导入 + 适配增量提交（不再建伴生 -mars 分支）；编译 136/188、
+  运行 120/188（四态：支持 119 / 转支持 1 / 不支持 68）；Gitee 镜像同步；
+  harness 新增 culibos 空桩与 __macro_htcc.h 补链两项环境修复（见下）。
 - 2026-12-22：8 分支 tag 与 Release 全部就位（各分支 README 含覆盖率报告）；
   从 Features「无 tag」升级为 Release 登记；维护技能建立。
 
@@ -85,5 +101,11 @@ harness 覆盖测试并更新分支 README 覆盖率章节。
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] v12.9 无 CUDA-13 API 增量（CTX 4 参/CUFFT 新枚举/UMP cudaMemLocation 均不存在；
+  UMP 预取为 3 参调用 SDK 默认可编译）——v12.9 基线零源码补丁实证（2026-12-24 真卡）
+- [x] culibos 空桩与 __macro_htcc.h 补链有效性——v12.9 simpleCUFFT_callback /
+  fp16ScalarProduct 真卡编译通过实证（2026-12-24）
+- [ ] mock nvcc/gnu 包装模式晋升 offline-build 候选：当前 1/2（cuda-samples）；
+  待第二个 cmake 树项目复现后晋升（§0.11 跨项目门槛）
+- [ ] warp64 修复集（shfl_scan/vote/occupancy）在 12.9 线复验：v12.9 适配态已含
+  同款修复且真卡通过；其余版本线回灌待做
