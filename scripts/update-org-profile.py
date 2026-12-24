@@ -41,70 +41,162 @@ CATEGORIES = OrderedDict([
     ("AI4S", "AI for Science, graph learning, and genomics."),
 ])
 
-# 仓库 -> 分类（按字面名；未列出的按关键词兜底）
+# 仓库 -> 分类（全量映射，2026-12-24 按 mars-hpcc-agents README 全量整理；
+# 未列出的按关键词兜底）
 REPO_CATEGORY = {
+    # Inference Serving
     "vLLM-mars": "Inference Serving",
     "sglang-mars": "Inference Serving",
     "vllm-omni-mars": "Inference Serving",
     "sglang-omni-mars": "Inference Serving",
+    "ollama-mars": "Inference Serving",
+    "triton-inference-server-mars": "Inference Serving",
+    "deep-ep-mars": "Inference Serving",
+    # Model Toolchains & Runtimes
     "llama.cpp-mars": "Model Toolchains & Runtimes",
     "ctranslate2-mars": "Model Toolchains & Runtimes",
     "transformer-engine-mars": "Model Toolchains & Runtimes",
     "DiffSynth-Studio-mars": "Model Toolchains & Runtimes",
     "whisperx-mars": "Model Toolchains & Runtimes",
+    "onnxruntime-mars": "Model Toolchains & Runtimes",
+    "torchcodec-mars": "Model Toolchains & Runtimes",
+    # Frameworks
     "pytorch-mars": "Frameworks",
+    "torchvision-mars": "Frameworks",
+    "torchaudio-mars": "Frameworks",
+    # Attention & Sequence Models
+    "flash-attention-mars": "Attention & Sequence Models",
+    "flash-attn-3-mars": "Attention & Sequence Models",
+    "flash-attn-4-mars": "Attention & Sequence Models",
+    "flash-linear-attention-mars": "Attention & Sequence Models",
+    "flash-prefill-mars": "Attention & Sequence Models",
+    "flash-kda-mars": "Attention & Sequence Models",
+    "flash-mla-mars": "Attention & Sequence Models",
+    "flash-moba-mars": "Attention & Sequence Models",
+    "flashinfer-mars": "Attention & Sequence Models",
+    "hstu-attn-mars": "Attention & Sequence Models",
+    "qwen-sparse-attn-mars": "Attention & Sequence Models",
+    "causal-conv1d-mars": "Attention & Sequence Models",
+    "mamba-ssm-mars": "Attention & Sequence Models",
+    "block-sparse-attn-mars": "Attention & Sequence Models",
+    "sageattention-mars": "Attention & Sequence Models",
+    "spargeattn-mars": "Attention & Sequence Models",
+    # Quantization, Kernels & Operator Libraries
     "bitsandbytes-mars": "Quantization, Kernels & Operator Libraries",
     "fast-hadamard-transform-mars": "Quantization, Kernels & Operator Libraries",
+    "apex-mars": "Quantization, Kernels & Operator Libraries",
+    "cv-cuda-mars": "Quantization, Kernels & Operator Libraries",
+    "cupy-mars": "Quantization, Kernels & Operator Libraries",
+    "faiss-mars": "Quantization, Kernels & Operator Libraries",
+    "deep-gemm-mars": "Quantization, Kernels & Operator Libraries",
+    "deepjit-mars": "Quantization, Kernels & Operator Libraries",
+    "ggml-mars": "Quantization, Kernels & Operator Libraries",
+    "hcoplib": "Quantization, Kernels & Operator Libraries",
+    "spconv-mars": "Quantization, Kernels & Operator Libraries",
+    "xformers-mars": "Quantization, Kernels & Operator Libraries",
+    # Compilers, Runtimes & Memory
+    "triton-mars": "Compilers, Runtimes & Memory",
+    "flagtree-mars": "Compilers, Runtimes & Memory",
+    "tvm-mars": "Compilers, Runtimes & Memory",
+    "llvm-mars": "Compilers, Runtimes & Memory",
     "tilelang-mars": "Compilers, Runtimes & Memory",
     "tileops-mars": "Compilers, Runtimes & Memory",
     "tvm-ffi-mars": "Compilers, Runtimes & Memory",
     "pynvml-mars": "Compilers, Runtimes & Memory",
     "lmcache-mars": "Compilers, Runtimes & Memory",
+    "rmm-mars": "Compilers, Runtimes & Memory",
+    "mooncake-mars": "Compilers, Runtimes & Memory",
+    # Benchmarks
     "cuda-samples-mars": "Benchmarks",
+    # Scientific Computing
     "cugraph-mars": "Scientific Computing",
     "cuml-mars": "Scientific Computing",
     "raft-mars": "Scientific Computing",
+    # AI4S
     "pyg-mars": "AI4S",
     "gasal2-mars": "AI4S",
     "ngia-mars": "AI4S",
+    "autodock-gpu-mars": "AI4S",
 }
 
-# 人工维护的简介（不得含厂商标识 / GPU 型号 / SDK 版本号）
+# 非 -mars 后缀但属 AI 框架清单的仓库（README Release 表登记在案）
+EXTRA_REPOS = ("hcoplib",)
+
+# 人工维护的简介（不得含厂商标识 / GPU 型号 / SDK 版本号）——全量 64 仓覆盖
 INTRO = {
+    # Inference Serving
     "vLLM-mars": "High-throughput LLM serving engine",
     "sglang-mars": "Fast structured-generation LLM serving framework",
     "vllm-omni-mars": "Multimodal / omni serving extension for vLLM",
     "sglang-omni-mars": "Multistage omni / speech / TTS serving runtime for SGLang",
+    "ollama-mars": "Local LLM service with zero-source-patch integration",
+    "triton-inference-server-mars": "Model serving stack with KServe v2 protocol",
+    "deep-ep-mars": "Expert-parallel communication for MoE inference",
+    # Model Toolchains & Runtimes
     "llama.cpp-mars": "Lightweight GGUF LLM inference engine, CLI, and OpenAI-compatible server",
     "ctranslate2-mars": "Optimized inference engine for Transformer models",
     "transformer-engine-mars": "Transformer Engine Python API compatibility layer",
     "DiffSynth-Studio-mars": "Diffusion model inference and training framework",
     "whisperx-mars": "Speech recognition with word-level timestamps and alignment",
+    "onnxruntime-mars": "ONNX Runtime with HPCC execution provider",
+    "torchcodec-mars": "Video and audio decoding bindings",
+    # Frameworks
     "pytorch-mars": "Core PyTorch framework port",
+    "torchvision-mars": "Vision datasets, transforms and model zoo",
+    "torchaudio-mars": "Audio I/O and audio processing operations",
+    # Attention & Sequence Models
     "flash-attention-mars": "Fast exact attention with 4 independently packaged sub-libraries",
-    "flash-attn-3-mars": "FlashAttention-3 public API compatibility layer",
+    "flash-attn-3-mars": "FlashAttention-3 public API with native HCFLASH kernel binding",
     "flash-attn-4-mars": "Standalone FlashAttention-4 kernel implementation with built-in codegen",
     "flash-linear-attention-mars": "Linear attention (FLA) Python + Triton kernels",
     "flash-prefill-mars": "Block-sparse prefill attention via hcTriton",
     "flash-kda-mars": "KDA fused recurrent attention operator",
+    "flash-mla-mars": "Multi-head latent attention with paged KV cache",
+    "flash-moba-mars": "Mixture-of-blocks attention for long contexts",
+    "flashinfer-mars": "LLM inference kernel library",
     "hstu-attn-mars": "Hierarchical sequential transduction attention for generative recommendation",
     "qwen-sparse-attn-mars": "Sparse paged GQA attention with split-K selection",
     "causal-conv1d-mars": "Causal depthwise 1D convolution (CUDA extension via cu-bridge)",
     "mamba-ssm-mars": "Selective scan state-space model kernels",
+    "block-sparse-attn-mars": "Block-sparse attention with deep kernel rewrites",
+    "sageattention-mars": "Quantized attention kernels",
+    "spargeattn-mars": "Block-sparse quantized attention",
+    # Quantization, Kernels & Operator Libraries
     "bitsandbytes-mars": "k-bit quantization, LLM.int8, NF4 / FP4 data types",
     "fast-hadamard-transform-mars": "Fast Hadamard transform CUDA extension",
+    "apex-mars": "Fused optimizer and normalization extensions",
+    "cv-cuda-mars": "GPU-accelerated computer vision operator library",
+    "cupy-mars": "GPU-accelerated NumPy/SciPy array computing",
+    "faiss-mars": "Similarity search and dense vector clustering",
+    "deep-gemm-mars": "FP8/BF16 GEMM and MQA scoring kernels",
+    "deepjit-mars": "JIT kernel compilation with tuned BF16 GEMM path",
+    "ggml-mars": "Tensor library with dual-macro vendor shim",
+    "hcoplib": "Precompiled inference operator library for serving stacks",
+    "spconv-mars": "Sparse convolution with PyTorch-primitive backend",
+    "xformers-mars": "Transformer operator library (CPU-native build)",
+    # Compilers, Runtimes & Memory
+    "triton-mars": "Triton compiler with mars codegen backend",
+    "flagtree-mars": "FlagTree Triton compiler with mars codegen backend",
+    "tvm-mars": "TVM compiler stack with hpcc target backend",
+    "llvm-mars": "LLVM/MLIR with HPCC dialect extensions",
     "tilelang-mars": "TileLang DSL with hpcc codegen backend (TIR → htcc)",
     "tileops-mars": "Spec-driven LLM operator library on tilelang.hpcc",
     "tvm-ffi-mars": "TVM FFI with first-class hpcc device type",
     "pynvml-mars": "Clean-room Python binding for GPU management",
     "lmcache-mars": "LLM inference KV cache management layer",
+    "rmm-mars": "GPU memory management with platform shim layer",
+    "mooncake-mars": "KVCache disaggregation transfer engine",
+    # Benchmarks
     "cuda-samples-mars": "Official CUDA samples ported with per-case validation",
+    # Scientific Computing
     "cugraph-mars": "GPU-accelerated graph analytics",
     "cuml-mars": "GPU-accelerated machine learning",
     "raft-mars": "RAPIDS core primitives and utilities",
+    # AI4S
     "pyg-mars": "PyTorch Geometric graph machine learning library",
     "gasal2-mars": "GPU-accelerated biological sequence alignment",
     "ngia-mars": "GPU-accelerated genomic indexing and alignment",
+    "autodock-gpu-mars": "GPU-accelerated molecular docking pipeline",
 }
 
 
@@ -137,11 +229,12 @@ def classify(name, tags):
     return "Model Toolchains & Runtimes"
 
 
-def build_sections(days):
+def build_sections():
+    """全量清单（2026-12-24 用户定调）：§3 = 全部 AI 框架仓（-mars 系 + EXTRA_REPOS），
+    不再按推送时间窗过滤——时间窗会漏掉近期无提交的主力框架（vLLM/sglang 等）。"""
     repos = gh(f"/orgs/{ORG}/repos?per_page=100&type=public&sort=pushed&direction=desc")
-    cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
-    recent = [r for r in repos if r["name"].endswith("-mars")
-              and datetime.fromisoformat(r["pushed_at"].replace("Z", "+00:00")).timestamp() >= cutoff]
+    selected = [r for r in repos
+                if r["name"].endswith("-mars") or r["name"] in EXTRA_REPOS]
 
     def fetch(item):
         name = item["name"]
@@ -149,10 +242,10 @@ def build_sections(days):
         return name, tags
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        tag_map = dict(ex.map(fetch, recent))
+        tag_map = dict(ex.map(fetch, selected))
 
     buckets = {k: [] for k in CATEGORIES}
-    for r in recent:
+    for r in selected:
         name = r["name"]
         tags = tag_map.get(name, [])
         versions = list(dict.fromkeys(clean_version(t) for t in tags))
@@ -179,9 +272,9 @@ def render(buckets):
 
 
 HEADER = (
-    "## 3. Repositories\n\nRepositories with recent adaptation commits. The **Version** column shows the latest\n"
-    "adapted upstream version; the full list of supported versions is shown on a separate\n"
-    "line in each **Introduction**.\n\n"
+    "## 3. Repositories\n\nAll repositories adapted to the Mars HTHPCC stack, grouped by category. The\n"
+    "**Version** column shows the latest adapted upstream version; the full list of\n"
+    "supported versions is shown on a separate line in each **Introduction**.\n\n"
 )
 
 
@@ -259,7 +352,7 @@ def auto_update(days):
     with open(lock, "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
         base_text = SOURCE_ORG_PROFILE.joinpath("README.md").read_text(encoding="utf-8")
-        generated = render(build_sections(days))
+        generated = render(build_sections())
         audit = str(Path(__file__).resolve().parents[1] / "skills/mars-hpcc-github/scripts/audit.sh")
         # GitHub: .github/profile/README.md + profile/images/
         sync_platform("origin", f"git@github.com:{ORG}/.github.git",
@@ -272,7 +365,9 @@ def auto_update(days):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--days", type=int, required=True, help="recent adaptation window in days (no default; set explicitly per run)")
+    ap.add_argument("--days", type=int, default=None,
+                    help="legacy recent-window argument (accepted for compatibility; "
+                         "section 3 is now the full listing and no longer filtered)")
     ap.add_argument("--readme", default=None, help="path to org profile README (--check/--write)")
     ap.add_argument("--write", action="store_true", help="write generated section 3 to README")
     ap.add_argument("--check", action="store_true", help="check diff vs current README §3")
@@ -280,7 +375,7 @@ def main():
     args = ap.parse_args()
     if args.auto:
         return auto_update(args.days)
-    buckets = build_sections(args.days)
+    buckets = build_sections()
     generated = render(buckets)
     if not args.write and not args.check:
         print(generated)

@@ -115,6 +115,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：组织 profile §3 Repositories 修复为全量清单——时间窗过滤导致
+  主力框架（vLLM/sglang/llama.cpp 等 6 仓）从远端消失；REPO_CATEGORY/INTRO 补全至
+  64 仓（十类分组，含 hcoplib），`--days` 降为兼容参数；中文清单确认在 README Release
+  表全覆盖（§12.4 同步修订）。
 - **2026-12-24（三）**：每日盘点批次——新增 9 个维护技能（ctranslate2/whisperx/
   cugraph/cuml/raft/pyg/gasal2/ngia/autodock-gpu，技能总数 80）；README Release 表
   登记 9 新仓并新增「科学计算与生信」层；CHANGELOG 流水登记；frameworks-status
@@ -206,9 +210,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 - **全技能覆盖与自主队列**：全部 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」
   节；`skills/CHANGELOG.md` 汇总队列（按技能索引），项目会话启动读、收尾写，
   使多项目适配/性能优化持续驱动全部技能提升，而非仅用户点名的技能。
-- **组织门面自动同步**：本库迭代收尾按当次口径执行
-  `python3 scripts/update-org-profile.py --auto --days <N>`（§12），随技能/规则/清单变化
-  自动刷新 `mzyuan-metax/.github` 的 `profile/README.md` §3，无需人工复核；`--days` 无默认值，由当次迭代自定义。
+- **组织门面自动同步**：本库迭代收尾执行
+  `python3 scripts/update-org-profile.py --auto`（§12），随技能/规则/清单变化
+  自动刷新 `mzyuan-metax/.github` 的 `profile/README.md` §3（全量清单），无需人工复核；
+  `--days` 为兼容参数（接受但不影响 §3，见 §12.4）。
 
 ## 12. 组织 profile 自动维护（2026-12-24 确立）
 
@@ -234,10 +239,14 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    `CATEGORIES` / `REPO_CATEGORY` / `INTRO` 为权威规则源；分类顺序与说明、表格列
    `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions
    单独换行、空分类占位行均由脚本统一生成。
-4. **时间窗无默认值**：`--days N` 为必填参数，每次由调用方按当次迭代口径自定义。
-5. **自动触发（随本库迭代）**：本库任何迭代完成后，按当次口径执行：
+4. **全量清单（2026-12-24 用户定调）**：§3 = 全部 AI 框架仓（63 个 `-mars` 系 +
+   `hcoplib`，按 CATEGORIES 十类分组），**不再按推送时间窗过滤**——时间窗会漏掉近期
+   无提交的主力框架（vLLM/sglang 等曾因此从 §3 消失）。`--days N` 保留为兼容参数
+   （接受但不再影响 §3 内容）。中英文分工：英文清单在 `org-profile/`（同步至
+   `.github` 双端），中文清单在 `README.md` Release 表（同一事实源的两语言呈现）。
+5. **自动触发（随本库迭代）**：本库任何迭代完成后执行：
    ```bash
-   python3 scripts/update-org-profile.py --auto --days <N>
+   python3 scripts/update-org-profile.py --auto
    ```
    脚本自动完成：文件锁 → 同步 `org-profile/` → 生成 §3 → `mars-hpcc-audit` 门禁
    （`audit.sh`，不通过则不推送、不改远端）→ 同步静态内容与图片并推送 GitHub `.github/profile/` 与 Gitee `.github/` 根
