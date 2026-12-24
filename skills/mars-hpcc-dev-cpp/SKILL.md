@@ -145,3 +145,4 @@ HTHPCC C++ 是 C++ 的最小扩展集（`__global__/__device__/__host__`、`__sh
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [ ] **hcTriton `hpcc.shfl.sync` op 未注册（MLIR→LLIR 翻译层）→ 含该 op 的 Triton kernel 编译失败**（报错 `custom op 'hpcc.shfl.sync' is unknown`）：**跨项目 ≥2 复现，已晋升平台级候选**（2026-12-24 登记）——flash-kda-mars（KDA chunk intra kernel，12/12 autotune 配置全灭）+ flash-linear-attention-mars（`chunk_dplr_delta_rule` fp32/fp16、`chunk_rwkv7` fp32/bf16）。触发面 = bf16/fp32 tile 乘积 feeding `tl.trans`/`tl.dot` 的布局转换；**非 chunk 家族普遍问题**（GDN chunk 全系 kernel 编译通过，真卡实证）。无源码级稳定绕法（fp32 提升/积后置 trans/去掩码/配置裁剪均实证无效）→ 规避 = 路线选择（recurrent/单 kernel 递归/包内等价 kernel；fla 系项目走 Triton 回退或 fused_recurrent 路径）。待深挖：触发边界最小 kernel 矩阵测绘。源项目技能：`mars-hpcc-flash-kda`、`mars-hpcc-flash-linear-attention`（移植经验节有完整取证）。

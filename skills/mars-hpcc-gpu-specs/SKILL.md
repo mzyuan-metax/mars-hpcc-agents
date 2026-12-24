@@ -77,5 +77,7 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
 
 ## 待验证 / 已知缺口
 
+- [ ] **32 位 shfl/ballot 掩码在 64-lane warp 的行为主张冲突待裁决**：`references/x201-optimization-guide.md` §4 记载 llama.cpp 移植实测「0xffffffff（32 位掩码）只覆盖前 32 lane，后 32 lane 静默算错」；另有兄弟仓勘察传递「mask=0xffffffff→独立 32 组」主张。两者对「32 线程子组内部分参与 shfl」场景结论不同。验证条件：真机最小探针 kernel（0xffffffff vs 0xffffffffffffffffULL 掩码 × 全 warp/半 warp 参与 × shfl_sync/__any_sync/__ballot），SDK 3.10.2.6 / htcore1000。
+- [ ] **上游 32-lane warp 硬编码模式的移植适配清单（跨项目模式，晋升候选计数 +1）**：来源项目 AutoDock-GPU 勘察（2026-12-24，静态读源核实）——典型形态：① warpmask/warpbits 运行时常量硬编码 31/5（单点设置，改 63/6 即可）；② `__shfl_sync/__any_sync(0xffffffff)` + XOR 蝶形 ^1..^16 五步归约（32-lane 假设，64-lane 需第 6 步 ^32 + width 64）；③ 两级归约的 warp 槽数组 [32] + `blockDim.x/32` + 「warp 0 收尾」；④ `__CUDA_ARCH__==NNN` 条件编译（改 HPCC_ARCH 或固定分支）。适配策略二选一：A 保 32 组语义（依赖上一条探针裁决）/ B 64-lane 全适配（llama.cpp 已实测模式，推荐默认）。验证条件：AutoDock-GPU 移植落地时真卡对拍（输入 5 系统 + 参考 .dlg 输出）。来源项目 + 复现计数：AutoDock-GPU（1/2，待第二项目复现晋升正文）。
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

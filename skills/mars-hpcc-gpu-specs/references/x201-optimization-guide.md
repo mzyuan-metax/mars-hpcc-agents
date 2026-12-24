@@ -115,6 +115,7 @@ __device__ __forceinline__ T WarpAllReduce(T v) {
 
 - `__ballot_sync(mask64, pred)` 返回 64 位掩码（`unsigned long long`），popcount 用 `__builtin_popcountll`（注意：`__popcll` 在 htcc 里只在设备端可用【实测】）。
 - 需要 32 宽的"半 warp"子归约时：shfl 接口带 `width` 参数（`__shfl_xor_sync(mask, v, off, 32)`）存在；该组合未在最终日志单独验证数值，**首次使用时请写自检**。
+- **上游 32-lane 硬编码代码的适配模式**（AutoDock-GPU 勘察归纳，见 SKILL.md「待验证/已知缺口」）：上游 CUDA 代码常带 32-lane warp 假设——warpmask/warpbits 常量（31/5）、`0xffffffff` 掩码 + `^1..^16` 五步 XOR 蝶形归约、warp 槽数组 `[32]` + `blockDim.x/32` + "warp 0 收尾"两级归约。移植时：warpmask/warpbits 改 63/6、蝶形加第 6 步 `^32`、掩码用 `0xffffffffffffffffULL` + `width 64`（本文 §4 已实测模式）；或保 32 组语义（需先跑掩码行为探针，两种实证主张有冲突）。半 warp 参与（如仅 warp 0 收尾分支）的 `__shfl_sync` 收敛语义为最敏感点，移植前真机自检。
 - `__vsub4`、`__vcmpne4`、`__byte_perm`、`__ffs/__clz/__brev/__mul24`、`__hmax2/__hmin2` 原生可用【实测】。
 
 ---

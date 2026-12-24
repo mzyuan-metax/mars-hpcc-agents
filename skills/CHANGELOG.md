@@ -18,7 +18,8 @@
 |---|---|---|---|---|---|
 | 2026-12-24 | ③ | `mars-hpcc-github` | 建立全生命周期与 `mars/` 目录规范（§0B/§6A 17 条）：会话门禁+平台技能底座、分支拓扑、README 十节、五类覆盖四态与「初判不支持→转支持」、回归门禁、PERF/benchmarks、docs 四件套、ENV、samples、三类反哺与受控 RSI | 规范迭代（用户约定 + 本会话实践校验） | 已脱敏同步 |
 | 2026-12-24 | ①② | 其他本地技能（bitsandbytes/causal-conv1d/dev-overview/fast-hadamard/flash-kda/flash-prefill 等） | 本地既有迭代随本次 `sync-sanitize.sh` 一并同步入库（脱敏门禁通过，敏感串替换 15 处） | 各项目真卡/实测（见各技能正文） | 已脱敏同步 |
-| 2026-12-24 | ③ | `mars-hpcc-github` + 资产库 AGENTS.md §11 | RSI 覆盖补全：全 68 技能统一「待验证/已知缺口」节、跨项目模式晋升（≥2 项目）、自主待办队列、L1 补 `mars-hpcc-docker`、L3 排除 | 规范自演进（递归审视 §0.9/§0.10/§0.11） | 本地已更新 |
+| 2026-12-24 | ③ | `mars-hpcc-github` + 资产库 AGENTS.md §11 | RSI 覆盖补全：全 68 技能统一「待验证/已知缺口」节、跨项目模式晋升（≥2 项目）、自主待办队列、L1 补 `mars-hpcc-docker`、L3 排除 | 规范自演进（递归审视 §0.9/§0.10/§0.11） | 已脱敏同步 |
+| 2026-12-24 | ③ | `mars-hpcc-audit`（新增）+ `mars-hpcc-github` | 新增独立审计技能：策略/场景编排/误报判例库/审计 ledger/RSI 反哺；保留 `audit.sh` 与 `sync-sanitize.sh` 为确定性执行引擎；§0.9/§0B/§8 同步 | 规范迭代（用户提议 + 维护会话落地） | 本地已更新 |
 
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 

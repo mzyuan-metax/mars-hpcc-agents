@@ -65,7 +65,8 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
    编译、跑真卡验证或发布。加载顺序：
    - **必载（通用底座）**：`mars-hpcc-github`（本技能：仓库/README/AGENTS/发布/测试报告/
      目录结构规范）+ `mars-hpcc-offline-build`（离线真卡编译与验证）+
-     `mars-hpcc-convert`（maca→hpcc 迁移 CLI 与规则，涉及符号转换时）；
+     `mars-hpcc-convert`（maca→hpcc 迁移 CLI 与规则，涉及符号转换时）+
+     `mars-hpcc-audit`（审计规范与门禁：策略/判定/误报/ledger，调用 `audit.sh` 引擎）；
    - **必载（Mars 平台技能统一底座，2026-12-24 确立）**：适配与性能优化统一依托平台技能，
      按任务涉及面加载——`mars-hpcc-gpu-specs`（硬件规格/warp64/MMA/内存层次/调优指南）、
      `mars-hpcc-dev-overview`（驱动/SDK/工具链/打包）、`mars-hpcc-dev-cpp`（设备端语言扩展）、
@@ -151,7 +152,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 
 | 阶段 | 目标产出 | 落点 / 规范 |
 |---|---|---|
-| 1. 会话门禁 | 加载通用底座 + 平台技能 + 项目专属技能；**三类反哺技能**（§0.10） | §0.9 / §0.10 |
+| 1. 会话门禁 | 加载通用底座（含 `mars-hpcc-audit`）+ 平台技能 + 项目专属技能；**三类反哺技能**（§0.10） | §0.9 / §0.10 / §0.11 |
 | 2. 适配 | 源码移植 + 构建打通 + 上游差异清单 | §1A 分支拓扑；`mars/docs/PORT-DIFF.md`、`mars/QUICK_START.md`、`mars/ENV.md` |
 | 3. 功能测试 | 五类覆盖 + 逐项支持/不支持清单（四态 + 转支持） | §5A；`mars/reports/`、`mars/docs/`、`mars/tests/` |
 | 4. 性能测试 | 对照口径 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
@@ -159,7 +160,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 6. Demo 案例 | 一案例一文件夹（入口/数据/结果/README） | §6A.10；`mars/samples/` |
 | 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14；`mars/README.md`、`mars/QUICK_START.md` |
 | 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
-| 9. 发布 | tag/Release/wheel/`.run` + Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars/docs/UPSTREAM-TRACK.md` |
+| 9. 发布 | tag/Release/wheel/`.run` + 审计门禁（`mars-hpcc-audit`）+ Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars-hpcc-audit`；`mars/docs/UPSTREAM-TRACK.md` |
 
 **mars/ 目录速查**：`README.md`（目录说明+维护技能）· `QUICK_START.md`（详细编译/验证/运行）·
 `ENV.md`（真机环境快照）· `PERF.md` + `benchmarks/`（性能与优化台账）· `PROMPT.md`（完整提示词）·
@@ -621,8 +622,10 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 ## 8. 推送前检查清单
 
 - [ ] **移植会话门禁**（§0.9）：本会话动手前已加载 `mars-hpcc-github` + `mars-hpcc-offline-build`
-      + `mars-hpcc-convert` + **平台技能底座**（gpu-specs/dev-*/offline-build 按涉及面）
+      + `mars-hpcc-convert` + `mars-hpcc-audit` + **平台技能底座**（gpu-specs/dev-*/offline-build 按涉及面）
       + 目标项目专属技能（项目约定优先）；纯诊断也先加载再结论
+- [ ] **审计门禁通过**（`mars-hpcc-audit`）：全树红线 + `--text` + `--names` + `--desc` +
+      资产库 `sync-sanitize --check` 按场景执行，结论与误报定性已留 ledger
 - [ ] **三类反哺技能**（§0.10）：① 项目迭代经验 → 项目技能；② Mars 平台适配/性能优化经验 →
       平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；仅反哺真卡验证有效的通用结论，
       在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」
