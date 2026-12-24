@@ -54,6 +54,8 @@
 | 2026-12-24 | ③ | `mars-hpcc-github` | §9.18 新增已知坑：本机 ssh 系统配置损坏 → Gitee SSH 推送/ls-remote 报「Bad owner or permissions」→ `GIT_SSH_COMMAND="ssh -F /dev/null"` 前缀执行（与 §9.5 同口径、补 git 场景）；Gitee API token 与 git 凭据可能不同源（credential store 条目或为 git 口令）→ API 401 勿反复重试、标记待用户补充令牌；§12.2 凭据条目同步注记 | pytorch-mars 双端 tag 推送实测（2026-12-24：SSH 推送成功、API 401） | 已脱敏同步 |
 | 2026-12-24 | ③ | `mars-hpcc-audit` | §3A 新增全树审计噪声定性口径：子模块物化的第三方内容（证书类型名/测试 mock 自然词/CI 文件/测试证书）大量命中但超级工程仅跟踪 gitlink、不在推送面——先 git ls-files 核对跟踪状态，未跟踪=记录定性即可；更干净做法 git archive 导出干净树再审计；§2 判定流程步骤 2 同步指针 | pytorch-mars 七分支审计实测（2026-12-24：主工作树数十条命中、干净导出树仅剩判例库误报） | 已脱敏同步 |
 
+| 2026-12-24 | ① | `mars-hpcc-deepjit` | 功能测试闭环沉淀：10 分支等价矩阵（树等价 2/仅文档差异 1/真机独立 7 全 PASS，tree SHA+祖先核实+差异分类三步法）；四态算子 8/9（88.9%）/API 17/18（94.4%）+1 初判（cooperative）；Runner 可复现门禁首执（run_all ALL_PASS rc=0，冷编译 521ms→缓存 1.9ms ~274×）；header digest runtime 缓存契约（B5 实证）；GEMM 115.6 TFLOPS + P7 hcBLAS 平台基线对拍；KI-1–KI-10 入 KNOWN-ISSUES | deepjit-mars 真机实测（commit 645750a/7f8e517/e3d18ca，mars/reports/ 四态清单 + benchmarks/ 原始数据）；PORT-HISTORY 反哺去向；③ 建议：pgrep -f 自匹配陷阱（与 pkill -f 同族） | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
