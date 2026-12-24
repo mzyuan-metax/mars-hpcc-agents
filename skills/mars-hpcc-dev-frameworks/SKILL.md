@@ -112,6 +112,7 @@ description: Mars HTHPCC 上层的 AI 框架适配与调优：hcPyTorch（PyTorc
 | 性能剖析与时间线 | `mars-hpcc-dev-profiling` |
 
 ## 待验证 / 已知缺口
+- [ ] hcPyTorch 默认 TensorExpr fuser 融合核引用 `mcr/hc_runtime.h`（SDK 无此头、正确前缀 `hcr/`）→ 融合编译失败；规避=关 texpr fuser；验证条件：融合核触发路径 + SDK 头文件修复后复验；来源：xformers-mars KI-XF-09
 - [ ] hcTriton tl.trans 独立 store 路径缺口：上游规范 kernel（transpose 模式，`tl.trans(b)` 直接 store）在 mars 后端结果错乱；`tl.dot(a, tl.trans(b))` 操作数路径正常（rel 5.6e-07）；flagtree/triton-mars 双安装交叉实证为后端血统级缺口（非下游合并回归）；验证条件：hcTriton 版本 + transpose kernel 单测；来源：flagtree-mars KI-FT-01（xfail 跟踪 + diag_transpose_gap.py 诊断固化，缺口消失自动告警转支持）
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

@@ -70,6 +70,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-torchvision` + `mars-hpcc-dev-libraries` | torchvision 功能测试闭环：双检出对齐（主=检出 B，A 旧快照仅 CI/文档差异）；树等价（main==0.25.0==tag 同指 8827d65）；四态算子 26/29=89.7%（_C 9/9、image 13/15、video_reader 4/5）、API 441/443=99.5%（7 模块族）；功能测试 73/73 PASS（8 套件 GPU1）；**KI-TV-01 hcjpeg 最小尺寸边界**（≥48px 安全/≤40px ret=4096 垃圾——黑盒定界晋升 dev-libraries 缺口队列）；KI-TV-04 TORCHVISION_USE_FFMPEG 默认 0 陷阱（eco-wheels 缺 video_reader.so）；nvjpeg 判过口径复现（decode_jpeg GPU vs PIL mean=2.26）；VideoReader vs ffmpeg rawvideo mean=0.40；GPU JPEG ≥1024² 反超 CPU 1.6–2.3×；runner 3 轮实跑终轮 8/8 PASS | torchvision-mars 真机实测（commit 78b3e05/d3405f4/e2711f1 main + 2dc9da1 0.25.0，mars/reports/ 四态清单+benchmarks 原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-xformers` + 平台技能×2 | xformers 功能测试闭环：树等价（main==0.0.22 同指 7981fa7）；run4 全量 71/71 PASS；**fmha 委派三方对拍位级一致**（xformers 委派 vs flash_attn 直调 vs SDPA：fp16/bf16 fwd/causal/bwd max_diff=0.0；fp32 经 bf16 路径 5.3e-3 预期）；四态算子 14/28=50.0%、API 23/30=76.7%——cutlass/CUDA 核族 14 项=参考 wheel 蓝图不含（诚实缺口非缺陷）；厂商对照本仓守护后更宽无回归；CPU_ONLY 13 .cpp 真机重建 wheel 闭环；**新定界 KI-XF-09 fuser mcr/hc_runtime.h**（→dev-frameworks 缺口队列）、KI-XF-10/11 hcTriton pow/gelu 融合缺口（→offline-build 缺口队列）、KI-XF-12 sputnik 级联规避；委派吞吐峰值 86–88 TFLOPS、稳态委派开销 ≈1.0×；runner flock re-exec 丢参 bug 修复 | xformers-mars 真机实测（commit 6e38cde..dba5b6c main + 0bd4ce8/32ba7f9 0.0.22，mars/reports/ 四态清单+benchmarks 两轮原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

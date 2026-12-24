@@ -120,6 +120,7 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 工作区级规则见 `/home/yuanmingzhuo/dsh-space/AGENTS.md`（会话自动加载）。
 
 ## 待验证 / 已知缺口
+- [ ] hcTriton 融合算子缺口：`tl.math.pow` 未注册（rope_padded 类 kernel CompilationError）/ gelu 激活融合分支 CompilationError（纯 matmul 可用）；验证条件：对应 kernel 在 hcTriton 编译复验；来源：xformers-mars KI-XF-10/KI-XF-11（初判不支持待深挖）
 - [ ] torio ffmpeg 扩展 libxcb-shm 依赖链：torio 经 libavdevice 依赖 libxcb-shm.so.0（torchaudio/torchcodec/whisperx 同源媒体栈 ≥2 项目复现候选）——LD_LIBRARY_PATH 缺项致历史日志伪失败；xcb 库已固化 fa-offline/xcb-libs；验证条件：媒体栈 venv + libsox/libxcb 缺项对照；来源：torchaudio-mars 环境定界（env_mars.sh 固化）
 - [ ] SDK 库版本串前缀致 int() 解析失败类问题：SDK 基线库版本串带前缀（如 `n4.4.3`）时消费侧 int() 解析失败——验证条件：版本串解析路径 + SDK 版本；来源：torchcodec-mars KI-TC-01
 - [ ] venv 运行库闭包取证法：厂商/本包 wheel 运行所需运行库闭包经 objdump/readelf NEEDED 逐项取证（torchcodec FFmpeg 三件套 libavcodec.so.58 系→后缀 4 + libruntime_cu/libhcruntime 显式 NEEDED 实证）；来源：torchcodec-mars 验证方法
