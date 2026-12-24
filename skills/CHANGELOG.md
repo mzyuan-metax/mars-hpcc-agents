@@ -41,6 +41,8 @@
 
 | 2026-12-24 | ② | `mars-hpcc-offline-build` | 主机侧 C++ USE_CUDA 构建面：libsymbol_cu.so（291 个 cuda* 符号）使 runtime 链接面可行 + 构建侧适配三件套（兼容头/libcudart 替身/-I/-L+存根库）；「可配置 ≠ 可构建」——止步点多在构建携带设备传输组件的 driver API 命名面（CUmemFabricHandle/export_handle 类，mooncake p2p_device_transport 实证） | mooncake-mars 2026-12-24 真机 USE_CUDA 构建实验系列日志 + KI-5 定界 | 已脱敏同步 |
 
+| 2026-12-24 | ① | `mars-hpcc-mooncake` | 功能测试闭环沉淀：四态 API 31/34（91.2%）/CLI 2/6（33.3%，4 项上游二进制未打包）；43 项 0 失败（34 PASS+9 INFO，复跑可复现）；KI-5 *_on_cuda 4 API 已定界（cu-bridge 可配置但止步设备传输组件 driver API 命名面，转支持方向=构建侧门控+命名适配）；8 条新坑（报告计数滞后复跑核验、无 RDMA 设备 TCP 验证面等） | mooncake-mars 真机实测（commit 626c2fe/14a7dd1/921e7ab，mars/reports/ 四态清单+复跑日志入库）；平台经验 USE_CUDA 构建面已随类别②入 offline-build（ae4dc6f） | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
