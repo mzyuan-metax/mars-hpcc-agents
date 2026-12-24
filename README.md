@@ -4,8 +4,8 @@
 
 主要功能：
 
-- **技能安装**：提供 17 个通用 Agent 技能，覆盖框架迁移、离线真卡编译、镜像迁移、平台开发、硬件规格与发布规范知识，支持命令行或提示词一键安装；
-- **框架移植跟踪**：记录 PyTorch、vLLM、SGLang、Triton 及注意力/算子类库等 20+ 框架的移植、编译、测试与发布状态；
+- **技能安装**：提供 80 个 Agent 技能（一仓一维护技能 + 平台开发 / 硬件规格 / 发布规范知识库），覆盖框架迁移、离线真卡编译、镜像迁移、平台开发与发布规范，支持命令行或提示词一键安装；
+- **框架移植跟踪**：记录 PyTorch、vLLM、SGLang、Triton 及注意力 / 算子 / RAPIDS / 生信等 64 个框架的移植、编译、测试与发布状态；
 - **开发经验沉淀**：编译链、命名替换、验证门禁、离线工程等关键经验与坑点，供后续迭代直接引用。
 
 ## 安装（DSH）
@@ -27,7 +27,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 61 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 80 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## AI 框架
 
@@ -58,7 +58,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 | [mars-hpcc-torchvision](skills/mars-hpcc-torchvision/) |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 | [mars-hpcc-torchaudio](skills/mars-hpcc-torchaudio/) |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
-| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | GPU 管理库绑定（NVML 兼容，清洁室适配） | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | ggml 张量库（shim 方案） | 1.3.0 | [mars-hpcc-ggml](skills/mars-hpcc-ggml/) |
 | [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | ONNX Runtime 推理运行时（HPCC EP 契约面） | 1.12.0 | [mars-hpcc-onnxruntime](skills/mars-hpcc-onnxruntime/) |
 | [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | Transformer Engine（Python API 契约层，FP8 硬件门控） | 2.22 | [mars-hpcc-transformer-engine](skills/mars-hpcc-transformer-engine/) |
@@ -133,12 +132,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [ngia-mars](https://github.com/mzyuan-metax/ngia-mars) | nGIA 序列聚类（作者样例字节对拍，8 项平台适配） | main（205e2443） | [mars-hpcc-ngia](skills/mars-hpcc-ngia/) |
 | [autodock-gpu-mars](https://github.com/mzyuan-metax/autodock-gpu-mars) | AutoDock-GPU 分子对接（host 零改动，oracle 0.02 kcal/mol 内） | 1.6 | [mars-hpcc-autodock-gpu](skills/mars-hpcc-autodock-gpu/) |
 
-### Features
-
-| 框架 | 简要说明 | 状态 |
-|---|---|---|
-| _（暂无更新中/计划中项）_ | | |
-
 ## 目录结构
 
 | 目录 | 说明 |
@@ -148,6 +141,8 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |
 | [`workbuddy/`](workbuddy/) | workbuddy 专家包 |
+| [`org-profile/`](org-profile/) | 组织门面权威源（同步 GitHub / Gitee 组织主页，见 AGENTS.md §12） |
+| [`scripts/`](scripts/) | 维护脚本（技能脱敏同步、发布跟踪、org-profile 同步） |
 | [`AGENTS.md`](AGENTS.md) | 仓库约定与规则 |
 
 ## 开源协议

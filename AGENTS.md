@@ -115,6 +115,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：README 规范化（用户约定：**没有内容的章节不出现**）——移除空
+  Features 占位节（有更新中/计划中项时再按约定恢复）；修正过时计数（技能 17→80、
+  框架 20+→64、安装 61→80）；pynvml-mars 去重（保留 GPU 管理与监控层）；目录结构
+  补 org-profile/ 与 scripts/。
 - **2026-12-24（三）**：组织 profile §3 Repositories 修复为全量清单——时间窗过滤导致
   主力框架（vLLM/sglang/llama.cpp 等 6 仓）从远端消失；REPO_CATEGORY/INTRO 补全至
   64 仓（十类分组，含 hcoplib），`--days` 降为兼容参数；中文清单确认在 README Release
