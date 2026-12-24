@@ -6,6 +6,9 @@
 
 ## 0. 前置门禁（全部通过才允许推送）
 
+0. **会话门禁（SKILL.md §0.9）**：动手前确认本会话已加载 `mars-hpcc-github` +
+   `mars-hpcc-offline-build` + `mars-hpcc-convert` + 目标项目专属技能（项目约定优先于
+   通用规范）；未加载不得开始改文件/编译/验证/发布。
 1. `bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh <repo目录>` —— 禁串（子串级、
    大小写不敏感）+ CI 文件检查 + **X 系 GPU 型号全树检查** + README GPU 型号检查 + README SDK 版本号检查；
    命中逐条人工定性（误报清单见脚本内注释）。

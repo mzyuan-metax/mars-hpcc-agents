@@ -6,6 +6,10 @@
 #                                     #   禁串 + GPU 型号 + 版本号模式
 #   bash audit.sh --desc <repo名>     # 远端仓库描述回读审计（org=mzyuan-metax）:
 #                                     #   X 系型号 / 厂商标识 / 模板正确性（发布后必跑，§0.6/§4.2）
+#   bash audit.sh --names <产物名>...  # 发布产物名审计（§3 产物命名卫生）:
+#                                     #   tag/Release/wheel/二进制/.so/tar/.run/镜像名禁含 none/empty/
+#                                     #   placeholder 等不明标识（wheel py3-none-any 兼容标签豁免）；
+#                                     #   亦可 stdin 逐行读名
 # 退出码: 0=通过; 1=有命中需人工定性; 2=用法错误。
 #
 # 禁串（厂商与源栈标识）: metax / maca / 沐曦 / mxgpu 等。
@@ -108,9 +112,40 @@ elif [ "$1" = "--text" ]; then
   else
     echo "无命中"
   fi
+elif [ "$1" = "--names" ]; then
+  # 发布产物名占位标识审计（§3 产物命名卫生，2026-12-24 确立）：
+  # 检查 tag/Release/wheel/二进制/.so/tar/.run/镜像名是否含 none/empty/null/undefined/
+  # unknown/placeholder/tbd 等不明确占位标识。
+  # 用法: bash audit.sh --names <名1> <名2> ...  或  printf '%s\n' <名> | bash audit.sh --names
+  # 豁免: wheel 标准兼容性标签（py3-none-any / cp312-none-linux_x86_64 等，
+  #   ABI 位 "none" 为 PEP 425 合法值）。
+  shift
+  NAMES=("$@")
+  if [ ${#NAMES[@]} -eq 0 ] && [ ! -t 0 ]; then
+    while IFS= read -r line; do [ -n "$line" ] && NAMES+=("$line"); done
+  fi
+  if [ ${#NAMES[@]} -eq 0 ]; then
+    echo "用法: bash audit.sh --names <产物名>...  （或 stdin 逐行读产物名）"; exit 2
+  fi
+  echo "== 发布产物名占位标识检查（禁 none/empty/null/undefined/unknown/placeholder/tbd）=="
+  NHITS=0
+  for name in "${NAMES[@]}"; do
+    # 豁免 wheel 兼容性标签：py3-none-any / cp312-none-<platform>（ABI 位 none 合法）
+    clean=$(printf '%s' "$name" | sed -E 's/(py[0-9]+|cp[0-9]+|pp[0-9]+)-(none|abi3)-([A-Za-z0-9_.]+\.whl)/\1-WHEELTAG-\3/')
+    if printf '%s' "$clean" | grep -qiE '(^|[-_.:/])(none|empty|null|undefined|unknown|placeholder|tbd)([-_.:/]|$)'; then
+      echo "  !! $name"
+      NHITS=1
+    fi
+  done
+  if [ "$NHITS" -eq 0 ]; then
+    echo "无命中（产物名不含不明确占位标识）"
+  else
+    echo "!! 产物名含不明确占位标识——发布前替换为具体版本/平台/栈标识（§3 产物命名卫生）"
+  fi
+  exit "$NHITS"
 else
   DIR="${1:-.}"
-  [ -d "$DIR" ] || { echo "用法: bash audit.sh <repo目录> | bash audit.sh --text <文件>"; exit 2; }
+  [ -d "$DIR" ] || { echo "用法: bash audit.sh <repo目录> | --text <文件> | --names <产物名>... | --desc <repo名>"; exit 2; }
 
   echo "== 1. 禁串扫描（子串级、大小写不敏感）=="
   check_forbidden "$DIR" || HITS=1

@@ -67,13 +67,11 @@
 
 ## 5. 编译
 
-前置条件：<一句级前置（依赖与环境要求见下方 Requirements 节；完整环境与包装目录在 AGENTS.md）>
-
 ```bash
 <核心编译命令，最短可跑路径>
 ```
 
-完整构建环境、依赖与实机注意事项见 [AGENTS.md](AGENTS.md)。
+> 详细步骤、环境与注意事项见 [mars/QUICK_START.md](mars/QUICK_START.md)；依赖见第 8 节。
 
 ## 6. 验证
 
@@ -81,7 +79,7 @@
 <测试命令>
 ```
 
-测试条件：<硬件（Mars GPU）/环境/数据条件；逐项测试数据在 AGENTS.md，覆盖率清单在 mars/reports/>
+> 详细验证条件与用法见 [mars/QUICK_START.md](mars/QUICK_START.md)；逐项清单见 [mars/docs/](mars/docs/)。
 
 ## 7. 运行（Demo）
 
@@ -89,9 +87,7 @@
 <部署/运行命令>
 ```
 
-- Demo 案例：<demo 运行方式/示例命令>
-- 模型：<支持/验证过的模型>
-- 算子性能：<性能概要；算子专项见 [OPS.md](OPS.md)（如有）>
+> 详细运行说明见 [mars/QUICK_START.md](mars/QUICK_START.md)；Demo 案例见 [mars/samples/](mars/samples/)（如有）。
 
 ## 8. Requirements
 
@@ -211,7 +207,7 @@ GPU 型号/架构编号（X201/htcore1000 等→泛称 "Mars GPU"）、**SDK 版
 构建说明见 README，注意事项与已知限制见 AGENTS.md。
 ```
 
-**附件 wheel**：本地版本段用 mars 版本标识（SKILL.md §3），如
+**附件 wheel**：本地版本段用 mars 版本标识（SKILL.md §3；PEP 440 技术例外保留 `+`，§3 分隔符约定），如
 `torch-2.15.0+torch2.15-hpcc3.10.2.6-...whl`；正文仍不写版本号。
 
 **好/坏对照**：

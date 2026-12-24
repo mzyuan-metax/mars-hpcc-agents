@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的 GitHub 侧规范技能：仓库命名与描述规则（仓库名=开源仓库名-mars、描述固定模板且不含 GPU 型号、默认 org=mzyuan-metax）、git commit 日志规则（极简、无厂商标识、无版本号）、GitHub Release notes 规则（从简、版本由 tag 承载）、发布的 mars 版本命名规则（框架名称+框架版本+hpcc+SDK版本）、README 十节规范（概述含版本小节/特性/功能/提示词/编译/验证/运行Demo/Requirements/Release情况/免责声明，丰富记录重要内容，专项内容引用 OPS.md 等文档，免责声明含联系邮箱，README 禁 SDK 版本号但允许 HTHPCC SDK ≥ X.Y.Z 最低约束）、移植测试报告五类覆盖规范（算子/函数API/命令行参数/服务API接口/Web界面，项目有什么测什么，覆盖率总结入 README 功能节、支持/不支持清单含原因单独存 mars/reports/、测试代码入 mars/tests/ 可复现）、项目目录结构规范（源码原始结构 + README 备份 + AGENTS.md + mars/ 统一目录存放测试报告/测试代码/插件代码/脚本/提示词）、AGENTS.md 规则（约束/条件/过程描述的标准载体，重要事项/踩坑/验证数据/已知限制，移植测试细节均存于此，仓内唯一 SDK 版本/mars 版本标识载体）、GitHub Projects 维护规范（每仓一看板承载项目进展与待做清单：版本状态/已知问题/待执行计划三个跟踪 issue，任何写入动作必须回写 Projects，agents 读取清单干活，读开放写走项目写权限）。合并工作区全部约定：org/仓库/分支命名、孤儿单提交发布、CI 清理、禁串红线审计（子串级）、secret-scanning 误报清洗、amend+force-push 历史清理、GitHub API 发布工具链与已知坑。触发词：commit 规范、提交信息、release notes、mars 版本、版本命名、仓库名称、仓库描述、README 规范、README 结构、AGENTS.md、OPS.md、孤儿单提交、force push、禁串审计、推送保护、GitHub 发布约定、tag 规范、mzyuan-metax 发布、Projects 维护、项目进展、待做清单、进展看板、回写 Projects、待执行计划。
+description: Mars HTHPCC 移植仓库的全生命周期与 mars/ 目录规范、GitHub 侧发布规范（总维护技能）：移植会话启动门禁与平台技能底座（先加载 mars-hpcc-github/offline-build/convert + 平台技能 + 项目专属技能，经验反哺技能）、适配→功能测试→性能测试→平台特性性能优化→demo→项目规范→回归门禁→发布闭环、分支拓扑（main 跟上游 main+适配优化、tag 分支不自动移植）、README 十节规范（概述/特性/功能/提示词/编译/验证/运行Demo/Requirements/Release情况/免责声明，禁 SDK 版本号但允许 HTHPCC SDK ≥ X.Y.Z 最低约束）、测试报告四态与「初判不支持→转支持」机制、mars/ 目录（README/QUICK_START/ENV/PERF/benchmarks/docs/PROMPT/reports/models/ops/samples/tests/plugins/scripts）、AGENTS.md 与版本命名/发布红线、Gitee 镜像、Projects 回写。触发词：生命周期、mars 目录、会话门禁、平台技能、适配、功能测试、性能测试、转支持、回归门禁、README 规范、AGENTS.md、commit 规范、release notes、mars 版本、版本命名、孤儿单提交、禁串审计、推送保护、Projects 维护、Gitee 镜像。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -60,9 +60,119 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
    issue 处理、版本发布记录、打包、tag、更新镜像、二进制包等——必须同步在 org GitHub
    Projects 看板维护更新（§11）；Projects 承载**项目进展和待做清单**，agents 读取清单
    干活、完成后回写。**写入走项目写权限；读不受影响，均可读。**
+9. **移植会话启动门禁（2026-12-24 确立）**：**凡涉及 Mars HTHPCC 项目移植/维护的会话，
+   开始动手前必须先加载相关技能与规范，再开始做。** 未加载对应技能前，不得开始改文件、
+   编译、跑真卡验证或发布。加载顺序：
+   - **必载（通用底座）**：`mars-hpcc-github`（本技能：仓库/README/AGENTS/发布/测试报告/
+     目录结构规范）+ `mars-hpcc-offline-build`（离线真卡编译与验证）+
+     `mars-hpcc-convert`（maca→hpcc 迁移 CLI 与规则，涉及符号转换时）；
+   - **必载（Mars 平台技能统一底座，2026-12-24 确立）**：适配与性能优化统一依托平台技能，
+     按任务涉及面加载——`mars-hpcc-gpu-specs`（硬件规格/warp64/MMA/内存层次/调优指南）、
+     `mars-hpcc-dev-overview`（驱动/SDK/工具链/打包）、`mars-hpcc-dev-cpp`（设备端语言扩展）、
+     `mars-hpcc-dev-runtime`（hc_runtime API）、`mars-hpcc-dev-hccl`（HCCL 集合通信）、
+     `mars-hpcc-dev-libraries`（计算库）、`mars-hpcc-dev-frameworks`（框架适配）、
+     `mars-hpcc-dev-profiling`（性能剖析）、`mars-hpcc-dev-apps`（应用部署）、
+     `mars-hpcc-gpu-specs` 的配套镜像/容器场景另载 `mars-hpcc-docker`（镜像打包分发）。
+     **不得跳过平台技能凭经验直接改平台相关代码**；
+   - **按项目加载（项目专属技能）**：目标项目若有专属技能（如 `mars-hpcc-llamacpp` /
+     `mars-hpcc-vllm` / `mars-hpcc-flash-attention` / `mars-hpcc-torch` / `mars-hpcc-sglang` …，
+     共 54 个 L2 技能），**必须加载**——项目约定优先于通用规范（见分工表）；
+   - **范围边界**：`mars-metax-*` 为厂商侧（MetaX/MACA）适配，与对外发布/RSI 提升无关，
+     不纳入本规范反哺范围。
+   - 加载动作本身在会话开头完成（`skill` 工具调用），**先加载、后动手**；纯讨论/诊断
+     也先加载再给结论。同一会话内规范更新后需重载（§9.17）。
+10. **反哺技能规范（2026-12-24 确立，重要）**：使用技能完成适配、性能优化、项目迭代后，
+    **必须按经验性质反哺对应层级的技能**，让项目产出沉淀为可复用资产，而非只留在单项目
+    AGENTS.md / docs 里。三类流向：
+
+    | 类 | 经验性质 | 反哺目标 | 典型内容 |
+    |---|---|---|---|
+    | **① 项目技能** | 项目本身迭代（适配、转支持、测试、版本升级） | `mars-hpcc-<project>`（项目专属技能） | 该项目新版本基线、新增支持/转支持、已知坑、构建与验证口径、项目特有优化 |
+    | **② Mars 平台技能** | 属 Mars 平台性质的适配/性能优化（跨项目可复用） | `mars-hpcc-gpu-specs` / `mars-hpcc-dev-*` / `mars-hpcc-offline-build` / `mars-hpcc-dev-overview` / `mars-hpcc-convert` / `mars-hpcc-docker` | htcore MMA、warp64 语义、HCCL 编排、VMM 行为、编译器/工具链坑、性能收益与回退条件、真卡实测推翻旧结论 |
+    | **③ 项目规范技能** | 项目上的好设计、好规范、可通用化的流程 | **`mars-hpcc-github`**（本技能，总规范） | 新的目录/文档约定、测试报告与门禁机制、分支/发布实践、可复用的项目组织范式 |
+
+    **技能「待验证 / 已知缺口」节（2026-12-24 确立，全 68 个 `mars-hpcc-*` 技能统一）**：
+    每个技能正文固定维护一个小节（建议置底），供 §0.11 触发点① 读取、形成自主提升队列：
+    ```markdown
+    ## 待验证 / 已知缺口
+    - [ ] <条目>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+    ```
+    项目会话启动时读目标技能（及所载平台技能）的此节，把可验证条目纳入本次工作计划；
+    真卡验证后按三类反哺回写结论并勾选，未解决条目保留到下一轮。
+
+    **反哺门禁（质量与红线）**：
+    - **仅反哺经真卡/实测验证有效的经验**；未验证的猜想不得写入技能；
+    - 技能写**通用结论 + 适用条件 + 回退条件**，项目文档写**具体数据与本项落地**；双轨一致；
+    - **不得把单项目私有细节/具体版本号/运维凭据/GPU 型号/厂商标识写进技能**（§0.1/§0.4/§0.6
+      红线同样适用于本地技能内容；平台技能涉及型号仅按 §0.6 允许的技术口径，对外发布文本禁）；
+    - 反哺后**重读该技能确认上下文连贯**，必要时同步其 frontmatter 描述与触发词。
+
+    **反哺时机与追溯**：
+    - 时机：项目迭代完成、性能调优有结论、「初判不支持→转支持」（§5A）、踩坑并规避、
+      发布收尾（§8 清单项）；
+    - 追溯：在 `mars/docs/PORT-HISTORY.md` 或 `KNOWN-ISSUES.md` 记一笔「反哺去向」
+      （类别 ①②③ / 目标技能 / 经验摘要 / 日期），证明沉淀而非重复调研；
+    -  conflict 裁决：项目技能与平台技能结论矛盾时**以真卡实测为准**并同时更新两者；
+      与 `mars-hpcc-github` 规范冲突时先走规范迭代（类③），不各自为政。
+
+    **闭环**：§0.9 加载技能 → 项目实践 → 本条反哺技能 → 下一个项目 §0.9 直接受益，
+    形成「技能驱动项目、项目反哺技能」的正循环。
+
+11. **受控 RSI 式技能自演进（2026-12-24 确立）**：反哺不等用户提示，而是由 agent 在
+    标准节点**主动触发**；以「实证闸 + 红线闸 + 审批闸」保证自演进可控、不劣化：
+    - **四个自动触发点**（无需用户逐次吩咐）：
+      ① 会话启动（§0.9）：读目标技能「待验证/已知缺口」，带着验证/补强目的开工；
+      ② 踩坑且规避成功：当场按 §0.10 判断三类归属并评估回写；
+      ③「初判不支持→转支持」（§5A）：强制反哺 + 记追踪流水；
+      ④ 发布收尾（§8）：「三类反哺技能」为必检项，未完成不算收尾。
+    - **三道闸门**：
+      - 实证闸：只沉淀真卡/实测验证有效的结论，带适用条件与回退条件；
+      - 红线闸：技能内容同样过脱敏/禁串门禁（`mars-hpcc-agents/scripts/sync-sanitize.sh --check`），
+        禁凭据、厂商标识、GPU 型号、私有版本号；
+      - 审批闸：改动**总规范技能（`mars-hpcc-github`）**或**推翻既有平台结论**须先向用户
+        确认；项目技能与平台技能的常规增量可自主沉淀。
+    - **递归层**：除「项目 → 技能」外，每轮迭代末审视 §0.9/§0.10/§8 门禁本身有无缺口，
+      必要时微调元规范（走审批闸）——即「技能 → 项目 → 技能 → 元规范 → 再驱动项目」，
+      不依赖用户逐条提出改进要求。
+    - **跨项目模式晋升（全技能覆盖的关键，2026-12-24 确立）**：同一经验/坑点在 **≥2 个
+      项目**重复出现即自动晋升为平台级候选，写入对应 `mars-hpcc-dev-*` / `gpu-specs` /
+      `offline-build` 的「待验证 / 已知缺口」或正文，并回写各项目技能指针——避免只在单项目
+      内打补丁、别的项目重复踩坑；由 `mars-hpcc-agents` 的 `skills/CHANGELOG.md` 追踪计数。
+    - **自主待办队列（资产库侧）**：`mars-hpcc-agents/skills/CHANGELOG.md` 同时维护
+      「待验证 / 已知缺口」汇总（按技能索引），每轮项目会话启动读队列、收尾写队列，
+      使多项目迭代持续驱动**全部 68 个 `mars-hpcc-*` 技能**能力提升，而非仅用户点名的技能。
+    - **追踪落点**：所有技能更新在 `mars-hpcc-agents` 资产库登记（见该库 AGENTS.md
+      「技能更新追踪迭代」），与项目 `PORT-HISTORY.md`「反哺去向」互链。
+
+## 0B. 生命周期与 mars/ 目录总览（2026-12-24 确立）
+
+**本技能（mars-hpcc-github）是移植项目全生命周期与 mars/ 目录规范的总维护技能**；
+具体平台知识由 §0.9 指定的平台技能底座维护，经 §0.10 反哺。
+
+| 阶段 | 目标产出 | 落点 / 规范 |
+|---|---|---|
+| 1. 会话门禁 | 加载通用底座 + 平台技能 + 项目专属技能；**三类反哺技能**（§0.10） | §0.9 / §0.10 |
+| 2. 适配 | 源码移植 + 构建打通 + 上游差异清单 | §1A 分支拓扑；`mars/docs/PORT-DIFF.md`、`mars/QUICK_START.md`、`mars/ENV.md` |
+| 3. 功能测试 | 五类覆盖 + 逐项支持/不支持清单（四态 + 转支持） | §5A；`mars/reports/`、`mars/docs/`、`mars/tests/` |
+| 4. 性能测试 | 对照口径 + 真实绝对值 + 原始基准数据 | §6A.15；`mars/PERF.md`、`mars/benchmarks/` |
+| 5. 平台特性性能优化 | 依托 warp64/htcore MMA/HCCL/VMM 等的优化台账 + 经验反哺技能 | §0.10 / §6A.15；`mars/PERF.md`、平台技能 |
+| 6. Demo 案例 | 一案例一文件夹（入口/数据/结果/README） | §6A.10；`mars/samples/` |
+| 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14；`mars/README.md`、`mars/QUICK_START.md` |
+| 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
+| 9. 发布 | tag/Release/wheel/`.run` + Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars/docs/UPSTREAM-TRACK.md` |
+
+**mars/ 目录速查**：`README.md`（目录说明+维护技能）· `QUICK_START.md`（详细编译/验证/运行）·
+`ENV.md`（真机环境快照）· `PERF.md` + `benchmarks/`（性能与优化台账）· `PROMPT.md`（完整提示词）·
+`docs/`（逐项清单、PORT-HISTORY、KNOWN-ISSUES、PORT-DIFF、UPSTREAM-TRACK、docs/README.md）·
+`reports/`（覆盖率摘要）· `models/`（框架模型明细）· `ops/`（算子明细）· `samples/`（demo）·
+`tests/`（可复现测试代码）· `plugins/`（扩展实现）· `scripts/`（依赖/打包/构建脚本）·
+`requirements.txt` / `DEPS.md`（依赖单一事实源）。
 
 ## 0A. 一句话速记
 
+> 移植会话先加载技能规范再动手（§0.9：通用底座 + Mars 平台技能 + 项目专属技能）；
+> 项目迭代按三类反哺技能（§0.10：项目技能 / Mars 平台技能 / 项目规范技能），形成正循环；
+> 分支拓扑：main=上游 main 基线+适配优化（全英文+全版本矩阵），上游 tag 版本分支各自承载该版本适配/优化（§1A）；
 > 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；README 十节且禁 SDK 版本号
 > （HTHPCC SDK ≥ X.Y.Z 最低约束除外）；
 > 移植测试五类覆盖（有什么测什么；README 只写涉及类别、必附覆盖率/支持率结论禁空话，
@@ -77,7 +187,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 项 | 约定 |
 |---|---|
 | 形态 | 迁移产物 = **孤儿单提交**（`git checkout --orphan`，无父提交、干净历史） |
-| 分支 | `main`（基线/最新）+ `<version>` 版本分支双推；vLLM-mars 线例外：`v0.X.Y-dev` |
+| 分支 | 拓扑与迭代见 §1A：`main`（上游 main 基线）+ 上游 tag 版本分支（适配/优化迭代线）；vLLM-mars 线例外：`v0.X.Y-dev` |
 | 作者 | `<repo-name> <dev@<repo-name>.org>`（仓库级身份，如 `triton-mars <dev@triton-mars.org>`）；`vLLM-mars` / `llama.cpp-mars` 沿用 `pytorch-mars <dev@pytorch-mars.org>` |
 | 条数 | 一个移植版本 = 一个提交。多提交工作流最后 squash 进孤儿提交 |
 
@@ -124,14 +234,37 @@ Port <Project> to Mars HTHPCC
 | ❌ | `vllm 0.35.0 maca→hpcc 迁移` | 含版本号 + 厂商标识 |
 | ❌ | `Fixed bug` / `update` | 非祈使、无信息量 |
 
+## 1A. 分支拓扑与迭代模型（2026-12-24 确立）
+
+**目标**：main 保持干净的上游同步基线；Mars 适配与性能优化在版本分支迭代；便于跟踪上游与按版本维护。
+
+| 分支 | 对应上游 | 内容与迭代 | README |
+|---|---|---|---|
+| `main`（默认） | 官方仓库 `main` | 上游 main 的移植基线 + **Mars 平台适配优化、性能优化在此分支迭代**（增量提交） | **全英文**正文 + **全版本支持矩阵**（已移植上游版本 → 分支 → 状态） |
+| `<上游tag>` 版本分支 | 官方仓库对应 tag | 该上游版本的移植基线 + **Mars 平台适配优化、性能优化均在此分支迭代**（增量提交） | 十节结构、**内容限于该版本**（该版本支持/限制/验证） |
+
+- **版本分支命名**：与上游 tag 字面一致（上游带 `v` 则带 `v`，如 `v1.2.0`）；存量分支不重命名、不回填。
+- **tag 分支不自动移植（2026-12-24 确立）**：官方 tag 分支**不自动移植、不猜测目标**。需要新建
+  版本分支而用户未指明目标 tag 时，**必须提醒并询问移植哪个 tag 分支**（可列出上游 tag 候选供
+  参考），待用户明确指定后再开始；不得自行挑选或批量移植全部 tag。
+- **迭代流向**：面向最新（main）线的适配/性能优化落 main 分支；面向特定上游版本的落对应
+  版本分支。同一优化需跨线复用时在分支间 cherry-pick/重放。同步新上游 main 后，main 上
+  的优化提交重放到新基线（基线导入孤儿单提交 §1.1，优化为增量提交 §1.2）。
+- **提交形态不变**：各分支初始导入为孤儿单提交（§1.1）；版本分支上的适配/优化为增量
+  提交（Conventional Commits，§1.2）。
+- **README 语言**：main 全英文（国际公开口径）；版本分支默认英文、内容按版本裁剪。
+  **免责声明固定双语文案不变**（§5.1.10 红线）——"全英文"指正文/章节标题，法务固定文案除外。
+- **main 全版本说明**：main README「概述·版本」小节为全版本矩阵（上游版本 | 分支 | 状态 | 要点），
+  一行一个已移植上游版本；版本分支 README 的版本小节只列本分支版本。
+
 ## 2. GitHub Release notes 规则（从简）
 
 | 项 | 约定 |
 |---|---|
-| tag | `v<上游版本>`（与上游 tag 同名，如 `v2.6.3` / `v0.5.0`）；孤儿单提交上强制重打（`git tag -f`） |
+| tag | `v<上游版本>`（与上游 tag 同名，如 `v2.6.3` / `v0.5.0`）；**携带栈标识时一律 `v<上游版本>-hpcc<SDK版本>`**（如 `v1.2.0.1-hpcc3.10.2.6`；**禁 `+`**，§3 分隔符约定）；孤儿单提交上强制重打（`git tag -f`） |
 | 标题 | tag 名，或 `v<X.Y.Z> — Mars HTHPCC port`（**标题是版本允许出现处**） |
 | 正文 | **≤3 句，禁版本号、厂商标识、CI/徽章引用、GPU 型号编号（§0.6）**：是什么 + 目标栈 + 验证一句话。环境口径不进 notes |
-| 附件 | 预编译 wheel；本地版本段用 **mars 版本标识**（§3，如 `+torch2.15-hpcc3.10.2.6`）；大文件空响应=瞬态→幂等重试 |
+| 附件 | 预编译 wheel；本地版本段用 **mars 版本标识**（§3，PEP 440 技术例外保留 `+`，如 `+torch2.15-hpcc3.10.2.6`）；大文件空响应=瞬态→幂等重试 |
 | 预发布 | 无可用 wheel/需特定环境时标 prerelease |
 | 数量 | 一个 tag 一个 release；重写式发布后核对 release 数、清理重复项 |
 
@@ -154,13 +287,31 @@ Port <Project> to Mars HTHPCC
 | `-hpcc` | 固定字面量 | 目标栈标识（对外口径） |
 | SDK 版本 | hpcc SDK 版本号（现 `3.10.2.6`） | 随构建所用 SDK |
 
+**分隔符约定（2026-12-24 确立）**：release 产物命名（tag / `.run` / tar.gz /
+镜像 tag）中，凡涉及 SDK 版本或栈标识（`hpcc` / `mars` 等）**一律用 `-`，禁用 `+`**。
+**技术例外：wheel 版本号本地段按 PEP 440 保留 `+`**（如 `+mars<SDK>torch<torch_ver>`、
+`+<框架名称><框架版本>-hpcc<SDK版本>`）——PEP 440 规定本地版本段用 `+`，改 `-` 须换 build tag
+（不保留进安装后版本元数据），故 wheel 豁免。旧 `+` 式标识（tag `v1.3.0+hpcc3.10.2.6` 等）
+**只存量保留、不回填**；新 tag/包一律 `-` 式。
+
+**产物命名卫生（2026-12-24 确立）**：tag、Release 标题、wheel、二进制、`.so`、
+tar/tar.gz、`.run`、镜像名称等发布产物**不得出现 `none` / `empty` / `null` / `undefined` /
+`unknown` / `placeholder` / `tbd` 等不明确占位标识**（含大小写变体、以 `-`/`_`/`.` 分隔的
+整段）。构建/打包脚本在版本/SDK/平台变量缺失或未注入时**必须 fail-fast**——不得把
+`:-none` / `:-empty` 之类缺省值写进产物名。**豁免：wheel 标准兼容性标签**
+（`py3-none-any`、`cp312-none-linux_x86_64` 等——ABI 位 `none` 是 PEP 425 合法值）。
+门禁：`bash scripts/audit.sh --names <产物名>...`（或从 stdin 逐行读名）。
+
 **应用位置**（2026-12-23 修订：**README 不再是应用位置**——标识含 SDK 版本号，
 README 禁 SDK 版本号（§5.2，SDK 版本属公共变量））：
 
 1. **AGENTS.md** §1 仓库概述「目标栈/版本」条目（**仓内唯一载体**，模板见 `references/templates.md` §2）。
-2. **wheel 本地版本段**（PEP 440 local segment）：`<pkg>-<框架版本>+<框架名称><框架版本>-hpcc<SDK版本>`，
-   如 `torch-2.15.0+torch2.15-hpcc3.10.2.6-...whl`。**新产物一律新标识**；旧标识
-   （`+mars<SDK>`、`+hpcc<SDK>.torch<torch_ver>`、`+<SDK>.torch<ver>` 等散式）只存量保留、不回填。
+2. **wheel 本地版本段**（PEP 440 local segment——**技术例外，保留 `+`**，见 §3 分隔符约定）：
+   `<pkg>-<框架版本>+<框架名称><框架版本>-hpcc<SDK版本>`，
+   如 `torch-2.15.0+torch2.15-hpcc3.10.2.6-...whl`。PEP 440 规定本地版本段用 `+`
+   （改 `-` 须换 build tag、不保留进安装后版本元数据），故 wheel 豁免 `-` 约定。
+   **新产物一律新标识**；旧标识（`+mars<SDK>`、`+hpcc<SDK>.torch<torch_ver>`、
+   `+<SDK>.torch<ver>` 等散式）只存量保留、不回填。
 3. **Release 附件说明/台账**：以同一标识指代该次发布（Release 标题仍按 §2 用 tag）。
 
 **边界**：mars 版本标识属「版本承载层」（与 tag/标题/分支/wheel 同级），**不违反**
@@ -207,7 +358,8 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 1. **概述**：描述参考是做什么的——可取材对应开源仓库（上游 README 定位段），
    上游没有的根据项目作用生成。带上游源链接 + 许可证 + **版本小节**
    （分支 | 版本 | 特性要点 表——自原「特性」节移入并更名；版本列只记上游版本，
-   **不含 SDK 版本号**，§5.2）。
+   **不含 SDK 版本号**，§5.2）。main 分支 README 全英文、版本小节为**全版本支持矩阵**（§1A）；
+   版本分支 README 版本小节只列本分支版本、内容按版本裁剪。
 2. **特性**：列举**支持项与不支持项**（逐条；支持项与上游能力对齐的写明版本范围；
    细节清单见 AGENTS.md 与 `mars/reports/` 覆盖率清单）。
 3. **功能**：功能能力（核心功能/使用场景，逐条）+ **测试覆盖情况**——**只写项目
@@ -219,11 +371,13 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
 4. **提示词**：**精简、规范、可复制的提示词**（置于可复制代码块；覆盖环境检测/下载源码/
    编译/安装/运行 Demo）+ 指向 `mars/PROMPT.md` 的链接（完整版与约束）。内联提示词须精简
    （非全文、可被用户直接复制）；完整版在 `mars/PROMPT.md`（结构化文档，**不命名"技能"**）。
-5. **编译**：编译命令、前置条件（核心命令 + 一句前置；完整环境细节在 AGENTS.md）。
-   依赖与环境要求统一见 **Requirements 节**（第 8 节），此处不重复。
-6. **验证**：测试命令、测试条件（硬件/环境/数据条件；测试数据与逐项结果在 AGENTS.md）。
-7. **运行（Demo）**：部署命令、Demo 案例、模型、算子性能（算子相关可新建 `OPS.md` 并引用）。
-   **安装说明用具体包名**（`.run`/`.tar.gz` 文件名含 SDK 版本，照留——安装命令须可复制，§5.2 例外②）。
+5. **编译**：**只保留可直接复制的代码块**（前置一句可省；详细编译步骤、环境、注意事项
+   统一见 `mars/QUICK_START.md`；依赖见第 8 节 Requirements）。
+6. **验证**：**只保留可直接复制的测试命令代码块**（详细测试条件、逐项数据见 AGENTS.md，
+   详细验证用法见 `mars/QUICK_START.md`）。
+7. **运行（Demo）**：**只保留可直接复制的部署/运行代码块**（Demo 案例清单指向
+   `mars/samples/README.md`；详细运行说明、具体包名由来与注意事项见 `mars/QUICK_START.md`；
+   安装说明用具体包名，含 SDK 版本照留——§5.2 例外②）。
 8. **Requirements**（置于 Release 之上，2026-12-23 确立）——硬件/软件/依赖要求统一在此：
    - **硬件**：Mars GPU（泛称，§0.6）等；
    - **软件门槛**：HTHPCC SDK 最低版本约束，写作 `HTHPCC SDK ≥ X.Y.Z`（§5.2 例外形式）；
@@ -277,11 +431,38 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
 
 **清单文件要求**（每类）：
 
+- **状态四态（2026-12-24 确立）**：每项状态必须明确为以下之一，不得含糊：
+  - `支持`（✅）：真卡/实测验证通过；
+  - `不支持`（❌）：已确认能力缺口，**原因必须具体**（硬件门控/编译器缺口/上游未实现/
+    有意裁剪等，不得写"未知"）；
+  - `初判不支持`（⏳/待深挖）：初次评估或工具初测判为不支持，**但尚未经深度调研与适配验证**；
+  - `转支持`（⬆️）：**原初判不支持，经深度调研/适配后转为支持**（见下方"转支持机制"）。
 - 支持清单：逐条（名称 + 一句话说明 + 验证方式/结果）；
-- 不支持清单：逐条（名称 + **不支持原因**：硬件门控/编译器缺口/上游未实现/
-  有意裁剪等——原因必须具体，不得写"未知"）；
-- 覆盖率 = 支持数 /（支持 + 不支持）总数，文件头部标注；README「功能」节
-  总结须与清单一致。
+- 不支持清单：逐条（名称 + **不支持原因**）；**「初判不支持」与「转支持」单列小节**，
+  并与 `mars/docs/KNOWN-ISSUES.md`、`mars/docs/PORT-HISTORY.md` 互相引用；
+- 覆盖率 =（支持 + 转支持）/（支持 + 转支持 + 不支持）总数，文件头部标注；
+  **「初判不支持」不计入分母**（未定论，不计缺口），但须列出并标注待深挖；
+  README「功能」节总结须与清单一致。
+
+**「初判不支持 → 转支持」机制（2026-12-24 确立，重要）**：
+
+> 实践中常出现：初次测试/评估判定某项不支持，但经深度调研或平台适配后其实可以支持。
+> 规范必须让这种进展**可见、可追踪、计入版本成果**，而不是让一个过时的"不支持"结论
+> 永久留在清单里、埋没适配成果。
+
+1. **初判登记**：初判不支持时，在对应清单「初判不支持（待深挖）」小节 + 
+   `mars/docs/KNOWN-ISSUES.md` 登记：项名、初判依据、疑似原因、后续调研方向、责任人/版本。
+2. **深度适配**：调研出可行路径后，在对应版本分支落地适配 + 测试脚本入 `mars/tests/` +
+   真卡验证结果入 `mars/docs/`；**同步更新 `mars/docs/PORT-HISTORY.md`「转支持记录」表**
+   （项名 | 初判日期/版本 | 转支持日期/版本 | 根因 | 适配方案 | 验证结果 | 提交）。
+3. **状态流转**：该项从「初判不支持」移入「支持清单」，标注 `转支持（⬆️）` 及来源版本；
+   **覆盖率与 README「功能」节结论同步刷新**；`KNOWN-ISSUES.md` 对应条目改为「已解决
+   （转支持）」并指向适配记录，不直接删除（保留追溯链）。
+4. **版本归属**：转支持只在其**落地的版本分支/版本**生效；main 或其他旧版本分支若未
+   同步该适配，仍按各自版本清单口径记录——**尤其服务"某版本移植更全面"的目标**：
+   同一项目的新版本可因逐项深挖转支持而覆盖率高于旧版，差异由 PORT-HISTORY 说明。
+5. **禁止**：不得把「初判不支持」直接当「不支持」写进 README 或对外结论；不得在
+   转支持后悄悄删掉旧"不支持"记录而不留追溯。
 
 **测试代码**：入项目 `mars/tests/`，**可复现**（一键运行；依赖与运行条件注明在
 文件头或 AGENTS.md）；真卡实测数据同步到 AGENTS.md §6 验证状态。
@@ -326,12 +507,19 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
 
    ```
    mars/
+   ├── README.md        # mars 目录总说明（目录用途、维护技能、与根目录 README 分工，第 12 条）
+   ├── QUICK_START.md   # 快速上手：详细编译/验证/运行步骤（根目录 README 只留代码块，第 13 条）
+   ├── ENV.md           # 离线真机环境快照（SDK/驱动/toolchain/环境变量/wheelhouse，第 14 条）
+   ├── PERF.md          # 性能基准与优化台账（对照口径、实测绝对值、优化前后、平台特性，第 15 条）
+   ├── benchmarks/      # 性能基准脚本与原始结果数据（第 15 条）
    ├── PROMPT.md        # 完整提示词（README「提示词」节入口；类似技能的结构化文档，不命名"技能"）
+   ├── docs/            # 项目文档：逐项清单+用法+PORT-HISTORY/KNOWN-ISSUES/PORT-DIFF/UPSTREAM-TRACK（第 11、17 条）
    ├── requirements.txt # Python 项目依赖文件（精确版本，单一事实源；C++/混合项目改用 DEPS.md）
    ├── DEPS.md          # C++/混合项目依赖清单（依赖+版本+说明表；与 requirements.txt 按项目类型二选一）
-   ├── reports/         # 测试报告与五类覆盖率清单（ops/api/cli/service-api/web-coverage.md，§5A）
+   ├── reports/         # 测试报告与五类覆盖率清单（§5A；覆盖率摘要，逐项清单在 docs/）
    ├── models/          # 【推理/训练框架】按模型子目录 models/<模型名>/（模型测试脚本+测试报告，第 8 条）
    ├── ops/             # 【算子等库】算子测试脚本 + 算子测试报告（第 9 条）
+   ├── samples/         # 【有 demo 案例的项目】一案例一文件夹：可运行入口+数据+结果+案例 README；samples/README.md 总述（第 10 条）
    ├── tests/           # 测试代码（入仓、可复现，§5A）
    ├── plugins/         # 插件代码（不直接改项目源码的扩展实现）
    └── scripts/         # 脚本：install_deps.sh（依赖安装，离线感知）、pack.sh 等 .run 打包/发布脚本（第 6、7 条）、构建/测试/验证/工具链包装
@@ -357,12 +545,63 @@ API，就只测这两类）；**README「功能」节随之只写涉及类别：
    验证产物入此。**按项目类型取舍**：框架用 `models/`、算子库用 `ops/`（两者皆涉及则都建）；
    `mars/reports/`（§5A）仍是五类覆盖**总结清单**，`models/` 与 `ops/` 存放对应项目类型的
    **明细**脚本与报告。
+10. **Demo 案例入 `mars/samples/`（2026-12-24 确立）**：若项目有 demo 案例，**一个案例一个
+    文件夹** `mars/samples/<案例名>/`，每文件夹含**可运行入口（脚本/命令）、输入数据、运行
+    结果**（结果文件记录一次真机运行的真实输出）；每个案例文件夹**自带 README.md**（运行
+    说明：怎么跑、预期输出）；`mars/samples/README.md` 给**全部案例总述**（案例清单 + 一句话
+    说明 + 运行方式）。案例须真实可运行、可复现；README「运行（Demo）」节引用 samples 路径。
+    无 demo 的项目不必建此目录。
+11. **项目文档入 `mars/docs/`（2026-12-24 确立）**：与移植项目相关的详细文档统一存此——
+    - **逐项支持/不支持清单**：覆盖的算子、函数 API、服务 API 接口、命令行参数、Web 界面
+      等，**一条条列清楚支持项与不支持项**（四态与转支持机制见 §5A）；与 `mars/reports/`
+      分工：reports 放覆盖率摘要与总结，docs 放逐项明细清单。
+    - **测试脚本用法与项目用法**：`mars/tests/` 测试脚本怎么跑、参数含义、结果判读；
+      项目详细用法（超出根目录 README 代码块与 QUICK_START 的专题用法）。
+    - **版本移植记录** `mars/docs/PORT-HISTORY.md`：**表格化**逐版本记录——
+      `日期 | 上游版本/基线 | SDK 版本 | 适配改动 | 性能优化项 | 真卡验证结论 | 对应分支/tag`；
+      另设「转支持记录」表（§5A 机制：项名 | 初判日期/版本 | 转支持日期/版本 | 根因 |
+      适配方案 | 验证结果 | 提交），便于迭代追溯与说明某版本更全面。
+    - **已知问题与规避** `mars/docs/KNOWN-ISSUES.md`：集中记录「现象 → 根因 → 规避 →
+      影响版本 → 是否上游缺陷 → 状态（待深挖/已规避/已转支持）」；与"不支持项"（能力缺口）
+      分开，避免混淆。
+    - **相对上游差异** `mars/docs/PORT-DIFF.md`：人可读的移植差异清单（vendor shim 补丁
+      位置、构建系统改动、平台守护宏、删除/裁剪的上游文件），便于复盘与向上游回馈。
+    - `mars/docs/README.md` 给文档索引。
+12. **`mars/README.md`（2026-12-24 确立）**：mars 目录总说明——目录用途、各子目录职责、
+    维护本目录所依赖的技能说明（如 `mars-hpcc-github` / `mars-hpcc-offline-build` /
+    项目专属技能，仅列技能名，不随仓推送）、与仓库根目录 README / AGENTS.md 的分工。
+13. **`mars/QUICK_START.md`（2026-12-24 确立）**：快速上手——把根目录 README 中较复杂的
+    **编译、验证、运行**步骤完整收录于此（详细命令、多卡/环境参数、注意事项、排错）。
+    **仓库根目录 README 的「编译」「验证」「运行（Demo）」三节随之简化为只保留可直接
+    复制的代码块**（不含过多解释、标记、注意事项）；需要细节时指向 `mars/QUICK_START.md`。
+    示例结构：QUICK_START 分「编译」「验证」「运行」三大节，代码块 + 必要说明齐备。
+14. **离线真机环境快照 `mars/ENV.md`（2026-12-24 确立）**：集中记录真卡机环境口径——
+    SDK/驱动/toolchain 版本、wheelhouse 路径口径、完整环境变量集合、编译器包装目录、
+    依赖安装来源。编译复现时不必翻 AGENTS.md 长篇构建节，多项目可对照同一环境口径。
+    **不含内网 IP / 凭据 / SSH 密码**（§0.4 红线）；与 AGENTS.md 的关系：ENV.md 记环境
+    事实，AGENTS.md 记约束、踩坑与过程。
+15. **性能基准与优化台账 `mars/PERF.md` + `mars/benchmarks/`（2026-12-24 确立）**：
+    - **不强制相对基线**（多数项目无官方/CPU 同口径基线）；但**必须记录对照口径与真实
+      测得的绝对值**（吞吐/延迟/加速比、模型/输入规模/并发/卡数/精度、SDK 版本、命令），
+      有基线则对比、无基线则记绝对值 + 测试条件——**不造假、不因缺基线卡流程**。
+    - **平台特性性能优化台账**：逐项记录「优化项 | 依托的 Mars 平台特性（warp64 /
+      htcore MMA / HCCL / VMM / hcTriton / 编译器选项等）| 优化前 | 优化后 | 收益 |
+      回退条件 | 对应技能/提交」，与 `docs/PORT-HISTORY.md` 的「性能优化项」互相引用；
+      通用可复用经验按 §0.10 反哺平台技能。
+    - `mars/benchmarks/` 存性能脚本与**原始结果数据**（非只写结论），保证可复现、可复核。
+16. **版本发布回归门禁（2026-12-24 确立）**：每个版本分支发布前必须跑一遍
+    `mars/tests/` 全量 + **所有「支持 / 转支持」项专项回归**（尤其已转支持的项，防止
+    迭代改坏）；结果入 `mars/reports/`，作为 §8 推送前检查项之一。回归失败不得发布。
+17. **上游同步追踪 `mars/docs/UPSTREAM-TRACK.md`（2026-12-24 确立）**：记录官方上游
+    main / tag 的新版本追踪——`日期 | 上游 commit/tag | 本次同步/取舍 | 对拍结论 |
+    对应分支`；服务 §1A main 跟官方 main 的长期迭代，以及版本分支的 tag 移植决策。
 
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
-# 0) 审计门禁：bash $S/scripts/audit.sh <repo>      （全树：禁串/CI/运维信息/README GPU 型号）
+# 0) 会话门禁（§0.9）：动手前已加载 mars-hpcc-github + offline-build + convert + 项目专属技能；
+#    再跑审计门禁：bash $S/scripts/audit.sh <repo>  （全树：禁串/CI/运维信息/README GPU 型号）
 #    commit/notes 文本审计：bash $S/scripts/audit.sh --text <信息文件>（禁串+GPU 型号+版本号模式）
 # 1) 孤儿单提交：git checkout --orphan publish-orphan && git add -A
 #    git commit -m "Port <Project> to Mars HTHPCC" --author="<repo> <dev@<repo>.org>"
@@ -370,7 +609,7 @@ S=~/.dsh/skills/mars-hpcc-github
 # 2) 建仓库（org endpoint）+ 推 main + <version> 双分支 + tag -f v<X.Y.Z>
 #    + 设仓库描述（§4.2 新模板，无 GPU 型号）+ 回读核验
 # 3) Release（POST releases，标题=tag、正文≤3句无版本）+ wheel 附件（幂等重试；
-#    wheel 本地版本段=mars 版本标识 §3）
+#    wheel 本地版本段=mars 版本标识 §3——PEP 440 例外保留 `+`）
 # 4) 验证：release 数核对、禁串复审计、secret-scan 误报清洗（Mistral 类名拆行等）
 # 5) Projects 回写（§11，强制）：看板与三个跟踪 issue 在位（缺失则 ensure+seed）；
 #    更新「版本状态」（tag/Release/wheel/镜像）、「待执行计划」勾选并附证据
@@ -381,12 +620,28 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 
 ## 8. 推送前检查清单
 
+- [ ] **移植会话门禁**（§0.9）：本会话动手前已加载 `mars-hpcc-github` + `mars-hpcc-offline-build`
+      + `mars-hpcc-convert` + **平台技能底座**（gpu-specs/dev-*/offline-build 按涉及面）
+      + 目标项目专属技能（项目约定优先）；纯诊断也先加载再结论
+- [ ] **三类反哺技能**（§0.10）：① 项目迭代经验 → 项目技能；② Mars 平台适配/性能优化经验 →
+      平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；仅反哺真卡验证有效的通用结论，
+      在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」
+- [ ] **分支拓扑与 README 口径**（§1A）：main=上游 main 基线+适配优化且全英文+全版本矩阵；上游 tag
+      版本分支承载该版本适配/优化；版本分支 README 内容按版本裁剪；免责声明双语固定文案不变
+- [ ] **tag 分支不自动移植**（§1A）：未指明目标 tag 时已停下提醒并询问，未自行挑选/批量移植
 - [ ] 禁串审计零真命中（子串级、大小写不敏感；误报逐条人工确认）
 - [ ] commit message 与 release notes 正文**零版本号**、零厂商标识、零 GPU 型号编号
 - [ ] README 零 GPU 型号编号（X201/htcore1000 等 → "Mars GPU"；audit.sh 有专项检查）
 - [ ] **X 系 GPU 型号全树零出现**（X201/X203/X204 等，含 AGENTS.md/源码注释/构建脚本；audit.sh 专项检查）
 - [ ] 提交信息 `Port <Project> to Mars HTHPCC`，作者=仓库级身份，孤儿单提交无父提交
 - [ ] **mars 版本标识就位**：AGENTS.md §1 + 新 wheel 本地版本段 + Release 附件（§3；**README 不含**——README 禁 SDK 版本号，§5.2）
+- [ ] **发布产物命名分隔符**（§3，2026-12-24）：tag / `.run` / tar.gz / 镜像 tag 中
+      SDK 版本/栈标识一律 `-`（`v<X.Y.Z>-hpcc<SDK>`），**禁 `+`**；**wheel 版本号本地段为
+      PEP 440 技术例外保留 `+`**；旧 `+` 式存量不回填
+- [ ] **发布产物名无不明占位标识**（§3 产物命名卫生，2026-12-24）：tag / Release / wheel /
+      二进制 / `.so` / tar / `.run` / 镜像名不得含 `none`/`empty`/`null`/`undefined`/`unknown`/
+      `placeholder`/`tbd`（wheel `py3-none-any` 兼容标签豁免）；构建脚本版本变量缺失须
+      fail-fast——`bash scripts/audit.sh --names <产物名>` 门禁
 - [ ] 仓库名称=`<开源仓库名称>-mars`、org=`mzyuan-metax`（§4.1）；仓库描述=固定模板（§4.2，**无 GPU 型号**）
 - [ ] **发布后描述回读门禁**：`bash $S/scripts/audit.sh --desc <repo>` 通过（§9.17）
 - [ ] README 十节齐（概述含版本小节/特性/功能/提示词/编译/验证/运行(Demo)/Requirements/Release情况/免责声明；
@@ -395,11 +650,25 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       audit.sh 专项检查，§5.2）
 - [ ] **测试报告就位**（§5A）：项目涉及类别才测；README「功能」节只写涉及类别
       （不涉及的整行不写、不留占位），涉及类别必须给覆盖率/支持率结论（禁空话）；
-      支持/不支持清单（含原因）入 `mars/reports/`，测试代码入 `mars/tests/` 且可复现
+      支持/不支持清单（含原因）入 `mars/reports/`，**「初判不支持」与「转支持」四态追踪**
+      与 PORT-HISTORY「转支持记录」一致，测试代码入 `mars/tests/` 且可复现
 - [ ] **目录结构就位**（§6A）：源码原始结构 + README.md（上游 README 已备份）+ AGENTS.md +
-      `mars/` 目录（PROMPT.md / requirements.txt·DEPS.md / reports / models·ops / tests / plugins / scripts）
-- [ ] **项目类型专属目录就位**（§6A.8/.9）：推理/训练框架 → `mars/models/<模型名>/`（模型测试脚本+报告）；
-      算子等库 → `mars/ops/`（算子脚本+报告）；按项目类型取舍
+      `mars/` 目录（README.md / QUICK_START.md / ENV.md / PROMPT.md / docs /
+      requirements.txt·DEPS.md / reports / models·ops·samples / tests / plugins / scripts）
+- [ ] **项目类型专属目录就位**（§6A.8/.9/.10）：推理/训练框架 → `mars/models/<模型名>/`；
+      算子等库 → `mars/ops/`；有 demo 案例的项目 → `mars/samples/<案例名>/`（一案例一文件夹 +
+      案例 README + `samples/README.md` 总述）；按项目类型取舍
+- [ ] **`mars/docs/` 项目文档就位**（§6A.11）：逐项支持/不支持清单（算子/函数/接口/命令参数等，
+      四态含原因）+ 测试脚本用法 + `PORT-HISTORY.md`（表格化+转支持记录）+ `KNOWN-ISSUES.md`
+      + `PORT-DIFF.md` + `docs/README.md` 索引
+- [ ] **`mars/README.md` + `mars/QUICK_START.md` + `mars/ENV.md` 就位**（§6A.12/.13/.14）：
+      mars 目录说明与维护技能；详细编译/验证/运行入 QUICK_START，根目录 README 这三节只留代码块；
+      ENV.md 记真机环境快照（无 IP/凭据）
+- [ ] **性能基准与优化台账就位**（§6A.15）：`mars/PERF.md`（对照口径+真实绝对值，不强制基线；
+      平台特性优化台账：优化前/后/收益/回退条件）+ `mars/benchmarks/` 脚本与原始结果
+- [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
+      结果入 `mars/reports/`，失败不得发布
+- [ ] **上游同步追踪就位**（§6A.17）：`mars/docs/UPSTREAM-TRACK.md` 记录官方新版本同步/取舍
 - [ ] **依赖文件 + 安装脚本就位**（§6A.6）：Python `mars/requirements.txt` / C++·混合 `mars/DEPS.md`
       （精确版本，单一事实源；上游清单保留原位）+ `mars/scripts/install_deps.sh`（离线感知）；
       README「Requirements」节关键依赖紧凑表 + 指向依赖文件
@@ -429,7 +698,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 7. **沙箱 /tmp 不跨调用共享** → 跨步骤状态文件放 workspace。
 8. **org endpoint 建仓库偶发空响应** → 重试 3 次、间隔 5s（见 publish-sop）。
 9. **PEP 440 本地版本段**：`+<框架名称><框架版本>-hpcc<SDK版本>` 合法（字母数字段以 `.`/`-`/`_`
-   分隔）；setuptools 生成时注意 `-`/`_` 规范化差异，发布前以 `pip install` 实测可解析为准。
+   分隔）；按 2026-12-24 命名约定，**wheel 版本号本地段为技术例外保留 `+`**（PEP 440 规定；
+   tag/`.run`/镜像等其他产物用 `-`，§3 分隔符约定）；setuptools 生成时注意 `-`/`_` 规范化差异，
+   发布前以 `pip install` 实测可解析为准。
 10. **tag 与分支同名时 force-push 会断 release 的 tag 关联**（hcoplib `0.4.17` 教训）：
     refspec 歧义 + tag 移动瞬间会使 release 变 `untagged-<旧SHA>`。重写后必逐个核对
     release 的 `tag_name`；若变 untagged，`PATCH releases/{id} {"tag_name": ...}` 恢复
@@ -588,3 +859,8 @@ bash $S/scripts/sync-gitee.sh <repo目录>        # 分支+tag+Release+附件(�
 ```
 
 Gitee 侧**不**执行 Projects 回写（§11 仅 GitHub）。
+
+## 待验证 / 已知缺口
+
+- [ ] 本规范在「多项目并行迭代」场景下的跨项目模式晋升计数口径（≥2 项目）待实际跑 2 个以上项目后校准
+- [ ] 全 68 个技能「待验证 / 已知缺口」节补齐进度（§0.10）待随各项目会话推进
