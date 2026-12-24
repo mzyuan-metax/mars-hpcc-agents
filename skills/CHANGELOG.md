@@ -72,6 +72,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-xformers` + 平台技能×2 | xformers 功能测试闭环：树等价（main==0.0.22 同指 7981fa7）；run4 全量 71/71 PASS；**fmha 委派三方对拍位级一致**（xformers 委派 vs flash_attn 直调 vs SDPA：fp16/bf16 fwd/causal/bwd max_diff=0.0；fp32 经 bf16 路径 5.3e-3 预期）；四态算子 14/28=50.0%、API 23/30=76.7%——cutlass/CUDA 核族 14 项=参考 wheel 蓝图不含（诚实缺口非缺陷）；厂商对照本仓守护后更宽无回归；CPU_ONLY 13 .cpp 真机重建 wheel 闭环；**新定界 KI-XF-09 fuser mcr/hc_runtime.h**（→dev-frameworks 缺口队列）、KI-XF-10/11 hcTriton pow/gelu 融合缺口（→offline-build 缺口队列）、KI-XF-12 sputnik 级联规避；委派吞吐峰值 86–88 TFLOPS、稳态委派开销 ≈1.0×；runner flock re-exec 丢参 bug 修复 | xformers-mars 真机实测（commit 6e38cde..dba5b6c main + 0bd4ce8/32ba7f9 0.0.22，mars/reports/ 四态清单+benchmarks 两轮原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-sageattention` + `mars-hpcc-gpu-specs` | sageattention 功能测试闭环：树等价（main==2.0.1，远端孤儿重写对齐+本地 tag 修正）；四态算子 8/8=100%（INT8-QK+FP16-PV 17 配置网格 53 项、FP8 两路径门控+强制 54/54、hcTriton 三量化器）、API 12/13=92.3%（唯一不支持 sageattn_varlen=有意裁剪）；厂商契约分层对照 A 11/11 + B1 6/6 + B2 有意偏离 5 配置逐项一致；runner 7 步端到端 PASS（含「安装包==仓库树」sha256 门禁）；性能未调优如实（0.79–5.05 vs FA2 9–63 TFLOPS，6 项优化空间登记 PERF）；②晋升 gpu-specs 缺口队列 2 项（Partialreduce64 行归约/ALayout==CLayout+INT8 收缩路线 ≥2 候选） | sageattention-mars 真机实测（commit bdf930b..328a885 main + 2bfcfee 2.0.1，mars/reports/ 四态清单+benchmarks JSON）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

@@ -81,6 +81,8 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
 - 真机实测（X201，SDK 3.10.2.6）：2×X201、64 GB HBM（可用 65120 MiB）、104 SM、warpSize 64、CC 10.0，与规格书一致。
 
 ## 待验证 / 已知缺口
+- [ ] htcore Partialreduce64 行归约：htcore 16x16 fragment 行分布≠NVIDIA m16n8——跨 lane 行归约需专门模式（sage 批 INT8-QK 行归约实证）；验证条件：htcore MMA fragment 布局文档/探针；来源：sageattention-mars
+- [ ] hctlass ALayout==CLayout 约束与 FP16-MMA+FP32 累加 INT8/e4m3 精确整数收缩路线（零新硬件依赖）——跨项目 ≥2 晋升候选（bitsandbytes INT8 GEMM IMMA 路径同族）；验证条件：收缩路线误差界复验；来源：sageattention-mars
 
 - [x] **32 位 shfl/ballot 掩码在 64-lane warp 的行为主张冲突待裁决**：`references/x201-optimization-guide.md` §4 记载 llama.cpp 移植实测「0xffffffff（32 位掩码）只覆盖前 32 lane，后 32 lane 静默算错」；另有兄弟仓勘察传递「mask=0xffffffff→独立 32 组」主张。两者对「32 线程子组内部分参与 shfl」场景结论不同。验证条件：真机最小探针 kernel（0xffffffff vs 0xffffffffffffffffULL 掩码 × 全 warp/半 warp 参与 × shfl_sync/__any_sync/__ballot），SDK 3.10.2.6 / htcore1000。
   - **裁决结论（2026-12-24，AutoDock-GPU 移植步①探针，真机 Mars X201/htcore1000，8 测试全过）**：**H1「独立 32 组」成立**——`__shfl_sync(0xffffffff, v, (lane&31)^1)` blockDim=64 呈段相对寻址（lane i 读 ((i&~31)|((i&31)^1))，lane32 读 lane33 值）；`__any_sync` 两种掩码全 64 lane 组内 OR 一致；**半 warp 参与**（发散分支内仅 lane<32 执行 shfl；AutoDock kernel4 warpID==0 场景）**无死锁、值正确**；部分 warp（blockDim=32）值正确；策略 A 5 步蝶形（32 掩码）两组各自正确归约，策略 B（64 位掩码+width 64+6 步蝶形）亦验证可用作兜底。
