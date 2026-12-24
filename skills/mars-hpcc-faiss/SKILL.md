@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-faiss
-description: 维护 faiss-mars 仓库（facebookresearch/faiss 相似度搜索库 1.16.1 → Mars HTHPCC，CPU 路线）：零源码语义改动（唯一适配=dd 块 -mavx512fp16 能力探测剥离）、FAISS_ENABLE_GPU=OFF + dd 运行时 SIMD dispatch + OpenBLAS 捆绑自足 wheel、官方 oracle 对拍 labels 100% 全等距离逐位一致、API 覆盖 100%（751/751）、索引 108/108。触发词：faiss-mars 维护、Faiss Mars、相似度搜索 Mars、向量检索 Mars、faiss oracle 对拍。
+description: 维护 faiss-mars 仓库（facebookresearch/faiss 相似度搜索库 1.16.1 → Mars HTHPCC，CPU 路线）：零源码语义改动（唯一适配=dd 块 -mavx512fp16 能力探测剥离）、FAISS_ENABLE_GPU=OFF + dd 运行时 SIMD dispatch + OpenBLAS 捆绑自足 wheel、官方 oracle 对拍 labels 100% 全等距离逐位一致、API 覆盖 100%（751/751）、索引 108/108；mars/tests/ 一键功能测试闭环（六步 runner + dd dispatch 专项）。触发词：faiss-mars 维护、Faiss Mars、相似度搜索 Mars、向量检索 Mars、faiss oracle 对拍、faiss dd dispatch。
 ---
 
 # mars-hpcc-faiss —— faiss-mars 仓库维护
@@ -18,7 +18,7 @@ description: 维护 faiss-mars 仓库（facebookresearch/faiss 相似度搜索�
 | 仓库 | mzyuan-metax/faiss-mars |
 | 上游 | facebookresearch/faiss v1.16.1（commit 44f29b1；版本单一事实源=CMakeLists project(VERSION)） |
 | Mars 版本标识 | `faiss1.16.1.hpcc3.10.2.6`；wheel 本地版本段 **点分形态** `1.16.1+faiss1.16.1.hpcc3.10.2.6`（连字符形态在 PEP 427 wheel 文件名有分隔歧义，故不取） |
-| 分支 | main（基线）+ v1.16.1（版本分支） |
+| 分支 | main（基线）+ 1.16.1（版本分支，与上游 tag 字面对齐；树一致——diff 零差异实证） |
 | wheel | cp312-cp312-manylinux_2_35_x86_64（~14 MB 自足：捆绑 OpenBLAS，RUNPATH=$ORIGIN；未启用 abi3） |
 | 工作树 | dsh-space `faiss-mars-work/faiss-mars/` |
 
@@ -55,9 +55,28 @@ faiss find_package(BLAS REQUIRED) 硬依赖）；g++ 11.4（C++20 + `<bit>` 支�
    wheel 对照三方一致）→ 召回门禁设在聚类（mixture-of-gaussians、查询点同簇）数据上；
    IVF 机制门禁用全扫描==精确（nprobe=nlist）。IVFPQ 紧聚类召回可为 0（簇内 top-k 间隙
    < PQ 近似误差，官方同值）→ MEASURED 无门禁项，语义等价由 oracle 覆盖。
-6. **SWIG 资源画像**：swigfaiss_wrap.cxx ~12.4 MB 单编译单元，峰值内存数 GB；dd 全量
-   -j5 限核约 10-15 min；SWIG 4.5.1 × faiss 1.16.1 实证兼容。
+6. **SWIG 资源画像**：swigfaiss_wrap.cxx ~12.4 MB 单编译单元，峰值内存数 GB；
+   dd 全量 -j5 限核约 10-15 min；SWIG 4.5.1 × faiss 1.16.1 实证兼容。
 7. **SDK Version.txt 带 `Version:` 前缀** → 版本探测需 sed 剥离。
+8. **dd 运行时 dispatch 可观测面（2026-12-25 实证）**：`faiss/utils/simd_levels.h` 经
+   swigfaiss.swig `%include` 暴露 → Python 可直接查 `faiss.SIMDConfig`：
+   `has_dynamic_dispatch()`（dd 构建=True）/ `get_level_name()`（运行时分派级，
+   SPR 级宿主机=AVX512_SPR）/ `get_dispatched_level()==get_level()` 一致性 /
+   `set_level()` 降级回退（回退级下搜索仍逐位精确）/ `is_simd_level_available()` 逐层
+   查询 / 非法层级 set_level 抛 FaissException。**坑**：`supported_simd_levels` 静态
+   成员被 SWIG 包装为 property 对象，不能直接 `int()` 取值——用
+   `is_simd_level_available()` 逐层查或 `property.__get__`。dd 构建加载单一通用
+   SWIG 模块（`faiss.swigfaiss`），per-ISA 模块不构建（分派在 C++ 内部）。
+9. **功能测试闭环 runner 模式（2026-12-25 落地）**：`mars/tests/run_all.sh` 六步
+   （env probe / dd dispatch 专项 / Track A / Track B oracle / API surface diff vs
+   入库官方参照 / 索引面 recompute），相对路径自检（`$HERE/../..` 须为仓库根）、
+   条件步骤（oracle 需参照 venv，缺失 SKIP 注明）、日志落 `mars/tests/results/`
+   （.gitignore，可再生）。API/索引复核**无需参照 venv**——入库
+   `coverage/surface_official.json` 等参照 surface 即可 diff（可复现性强）。
+10. **基准口径（CPU 路线）**：SDK 同口径基线不适用（faiss=完整搜索库，无 SDK 细粒度
+    算子对照项）→ 记绝对值+完整测试条件（索引/规模/参数/线程/核绑定），原始 JSON 入
+    `mars/benchmarks/results/`；基线不是上限——OpenBLAS TARGET 本机调优为候选项
+    （广谱分发约束下暂缓）。
 
 ## 编译
 
@@ -68,6 +87,8 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 
 ## 测试与验证
 
+- **一键 runner**：`bash mars/tests/run_all.sh`（真机，测试 venv + 可选参照 venv；
+  2026-12-25 实跑 PASS=10 FAIL=0 SKIP=0）；
 - **Track A（绝对验证）12/12 PASS，stderr 0 字节（零 HCR 门禁）**：FlatL2/FlatIP 精确
   （rel ~3e-7）、BinaryFlat 排序距离逐位一致、IVFFlat 全扫描==精确、HNSW efSearch 单调、
   序列化 round-trip、聚类召回 IVFFlat=1.0000 / HNSW=0.9910 / SQ(fp16)=0.9440 /
@@ -75,8 +96,12 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 - **Track B（官方 oracle）4/4 PASS**：vs 官方 faiss-cpu 1.16.1 wheel（独立 venv）——
   flat/ivfflat/hnsw/ivfpq labels 100% 全等；ivfflat/hnsw/ivfpq 距离**逐位一致**；
   flat rel 3.7e-7（OpenBLAS 版本差）→ 语义等价实证；
+- **dd dispatch 专项 7/7 PASS**（`mars/tests/test_dd_dispatch.py`）：dd 构建 True、
+  分派级与 CPU 能力一致、dispatched==configured、四级编译在库、AVX2 降级回退精确、
+  非法层级抛错、单一通用 SWIG 模块——**-mavx512fp16 剥离后运行时分派正确性实证**；
 - **覆盖率**：API 100.0%（751/751 vs 官方 faiss-cpu，成员级 0 不匹配）；vs 上游全集
-  94.11%（缺 47=GPU 面）；索引 108/108；详见仓内 COVERAGE.md。
+  94.11%（缺 47=GPU 面）；索引 108/108；四态清单 `mars/reports/`（初判 0/转支持 0）；
+  详见仓内 COVERAGE.md。
 
 ## 已知限制 / 边界
 
@@ -91,15 +116,29 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 
 ## 更新说明
 
-- 2026-12-23：v1.16.1 发布（main + v1.16.1 双分支，wheel 自足含 OpenBLAS）；
+- 2026-12-23：v1.16.1 发布（main + 1.16.1 双分支，wheel 自足含 OpenBLAS）；
   维护技能建立。
+- 2026-12-25：功能测试闭环（mars/tests/ 六步 runner 实跑 PASS=10）+ dd dispatch
+  专项 7/7 + mars/ §6A 目录体系 + README 中英双版十节 + 基准绝对值台账；
+  2026-12-23 全部结论复核通过（零源码改动）。
 
 ## SDK 兼容
 
 CPU 路线无 cu-bridge 编译耦合；SDK 仅用于版本探测（Version.txt）。上游新版本升级按
-build_mars.sh 口径重跑双轨验证（Track A/B 为回归门禁）。
+build_mars.sh 口径重跑双轨验证（Track A/B 为回归门禁）+ runner 全量。
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] dd 运行时 SIMD dispatch 行为（-mavx512fp16 剥离后）：2026-12-25 真机实证
+  7/7 PASS（SPR 级宿主机分派 AVX512_SPR 与 CPU 能力一致；AVX2 降级回退逐位精确；
+  SIMDConfig SWIG 可观测面 + supported_simd_levels property 坑已记录——移植经验 §8）
+- [x] 既有结论复核（oracle 对拍/API/索引）：2026-12-25 runner 全量复核通过
+  （Track A 12/12、oracle 4/4 labels 100% 全等距离逐位一致、API 751/751、索引 108/108）
+- [ ] faiss-gpu 参照 wheel（~139 MB）获取后交叉复核 GPU 面静态提取（网络受限暂缓；
+  获取后解包 swigfaiss.py → extract-swigpy 同口径一步复核）
+- [ ] hcFaiss 厂商包获取渠道确认（GPU 加速面替代路线，待决策）
+- [ ] OpenBLAS TARGET 本机微架构调优评估（收益面=训练/Flat GEMM 路径；广谱分发
+  约束下暂缓——回退条件：wheel 需跨微架构分发时回 HASWELL）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：「SIMDConfig/SWIG property 可观测面
+  + 降级回退精确性」dd 验证模式（来源 faiss-mars；≥2 项目复现后晋升
+  mars-hpcc-offline-build / dev-cpp，见 mars-hpcc-github §0.11）

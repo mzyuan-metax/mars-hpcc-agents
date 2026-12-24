@@ -60,6 +60,8 @@
 
 | 2026-12-24 | ①+② | `mars-hpcc-cupy` + `mars-hpcc-dev-libraries` | cupy 双线功能测试闭环（main=14.3.0 / 12.0 厂商对齐线分别构建验证）：算子 main 14/14 族 100%、12.0 13/13；API main 113/116=97.4%、12.0 102/104=98.1%+9 初判（ndimage jitify 转支持候选）；parity 21/21×双线 + JIT 9/9×双线 + SoftLink 8/8×双线 + 补丁面 26/26+18/18；runner 五步双线 ALL PASS；**KI-CUPY-06 hcspCoo2CsrKernel 重复项 ATU trap**（隔离取证→晋升 dev-libraries 缺口队列）；KI-CUPY-01 fp32 GEMM=TF32 级（平台库行为，对拍须 fp64 严格口径）；PERF：hcBLAS 直调 27–29 vs CuPy 28.5–28.6 TFLOPS 桥接无 measurable 损失 | cupy-mars 真机实测（main 4fdee6d / 12.0 75c233b，mars/reports/ 四态清单分线注明）；PORT-HISTORY 反哺去向（③ 覆盖率数据卫生候选只记录） | 已脱敏同步 |
 
+| 2026-12-25 | ① | `mars-hpcc-faiss` | 功能测试闭环复核：索引 108/108=100%（全集口径 76.6%，GPU 族 33 项架构性定界❌）、API 751/751=100%（成员级 0 不匹配）；Track A 12/12 + Track B oracle 4/4（labels 全等 match_fraction=1.0、距离 rel err=0.0 逐位一致）复核通过；**dd SIMD dispatch 专项 7/7 新增**（SPR 分派与 /proc/cpuinfo 一致、AVX2 降级回退后搜索逐位精确——-mavx512fp16 剥离后运行时分派正确性实证）；runner 六步 PASS=10 FAIL=0；samples ann_search 真机结果（Flat 38K/IVF 126K/HNSW 167K QPS）；KI-05 SWIG property 不可 int() | faiss-mars 真机实测（commit b7bf9fd..e890185 双分支，mars/reports/ 四态清单+benchmarks 绝对值）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
