@@ -195,21 +195,34 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 - **全技能覆盖与自主队列**：全部 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」
   节；`skills/CHANGELOG.md` 汇总队列（按技能索引），项目会话启动读、收尾写，
   使多项目适配/性能优化持续驱动全部技能提升，而非仅用户点名的技能。
+- **组织门面自动同步**：本库迭代收尾按当次口径执行
+  `python3 scripts/update-org-profile.py --auto --days <N>`（§12），随技能/规则/清单变化
+  自动刷新 `mzyuan-metax/mzyuan-metax` 的 §3，无需人工复核；`--days` 无默认值，由当次迭代自定义。
 
-## 12. 组织 profile 仓库维护（2026-12-24 确立）
+## 12. 组织 profile 仓库自动维护（2026-12-24 确立）
 
-组织门面仓库 `mzyuan-metax/mzyuan-metax` 的 README 与项目清单由本资产库统一维护。
+组织门面仓库 `mzyuan-metax/mzyuan-metax` 的 README 随本资产库迭代**自动更新**，
+无特别要求时**不做人工复核**；**驱动源是本资产库的清单规则与迭代，而非默认时间窗**。
 
 1. **仓库定位**：GitHub 组织 profile 特殊仓库，README 自动显示在组织主页；全英文，
    含 Overview / Agents / Repositories / Maintenance / Support / Disclaimer；
-   `images/wechat.png` 与 `images/donate.png` 为纯二维码。
-2. **§3 Repositories 约定**：
-   - 仅列**最近适配提交**的 `*-mars` 仓库；分类顺序与说明见 `scripts/update-org-profile.py` 的 `CATEGORIES`；
-   - 表格列固定 `Framework | Version | Introduction`；Version 只写**最新适配上游版本**
-     （去 SDK / 栈后缀），其余适配版本在 Introduction 单独换行写 `Supported versions: ...`；
-   - 空分类（如 Training）保留占位行 `*No repositories yet* | — | Reserved for upcoming ports`。
-3. **维护工具**：`scripts/update-org-profile.py`（`--check` 对比现有 README、`--days N` 调整时间窗、
-   `--write --readme <path>` 写回）；自动生成结果须人工复核分类与简介后，再过
-   `mars-hpcc-audit` 审计门禁（`audit.sh`）。
-4. **同步流程**：更新 profile README → `audit.sh` 门禁 → 推送 `mzyuan-metax/mzyuan-metax`
-   → 回读远端 README 与文件树 → 在本库 `skills/CHANGELOG.md` 记一笔。
+   `images/wechat.png` 与 `images/donate.png` 为纯二维码。二维码与 §1/§2/§4/§5/Disclaimer
+   为静态内容，只有 §3 Repositories 自动刷新。
+2. **§3 规则源（以 mars-hpcc-agents 为主）**：`scripts/update-org-profile.py` 的
+   `CATEGORIES` / `REPO_CATEGORY` / `INTRO` 为权威规则源；分类顺序与说明、表格列
+   `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions
+   单独换行、空分类占位行均由脚本统一生成。资产库迭代（技能反哺、新仓登记、规则更新）
+   即驱动 §3 同步。
+3. **时间窗无默认值**：`--days N` 为必填参数，每次由调用方按当次迭代口径自定义
+   （不同会话可指定不同窗口）；不设默认窗口，避免无意识覆盖现有清单。
+4. **自动触发（随本库迭代）**：本库任何迭代完成后，按当次口径执行：
+   ```bash
+   python3 scripts/update-org-profile.py --auto --days <N>
+   ```
+   脚本自动完成：文件锁 → clone profile → 生成 §3 → `mars-hpcc-audit` 门禁
+   （`audit.sh`，不通过则不推送、不改远端）→ commit `docs: auto-update repository listing`
+   → push `main` → 回读远端校验 → 退出。无变化直接退出 0。
+5. **人工介入条件（仅特例）**：需调整 §1/§2/§4/§5/Disclaimer 静态内容或二维码、
+   或审计门禁失败时，才人工处理；常规版本更新一律自动。
+6. **登记**：自动更新结果记入 `skills/CHANGELOG.md` 一行（日期 | profile 自动更新 |
+   `--days` 值 | commit SHA | 仓库数），随本库迭代一并提交。

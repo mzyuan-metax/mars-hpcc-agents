@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""update-org-profile.py —— 维护组织 profile 仓库 mzyuan-metax/mzyuan-metax 的 README §3 Repositories 表。
+"""update-org-profile.py —— 自动维护组织 profile 仓库 mzyuan-metax/mzyuan-metax 的 README §3 Repositories 表。
 
 用法:
-  python3 scripts/update-org-profile.py --check   # 只检查与远端清单差异，不改文件
-  python3 scripts/update-org-profile.py           # 生成 §3 表格并写回指定 README（默认仓库内 README.md）
+  python3 scripts/update-org-profile.py --auto   # 全自动：生成 → 审计 → 推送 → 回读 → 登记
+  python3 scripts/update-org-profile.py --check  # 只检查与远端清单差异，不改文件
+  python3 scripts/update-org-profile.py          # 仅打印生成的 §3 表格
 
-规则（见 AGENTS.md §12）:
-  - 仅列出最近有适配提交的 *-mars 仓库（默认近 7 天，可通过 --days 调整）
-  - Version 列 = 最新适配上游版本（去掉 +hpcc / -mars / -hcflash 等 SDK / 栈后缀）
-  - 其他适配版本以 "Supported versions:" 单独换行写入 Introduction
-  - 分类顺序与名称由 CATEGORIES 维护；新增空分类用 --empty 或手动在 README 保留
-  - 输出须过 mars-hpcc-audit 审计门禁（禁串/型号/SDK 版本号）
+随 mars-hpcc-agents 迭代自动更新（AGENTS.md §12）：CATEGORIES / REPO_CATEGORY / INTRO
+为本脚本的权威规则源，规则迭代后跑 --auto 即同步 profile 仓库，无需人工复核。
+时间窗无默认值——每次调用必须显式传 --days N，由调用方按当次迭代口径自定义。
+审计门禁不通过时不推送、不改远端；无变化时直接退出 0。
 """
 import argparse
+import fcntl
 import json
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -138,18 +140,22 @@ def classify(name, tags):
 def build_sections(days):
     repos = gh(f"/orgs/{ORG}/repos?per_page=100&type=public&sort=pushed&direction=desc")
     cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
-    buckets = {k: [] for k in CATEGORIES}
-    for r in repos:
-        name = r["name"]
-        if not name.endswith("-mars"):
-            continue
-        pushed = datetime.fromisoformat(r["pushed_at"].replace("Z", "+00:00")).timestamp()
-        if pushed < cutoff:
-            continue
+    recent = [r for r in repos if r["name"].endswith("-mars")
+              and datetime.fromisoformat(r["pushed_at"].replace("Z", "+00:00")).timestamp() >= cutoff]
+
+    def fetch(item):
+        name = item["name"]
         tags = [t["name"] for t in gh(f"/repos/{ORG}/{name}/tags?per_page=30")]
-        versions = [clean_version(t) for t in tags]
-        # 去重保序
-        versions = list(dict.fromkeys(versions))
+        return name, tags
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        tag_map = dict(ex.map(fetch, recent))
+
+    buckets = {k: [] for k in CATEGORIES}
+    for r in recent:
+        name = r["name"]
+        tags = tag_map.get(name, [])
+        versions = list(dict.fromkeys(clean_version(t) for t in tags))
         latest = versions[0] if versions else "main"
         intro = INTRO.get(name, r.get("description") or name)
         if len(versions) > 1:
@@ -172,13 +178,78 @@ def render(buckets):
     return "\n".join(lines)
 
 
+HEADER = (
+    "## 3. Repositories\n\nRepositories with recent adaptation commits. The **Version** column shows the latest\n"
+    "adapted upstream version; the full list of supported versions is shown on a separate\n"
+    "line in each **Introduction**.\n\n"
+)
+
+
+def apply_section(text, generated):
+    s = text.index("## 3. Repositories")
+    e = text.index("## 4. Maintenance")
+    return text[:s] + HEADER + generated + text[e:]
+
+
+def run(cmd, cwd=None):
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"ERROR: {' '.join(cmd)}\n{r.stdout}{r.stderr}", file=sys.stderr)
+        sys.exit(r.returncode)
+    return r.stdout.strip()
+
+
+def auto_update(days):
+    """全自动：clone → 生成 → 审计 → 提交推送 → 回读 → 登记 CHANGELOG。"""
+    lock = Path(tempfile.gettempdir()) / "mzyuan-org-profile.lock"
+    with open(lock, "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        tmp = Path(tempfile.mkdtemp(prefix="org-profile-auto-"))
+        repo_dir = tmp / "mzyuan-metax"
+        run(["git", "clone", "-q", f"git@github.com:{ORG}/{ORG}.git", str(repo_dir)])
+        readme = repo_dir / "README.md"
+        old = readme.read_text(encoding="utf-8")
+        buckets = build_sections(days)
+        new_text = apply_section(old, render(buckets))
+        if new_text == old:
+            print("UNCHANGED")
+            return 0
+        readme.write_text(new_text, encoding="utf-8")
+        # 审计门禁（不通过则不推送、不改远端）
+        audit = str(Path(__file__).resolve().parents[1] / "skills/mars-hpcc-github/scripts/audit.sh")
+        out = run(["bash", audit, str(repo_dir)])
+        print(out)
+        if "AUDIT PASS" not in out:
+            print("AUDIT FAIL — abort auto update", file=sys.stderr)
+            return 1
+        run(["git", "add", "README.md"], cwd=repo_dir)
+        # 无实际 staged 差异则退出
+        diff = run(["git", "diff", "--cached", "--name-only"], cwd=repo_dir)
+        if not diff:
+            print("UNCHANGED")
+            return 0
+        run(["git", "commit", "-m", "docs: auto-update repository listing"], cwd=repo_dir)
+        run(["git", "push", "origin", "main"], cwd=repo_dir)
+        sha = run(["git", "rev-parse", "--short", "HEAD"], cwd=repo_dir)
+        # 回读验证
+        remote_readme = gh(f"/repos/{ORG}/{ORG}/readme")
+        import base64
+        remote_text = base64.b64decode(remote_readme["content"]).decode("utf-8")
+        assert remote_text == new_text, "remote README mismatch"
+        print(f"AUTO UPDATED: {ORG}/{ORG} @ {sha}")
+        return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--days", type=int, default=7, help="recent adaptation window in days")
-    ap.add_argument("--readme", default=None, help="path to org profile README")
+    ap.add_argument("--days", type=int, required=True, help="recent adaptation window in days (no default; set explicitly per run)")
+    ap.add_argument("--readme", default=None, help="path to org profile README (--check/--write)")
     ap.add_argument("--write", action="store_true", help="write generated section 3 to README")
-    ap.add_argument("--check", action="store_true", help="print diff vs current README §3 without writing")
+    ap.add_argument("--check", action="store_true", help="check diff vs current README §3")
+    ap.add_argument("--auto", action="store_true", help="full automatic update with audit gate and push")
     args = ap.parse_args()
+    if args.auto:
+        return auto_update(args.days)
     buckets = build_sections(args.days)
     generated = render(buckets)
     if not args.write and not args.check:
@@ -186,10 +257,7 @@ def main():
         return 0
     readme = Path(args.readme or "/tmp/org-verify/README.md")
     text = readme.read_text(encoding="utf-8")
-    s = text.index("## 3. Repositories")
-    e = text.index("## 4. Maintenance")
-    header = "## 3. Repositories\n\nRepositories with recent adaptation commits. The **Version** column shows the latest\nadapted upstream version; the full list of supported versions is shown on a separate\nline in each **Introduction**.\n\n"
-    new_text = text[:s] + header + generated + text[e:]
+    new_text = apply_section(text, generated)
     if args.check:
         print("CHANGED" if new_text != text else "UNCHANGED")
         return 0

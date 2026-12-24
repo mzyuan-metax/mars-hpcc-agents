@@ -23,6 +23,8 @@
 | 2026-12-24 | ③ | 资产库 AGENTS.md §12 + `scripts/update-org-profile.py` | 组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 纳入本库维护：全英文 README + 二维码 + 近期适配清单维护脚本 | 组织 profile 仓库首推 `bf2eeb1` + 远端回读/AUDIT PASS | 本地已更新 |
 | 2026-12-24 | ③ | `mars-hpcc-audit` | 审计 ledger：pytorch-mars 规范适配（7 版本分支）全树审计——新误报 `X000`（flake8_linter.py 正则占位错误码，全版本分支复现）确认入判例库；audit.sh 是否加同类过滤待用户审批（§0.11 审批闸） | pytorch-mars 2.15 全树审计（唯一剩余命中即 X000，其余五类零命中） | 本地已更新 |
 
+| 2026-12-24 | ③ | 资产库 §12 + `scripts/update-org-profile.py` | 组织 profile 自动更新：以资产库规则为主、随迭代自动同步、`--days` 必填无默认、并发拉取+审计门禁+自动推送 | 资产库迭代（用户约定） | 本地已更新 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
