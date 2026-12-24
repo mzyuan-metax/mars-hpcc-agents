@@ -16,6 +16,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 | `org-profile/` | 组织门面唯一权威源（README + 二维码），同步至 GitHub `.github` / Gitee（§12） | profile 内容变更时 |
 | `scripts/update-org-profile.py` | 组织 profile §3 清单自动生成与双端同步脚本（§12） | 资产库迭代时 |
+| `scripts/install-skills.sh` | 资产库 `skills/` → `~/.dsh/skills/` 安装与门禁（§11.2） | 技能反哺更新后 |
 
 ## 2. 技能包规范（skills/）
 
@@ -115,6 +116,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-24（三）**：新增 `scripts/install-skills.sh` 安装门禁，明确「项目会话反哺先更新资产库 → 安装到环境 → 推送」策略（§11.2）。
 - **2026-12-24（三）**：组织 profile 内容纳入本库 `org-profile/` 作为唯一权威源（§12），GitHub `.github` + Gitee 双端同步；Gitee 组织 description 已同步，正文为网页端字段。
 - **2026-12-24（三）**：组织 Overview 修正为 `.github/profile/README.md`（GitHub 官方规则）——同名仓库 `mzyuan-metax/mzyuan-metax` 不显示于组织主页，已改由 `mzyuan-metax/.github` 承载并验证渲染；§12 与 `update-org-profile.py` 同步。
 - **2026-12-24（三）**：组织 profile 仓库 `mzyuan-metax/mzyuan-metax` 建立并纳入本库维护（§12）——全英文门面 README + 二维码 + 近期适配清单生成脚本 `scripts/update-org-profile.py`。
@@ -178,12 +180,18 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   项目文档写具体数据）；
 - 反哺后同步 `skills/<技能>/SKILL.md` 的 frontmatter 描述与触发词，确保可被加载命中。
 
-### 11.2 本地 → 仓库同步门禁
+### 11.2 技能更新 → 安装 → 同步门禁
 
-1. 本地技能在 `~/.dsh/skills/` 更新（遵循 §0.10 三类反哺与三道闸门）；
-2. 执行 `bash scripts/sync-sanitize.sh` 脱敏同步到 `skills/`，再跑 `--check` 门禁（§3 安全规则）；
+技能权威源为本库 `skills/`（跨工作区通过 profile `sandbox-policy.additionalWritableRoots`
+授权可读写）。项目会话反哺更新技能后，**必须按以下顺序完成，缺一不算完成**：
+
+1. 直接更新本库 `skills/<技能>/`（遵循 §0.10 三类反哺与三道闸门），
+   并在项目 `mars/docs/PORT-HISTORY.md` / `KNOWN-ISSUES.md` 记「反哺去向」；
+2. **安装到环境**：`bash scripts/install-skills.sh [技能名]`
+   → 先过 `sync-sanitize.sh --check` 门禁，再同步到 `~/.dsh/skills/`，新开会话生效；
+   （若从 `~/.dsh/skills/` 侧反向更新，则用 `bash scripts/sync-sanitize.sh` 同步回本库）；
 3. 更新 `skills/CHANGELOG.md` 与本节 §10 更新记录；
-4. 提交（§5 单行约定），并回写相关 Projects 看板（如涉及技能资产库，§8 适用）。
+4. 提交（§5 单行约定）并推送 GitHub + Gitee，回写相关 Projects 看板（§8 适用）。
 
 ### 11.3 受控自演进（RSI）
 
