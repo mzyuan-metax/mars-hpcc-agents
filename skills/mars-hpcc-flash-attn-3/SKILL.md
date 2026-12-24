@@ -62,3 +62,8 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 
 纯 Python 层不直接绑 SDK 版本；能力边界随底座 FA2（htcc/hctlass）与硬件世代
 （fp8 需 htcore1600 系）；换 SDK 重验底座 flash-attention-mars 后跑 e2e 矩阵。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

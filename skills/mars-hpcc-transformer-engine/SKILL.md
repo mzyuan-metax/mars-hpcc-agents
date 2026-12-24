@@ -19,8 +19,9 @@ description: 维护 transformer-engine-mars 仓库（NVIDIA Transformer Engine 2
 | 上游 | NVIDIA/TransformerEngine v2.22（recipe.py 纯 Python 直移，保留上游头） |
 | Mars 版本标识 | `transformer-engine2.22.0-hpcc3.10.2.6` |
 | 分发 | 纯 Python wheel（py3-none-any），本地版本段=mars 标识 |
-| 分支 | main（基线）；发布 tag 与上游同名（v2.22） |
+| 分支 | main（基线）+ 2.22（版本分支，树与 main 等价）；发布 tag 与上游同名（v2.22） |
 | 工作树 | dsh-space `transformer-engine-mars-work/transformer-engine-mars/`（评估报告 TE_ASSESSMENT.md 同目录） |
+| 镜像 | Gitee `gitee.com/mzyuan-metax/transformer-engine-mars`（sync-gitee.sh 一键；main+2.22 双分支同推） |
 
 ## 依赖关系
 
@@ -65,7 +66,23 @@ typing-extensions + typing-inspection≥0.4.4 + pydantic 本身——wheelhouse 
 python -m pip wheel --no-deps --no-build-isolation -w dist .
 ```
 
-## 测试与验证
+## 功能测试闭环（mars/tests/，2026-12-24 复测）
+
+`mars/tests/test_te_contract.py` 一键运行（HPCC_PATH 自动注入 + flock GPU 排队 +
+CUDA_VISIBLE_DEVICES 指定卡；pytest 兼容）：**39 PASS / 0 FAIL**
+（函数 API 25 + 算子等价 10 + 软件量化/GEMM 4）。
+
+覆盖率清单（§5A 口径）：`mars/reports/api-coverage.md`（函数 API 28/40=70%，
+不支持 12 项逐条含原因）、`mars/reports/ops-coverage.md`（算子 9/14=64%，
+torch 原语等价路径）。目录规范件齐：mars/PROMPT.md、requirements.txt、
+scripts/install_deps.sh（离线感知）、README.orig.md（上游 README 备份）。
+
+判据要点：fp32 归一化算子 **bit-exact** vs torch 参考（TF32 关闭防 oracle 伪差）；
+fp16/bf16 按 dtype ulp 容差 + finite；Linear 前向/反向双轨对拍；FP8 门控诚实性 =
+显式 False + 具体 CC/硬件原因（非静默）；Float8Tensor 往返 < e4m3 半 ulp 6.25%；
+`torch._scaled_mm` 软件路径以 Float8Tensor 数据实证（finite + 相对 L2 < 0.25）。
+
+## 测试与验证（verify_mars.py，2026-12-22 基线）
 
 真卡 24 PASS / 0 FAIL，stderr 0 行（零 HCR、零警告；verify_mars.py T1–T7 单进程跑完即退）：
 
@@ -77,6 +94,22 @@ python -m pip wheel --no-deps --no-build-isolation -w dist .
 - T5 Float8Tensor 往返：max_rel=5.86%（< e4m3 理论半 ulp 6.25%）；scale/scale_inv 互逆；
 - T6 recipe dataclass：DelayedScaling/MXFP8/NVFP4/Float8BlockScaling 实例化+repr；
 - T7 软件 FP8 GEMM 探针：Float8Tensor 数据喂 torch._scaled_mm → bf16 输出 finite。
+
+## 已知坑（实测累积）
+
+- **HPCC_PATH 先于 import torch**：Mars 版 torch `USE_HPCC = bool(os.getenv("HPCC_PATH"))`
+  ——测试脚本头部 `os.environ.setdefault("HPCC_PATH", "/opt/hpcc")` 必须在 import torch
+  之前，否则设备后端判定失败。
+- **`torch._scaled_mm` mat2 维度须 16 整除**：如 (32,24) 报 `mat2 shape (32x24) must be
+  divisible by 16`；scale 参数用标量 tensor（`.reshape(())`）。
+- **`CustomRecipe` 上游契约要求 `qfactory` 必填**：缺参 pydantic ValidationError（非缺陷，
+  测试按此断言）；门控诚实性断言按「显式 False + 具体 CC/硬件原因」——注意
+  `is_fp8_ue5m3_available` 的原因文案是 compute-capability 口径（CC 10.7），不含
+  "hardware" 字样。
+- **反向 pass 平台栈噪声**：首跑 backward 可能出现平台 torch UserWarning（cuBLAS "no
+  current CUDA context"，graph.py 内部）——平台侧上下文初始化噪声，非契约层缺陷。
+- **TF32 伪差**：torch 原生算子 oracle 对拍前关 `allow_tf32`（~1e-3 级伪差）。
+- **构建产物不入库**（.gitignore dist/）。
 
 ## 已知限制 / 边界
 
@@ -91,9 +124,17 @@ python -m pip wheel --no-deps --no-build-isolation -w dist .
 
 ## 更新说明
 
+- 2026-12-24：功能测试闭环（mars/tests/ 39/39 + 覆盖率清单 mars/reports/ + 目录规范
+  mars/ 件齐）；新坑入档（_scaled_mm 16 整除、CustomRecipe qfactory、UE5M3 文案口径、
+  backward 平台 cuBLAS 噪声）；2.22 版本分支树等价确认（同 SHA）。
 - 2026-12-22：v2.22 发布（评估报告 + 契约层 wheel + 真卡 24/24）；维护技能建立。
 
 ## SDK 兼容
 
 纯 Python wheel 无编译期 SDK 耦合；运行期耦合 = 平台栈 torch（hpcc 构建）——torch 版本线
 升级须复验 T3/T4 对拍与 T7 软件 FP8 路径。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

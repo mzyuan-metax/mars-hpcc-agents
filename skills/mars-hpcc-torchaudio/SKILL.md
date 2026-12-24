@@ -83,3 +83,8 @@ kaldi fbank (T,23)；functional.resample (1,8000)。
 
 换 SDK 复核：① cu-bridge cmake_hpcc/make_hpcc/ninja_hpcc 包装器；② ffmpeg/ 目录结构；
 ③ AUDIO_BUILD_HPCC_VERSION 随新 SDK 更新；④ 重跑 test_torchaudio_mars.py 全 6 项（CUCTC 一致性为核心判据）。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

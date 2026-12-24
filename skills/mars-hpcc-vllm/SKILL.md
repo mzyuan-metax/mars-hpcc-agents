@@ -187,3 +187,8 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
 - `references/compile-test-recipe.md` —— 编译测试配方（无 GPU 机器 + hpcc/maca SDK；含 vllm-mars 0.35.0 全量编译实录与 vllm-metax 阻塞分析）
 - `scripts/convert.py` —— 边界感知转换器（替换 + 改名 + verify/dry-run）
 - `mars-metax-vllm` skill —— 上游适配方法；`mars-hpcc-convert` skill —— 通用替换 CLI
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

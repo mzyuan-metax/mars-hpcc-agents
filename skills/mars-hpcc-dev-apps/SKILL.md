@@ -197,3 +197,8 @@ description: Mars HTHPCC 应用开发与部署：AI 推理 HpccRT（ONNX Runtime
 | HCCL 多卡通信 | `mars-hpcc-dev-hccl` |
 | hcPyTorch/hcApex/hcTriton | `mars-hpcc-dev-frameworks` |
 | 剖析与时间线 | `mars-hpcc-dev-profiling` |
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

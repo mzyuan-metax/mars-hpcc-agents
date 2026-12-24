@@ -97,3 +97,8 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 6. hcEigen 未定义 `EIGEN_USE_GPU` 会走 CPU 路径（编得过但没用到 GPU）。
 7. hcPy 的模块导入名（`cupy` vs `hcPy`）和 wheel 版本要与 Python 版本匹配（手册列有 3.8/3.10 等配套）。
 8. 本机 Windows 无法编译/运行这些库，需真机 Linux + `/opt/hpcc`。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

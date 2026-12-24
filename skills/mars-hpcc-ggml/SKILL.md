@@ -86,3 +86,8 @@ shim 方案构建（同 llama.cpp-mars 双路径：手工 htcc / CMake+cu-bridge
 - [x] 建 GitHub 仓库 + 孤儿单提交 + tag + Release（按 mars-hpcc-github 规范,审计通过）
 - [x] 红线审计；与 llama.cpp-mars 的 shim 同步状态核验（同源补丁,去 ggml/ 前缀,双向 apply 校验）
 - [x] CUDA graphs 实测启用 + 验证 + 发布更新（9d7e3d4,amend 重打 tag,Release 关联完好）
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

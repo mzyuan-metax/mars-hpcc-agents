@@ -148,3 +148,8 @@ maca2hpcc verify <源码目录>            # 回查残留 maca 符号
   把 `from pkg_resources import ...` 改 `importlib.metadata` + `packaging.version`（见坑 9）。
 - **想改规则**：编辑 `references/rules.json`（注意保持 exact 里「长 token 在前」的顺序；
   可选 `not_followed_by` 负向断言，引擎已支持）。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

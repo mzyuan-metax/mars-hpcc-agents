@@ -66,3 +66,8 @@ FlagTree/triton 式构建（cmake + LLVM_SYSPATH=mars_llvm）：`FLAGTREE_BACKEN
 
 随 triton-mars 线走（LLVM pin/桥接方案同源）；换 SDK 复核 mars_llvm 开发包版本与
 htcc fatbin 链路；重跑真卡最小 kernel 门禁。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

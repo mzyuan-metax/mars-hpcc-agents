@@ -103,3 +103,8 @@ CUDA_VISIBLE_DEVICES（ht-smi 先查空闲）→ `mars/tests/test_fa4_mars.py [-
 
 以 hpcc SDK 3.10.2.6 + Mars torch 2.13 校准；kernel 依赖 htcore1000/1500 MMA 原子
 （16×16×16）与 `__builtin_htc_*` 内建——换架构世代须重验 byte_perm/ldg_b128 可靠性结论。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

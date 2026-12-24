@@ -225,3 +225,8 @@ DOCKER_CONFIG=<凭据目录> crane push <工作机>/x.tar <registry>/<ns>/<框�
 - sglang-omni-mars（omni/语音/TTS 多阶段运行时）搁置：需 sglang 1.0.0 基座（mars 未 e2e 验证）
   + torchaudio/torchcodec/flashinfer/onnxruntime 多项版本缺口解决，无参照线，是大工程。
 - ACR 删除 tag 需阿里云控制台/API 权限（registry 推拉凭据删不了 tag）。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

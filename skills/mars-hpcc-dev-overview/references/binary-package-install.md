@@ -52,8 +52,8 @@
    exit 0
    ...binary payload (tar.xz)...
    ```
-4. 命名：`<项目>-<版本>-hpcc<SDK版本>-x86_64.run`（例：`llamacpp-mars-v1.2.0-hpcc3.10.2.6-x86_64.run`）。
-5. `pack.sh` 交付前校验：包内不含绝对路径硬编码到构建机、不含构建临时文件/`.git`、payload 完整性（sha256 写入包尾或随包 `.sha256`）。
+4. 命名：`<项目>-<版本>-hpcc<SDK版本>-x86_64.run`（例：`llamacpp-mars-v1.2.0-hpcc3.10.2.6-x86_64.run`）。**包名不得含 `none`/`empty`/`null`/`undefined`/`unknown`/`placeholder`/`tbd` 等不明确占位标识**（仓库规范 `mars-hpcc-github` §3 产物命名卫生）；`pack.sh` 在版本/SDK 变量缺失或未注入时**必须 fail-fast**，不得把 `:-none`/`:-empty` 缺省值写进包名。
+5. `pack.sh` 交付前校验：**包名通过占位标识检查（无 none/empty/… 命中，可用 `mars-hpcc-github` `scripts/audit.sh --names <包名>`）**；包内不含绝对路径硬编码到构建机、不含构建临时文件/`.git`、payload 完整性（sha256 写入包尾或随包 `.sha256`）。
 
 ## 五、安装脚本（install.sh，包内）
 

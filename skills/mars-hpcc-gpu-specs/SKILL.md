@@ -74,3 +74,8 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
 - 选型/部署要点：X201 用 PCIe 8-Pin，**不可用 CPU 8-Pin 电缆**；X201 支持左右双向气流，需按进风温度满足 CFM/压强曲线（或液冷：入水 5–50°C、≥0.8 L/min、压降 ≤10 kPa、25% 乙二醇或去离子水）。X203 工作温度上限只有 35°C，散热要求更高（97/90 CFM @35°C）。
 - 规格书只给理论峰值与板级参数，不含 SM 数 / warp 宽度 / 指令集；软件栈与编程细节请查 `mars-hpcc-dev-*` 系列技能，真机属性核对见 `mars-hpcc-dev-overview/references/host-calibration-3.10.2.6.md`；kernel 级优化见 `references/x201-optimization-guide.md`。
 - 真机实测（X201，SDK 3.10.2.6）：2×X201、64 GB HBM（可用 65120 MiB）、104 SM、warpSize 64、CC 10.0，与规格书一致。
+
+## 待验证 / 已知缺口
+
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
