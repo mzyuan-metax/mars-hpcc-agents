@@ -94,6 +94,19 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-25（深夜·续）：13.2 线 grid_constant 回灌 + randomFog 取证 + sdk-patches 0.2.0。
+  **回灌图谱**（grid_constant recipe 适用面）：12.8/12.9/13.2/main 各有 LargeKernelParameter
+  用 `__grid_constant__`（同款 `unknown type name` 错误）；cmath 兼容头仅 main 适用（3 样例用
+  `<cuda/cmath>`，其余线 0）。13.2 已回灌（真机 build+run 双 pass，覆盖率 133→134/120→121，
+  提交 305c245，四态 supported 117/converted 4/unsupported 66/pending 1）；12.8/12.9 待决策。
+  **randomFog 取证**（结论 ③ 跨厂商 RNG 边界，非缺陷）：hcRAND XORWOW（device 缓冲）产合法
+  均匀值且确定性复现——RNG 正常；QA oracle 要求与 NVIDIA cuRAND 逐位一致，hcRAND 流不逐位等于
+  NVIDIA → 35% 失配。**教训**：curand 生成函数探针须用 device 缓冲（GPU generator + host 指针
+  → kernel 写 host 地址 → Xnack/ATU 0x8 故障，hcruntime 暂禁用后自愈）——hcrandGenerateUniform
+  文档明示 outputPtr 可 device/host，GPU generator 须配 device。
+  **sdk-patches 0.2.0**：cmath 头 + grid_constant recipe + GAPS #14–#22 入权威仓 main（e336d20）
+  + sdk-3.10.2.6 分支 0.2.0（1ac1ffc，.run 重打包双端 Release）。**GitHub REST asset 上传 404
+  （环境限制）→ gh CLI 上传可用**。
 - 2026-12-25（深夜，真机闭环）：main-mars 接入 `mars-hpcc-sdk-patches` 两项平台补丁，
   覆盖率编译 97→100/167（59.9%）、运行 88→91/167（54.5%，已编译口径 91.0%）。
   ① `<cuda/cmath>` libcu++ 兼容头（补丁族 mars-compat-headers，GAPS #14）+ ②
