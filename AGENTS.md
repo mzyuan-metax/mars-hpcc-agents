@@ -126,7 +126,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   补 org-profile/ 与 scripts/。
 - **2026-12-24（三）**：组织 profile §3 Repositories 修复为全量清单——时间窗过滤导致
   主力框架（vLLM/sglang/llama.cpp 等 6 仓）从远端消失；REPO_CATEGORY/INTRO 补全至
-  64 仓（十类分组，含 hcoplib），`--days` 降为兼容参数；中文清单确认在 README Release
+  64 仓（十类分组，含 hcoplib）；中文清单确认在 README Release
   表全覆盖（§12.4 同步修订）。
 - **2026-12-24（三）**：每日盘点批次——新增 9 个维护技能（ctranslate2/whisperx/
   cugraph/cuml/raft/pyg/gasal2/ngia/autodock-gpu，技能总数 80）；README Release 表
@@ -222,7 +222,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 - **组织门面自动同步**：本库迭代收尾执行
   `python3 scripts/update-org-profile.py --auto`（§12），随技能/规则/清单变化
   自动刷新 `mzyuan-metax/.github` 的 `profile/README.md` §3（全量清单），无需人工复核；
-  `--days` 为兼容参数（接受但不影响 §3，见 §12.4）。
+
 
 ## 12. 组织 profile 自动维护（2026-12-24 确立）
 
@@ -249,10 +249,9 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions
    单独换行、空分类占位行均由脚本统一生成。
 4. **全量清单（2026-12-24 用户定调）**：§3 = 全部 AI 框架仓（63 个 `-mars` 系 +
-   `hcoplib`，按 CATEGORIES 十类分组），**不再按推送时间窗过滤**——时间窗会漏掉近期
-   无提交的主力框架（vLLM/sglang 等曾因此从 §3 消失）。`--days N` 保留为兼容参数
-   （接受但不再影响 §3 内容）。中英文分工：英文清单在 `org-profile/`（同步至
-   `.github` 双端），中文清单在 `README.md` Release 表（同一事实源的两语言呈现）。
+   `hcoplib`，按 CATEGORIES 十类分组），**不再按推送时间窗过滤**，且已移除 `--days`
+   参数。中英文分工：英文清单在 `org-profile/`（同步至 `.github` 双端），
+   中文清单在 `README.md` Release 表（同一事实源的两语言呈现）。
 5. **自动触发（随本库迭代）**：本库任何迭代完成后执行：
    ```bash
    python3 scripts/update-org-profile.py --auto
@@ -263,4 +262,4 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 6. **人工介入条件（仅特例）**：调整静态内容或二维码、审计门禁失败、
    或 Gitee 组织介绍需网页端编辑时，才人工处理；常规版本更新一律自动。
 7. **登记**：自动更新结果记入 `skills/CHANGELOG.md`
-   （日期 | profile 自动更新 | `--days` 值 | commit SHA | 仓库数），随本库迭代一并提交。
+   （日期 | profile 自动更新 | commit SHA | 仓库数），随本库迭代一并提交。

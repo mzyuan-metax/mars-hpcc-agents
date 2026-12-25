@@ -7,13 +7,15 @@
   python3 scripts/update-org-profile.py          # 仅打印生成的 §3 表格
 
 随 mars-hpcc-agents 迭代自动更新（AGENTS.md §12）：CATEGORIES / REPO_CATEGORY / INTRO
-为本脚本的权威规则源，规则迭代后跑 --auto 即同步 profile 仓库，无需人工复核。
-时间窗无默认值——每次调用必须显式传 --days N，由调用方按当次迭代口径自定义。
+为本脚本的权威规则源，规则迭代后跑 --auto 即同步全量 §3 清单，无需人工复核。
 审计门禁不通过时不推送、不改远端；无变化时直接退出 0。
+SSH 自动兜底：未显式设置 GIT_SSH_COMMAND 时使用 `ssh -F /dev/null`（绕开本机
+/etc/ssh/ssh_config.d 权限损坏）；如已设置则尊重调用方设置。
 """
 import argparse
 import fcntl
 import json
+import os
 import re
 import subprocess
 import sys
@@ -286,7 +288,9 @@ def apply_section(text, generated):
 
 
 def run(cmd, cwd=None):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    env = os.environ.copy()
+    env.setdefault("GIT_SSH_COMMAND", "ssh -F /dev/null -o StrictHostKeyChecking=accept-new")
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
     if r.returncode != 0:
         print(f"ERROR: {' '.join(cmd)}\n{r.stdout}{r.stderr}", file=sys.stderr)
         sys.exit(r.returncode)
@@ -347,7 +351,7 @@ def sync_platform(remote, url, target_dir, image_dir, generated, base_text, audi
 SOURCE_ORG_PROFILE = Path(__file__).resolve().parents[1] / "org-profile"
 
 
-def auto_update(days):
+def auto_update():
     """全自动：生成 §3 → 同步静态内容与图片 → 审计 → 推送 GitHub + Gitee。"""
     lock = Path(tempfile.gettempdir()) / "mzyuan-org-profile.lock"
     with open(lock, "w") as lf:
@@ -366,16 +370,13 @@ def auto_update(days):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--days", type=int, default=None,
-                    help="legacy recent-window argument (accepted for compatibility; "
-                         "section 3 is now the full listing and no longer filtered)")
     ap.add_argument("--readme", default=None, help="path to org profile README (--check/--write)")
     ap.add_argument("--write", action="store_true", help="write generated section 3 to README")
     ap.add_argument("--check", action="store_true", help="check diff vs current README §3")
     ap.add_argument("--auto", action="store_true", help="full automatic update with audit gate and push")
     args = ap.parse_args()
     if args.auto:
-        return auto_update(args.days)
+        return auto_update()
     buckets = build_sections()
     generated = render(buckets)
     if not args.write and not args.check:
