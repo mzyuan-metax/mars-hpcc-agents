@@ -117,6 +117,15 @@ git push origin v0.35.0-dev
 
 文件数校验公式：`mars 分支文件数 = metax 源树文件数 − 24`。
 
+## 功能测试闭环（2026-12-25，§5A）
+
+- **契约 runner**：`bash mars/tests/run_all.sh`（vllm+vllm_mars 导入 + torch.cuda +
+  `vllm.platform_plugins` entry-point 注册核验 + CLI；e2e 门控 SKIP）。v0.30.0-dev 线
+  真机终验 **ALL PASS**（omni030-venv）；0.10.2 线镜像入库（真机待：无 venv 资产）。
+- **bring-up 坑入档**：0.30 线 vllm 无 `platform_plugins` 子模块（后续版本才有）→
+  探针改 entry-point 核验（与 omni runner 同口径）。
+- 四态清单：service-api 契约面 2/2 + api 插件面 1/1（端点逐项 ⏳ 归 omni 清单管理）。
+
 ## 验证清单
 
 - [ ] 文件数 = 源 − 24
