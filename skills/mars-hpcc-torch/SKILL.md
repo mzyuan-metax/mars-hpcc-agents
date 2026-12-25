@@ -41,7 +41,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 1. **上游基线**：官方框架目标版本 tag 源码独立成提交（可追溯、可与适配 diff 分离）。
 2. **参照包解析**：官方 Mars wheel-only 包解包分析——wheel 清单与命名规范、Python 面/头文件与源码树的对照基线（逐字节对齐是强证据）、版本戳口径（git_version 等元数据差异白名单）。
-3. **历史适配层三方合并**（版本升级移植）：`base=上一版上游`、`ours=新版上游`、`theirs=上一版适配成品`，逐文件三方合并、冲突逐处解决；上一版工具链适配（编译器开关/命名修复）移植到新版。 版本生成脚本（本地版本段注入）若在新基线侧无对应文件，会保留 theirs 的旧标识格式——合并提交后核对其输出符合当前命名规范（见 references/pitfalls.md C11）。
+3. **历史适配层三方合并**（版本升级移植）：`base=上一版上游`、`ours=新版上游`、`theirs=上一版适配成品`，逐文件三方合并、冲突逐处解决；上一版工具链适配（编译器开关/命名修复）移植到新版。 版本生成脚本（本地版本段注入）若在新基线侧无对应文件，会保留 theirs 的旧标识格式——合并提交后核对其输出符合当前命名规范（见 references/pitfalls.md C11）。**合并后核验三件**：冲突文件括号配平扫描（hunk 边界丢括号，C12）+ 版本脚本输出核对（C11）+ 适配层带入的较新版本 API 引用扫描（B18）。
 4. **参照 wheel overlay 对齐**（可选强证据路径）：把参照 wheel 内 Python 面/头文件 overlay 回源码树，保证与官方发布逐字节一致（含新版新特性）。
 
 ### S2 命名适配
@@ -95,7 +95,7 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 
 移植方法论止于 S6 门禁；发布为下游组织特定步骤，引用 release runbook 模式：push 审批锁定的分支/tag（**tag 命名与用户/组织约定对齐**，如有的用户要求不带 v 前缀）→ GitHub/GitLab release + 产物附件 → 产物归档 + SHA256SUMS 校验和链 → 发布记录（含审批副本与回滚预案）。发布前复验产物 sha256、大文件传输后接收端必须重算（0 字节损坏件真实发生过）。
 
-## 已知坑 top-16（详表见 `references/pitfalls.md`）
+## 已知坑 top-21（详表见 `references/pitfalls.md`）
 
 1. **hctlass 头包含顺序**：cu-bridge `cuda_bf16.h` 无条件 `#define __HPCC_NO_BFLOAT16_CONVERSIONS__` → hctlass 头必须先于 ATen/cuda_bf16 链包含，否则 SDK 自家 kernel 的 `static_cast<float>` 编译失败（SDK 级宏冲突，include 顺序规避）。
 2. **TORCH_FN/yaml 注册 = 加载期地址物化**：yaml dispatch 注册的 kernel 符号缺席 → dlopen 失败 → `import torch` 必败（构建「成功」也不代表可用）；符号扫描必须含 yaml + 显式注册 + 全树 C++ 引用三面；stub 保注册是标准处置。
@@ -113,6 +113,11 @@ description: 框架级源码（PyTorch/大型框架）移植到 Mars HTHPCC（Ma
 14. **上游子模块完整性检查阻断 configure**：新版本线遍历 .gitmodules 全部 path 检查「目录须含 CMakeLists.txt/LICENSE 等」，未物化子模块（Android 专用/CPU 专属库等）即 FATAL_ERROR——按 gitlink pin 物化命中目录，仅物化检查命中的（B14）。
 15. **失败 configure 残留 build 目录 → 骨架 wheel**：半配置 CMakeCache 使重跑跳过 configure、make 报「No rule to make target install」、setup.py 仍 exit 0 打出十几 MB 空壳 wheel——重跑前必须 `rm -rf build dist`（B15；与 #11 同族但触发路径不同：configure 残留 vs make 失败被吞）。
 16. **三方合并后版本标识脚本滞后**：版本生成脚本在新基线侧无对应文件 → 保留 theirs 旧标识格式——合并提交后核对版本脚本输出符合当前命名规范，不符则单独 fix 提交（C11）。
+17. **profiling 子模块世代对齐（kineto 类）**：上游把 profiling 子模块改回 gitlink pin 后，pin 版元数据字段目录/CUPTI 世代（12.x）新于 SDK hcpti（~11.6 世代）→ 字段级降级（同步事件 id 宏占位/哨兵值/barrier 门控）+ 编译定义传播到该子模块 CMake（否则树内 #ifdef 门控全失效）+ shim 移除新版 pin 已不存在的活动类型引用；**嵌套依赖（fmt/googletest/json/dynolog 类）不随 tarball 物化，需按 pin 逐个带入**（B16）。
+18. **通信新后端版本缺口（nccl2 类）**：上游分布式重构出的新后端引用更高版本通信库 API/config 字段，而目标栈版本码虚高（满足阈值门控）但实际缺这些 API/字段 → 逐 API/字段 `!USE_HPCC` 门控或映射目标栈对应物；**API 面以 nm 探 libhccl.so 实符号定论（勿信版本头）**；传统后端路径仍可用时缺口只是子集限制（分布式冒烟兜底）（T9/T7/C2）。
+19. **新驱动类型门控（CUtensorMap/TMA 类）**：CUDA 12+/新架构驱动类型（TMA 描述符路径）在 cu-bridge 呈现的兼容运行时无 → `!USE_HPCC` 门控定义块 + 调用点干净报错（保 schema；架构限制类，与 AsyncMM 同族决策）（B17）。
+20. **跨版本 API 缺口**：适配层（自较新版本线引入）引用目标版本没有的工具类型/函数（如更新版的容器工具） → 以目标版本可用构造等价替换；**合并时扫描适配层带入的较新版本 API 引用**（B18）。
+21. **三方合并括号/宏伪影**：合并 hunk 边界丢闭合括号（编译期 expected ';' 才暴露）；上游把共享 case 宏由限定改非限定 → hpcc 路径复用该宏的列表失配 → 目标路径专用限定宏 + **合并后对冲突文件做括号配平扫描**（粗计 {}/()，基线对照过滤 #if 双分支伪报）（C12）。
 
 ## 文件导览
 

@@ -82,6 +82,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-flash-mla` + `mars-hpcc-offline-build` | flash-mla 功能测试闭环：真卡 71/71 全过（dense paged-kvcache fp16/bf16 × block size 1/4/16/64/128/256 × MTP s_q=1/2/4 × causal/varlen × 页表置换不变性 × 尾块部分有效 × NaN padding 不泄漏；vs fp32 torch 参考 cos_diff < 1e-5）；四态算子 6/9=66.7%、API 7/12=58.3%——不支持项均为上游谱系功能面（sparse prefill fp16/backward/fp8），**无平台能力缺口**；sparse 语义契约实证（indices=物理行索引不走页表/prefill 取 kv head 0/lse 自然对数 docstring 不符）；**KI-MLA-01 ninja PATH 坑晋升 offline-build 缺口队列**；实证闸拦截错误归因（4 维索引 OOB 才 trap，界内正常）；FA2 splitkv trap 结论不外推（MLA split-KV 族真卡正常）；dense decode 65–71 TFLOPS（≈29% 峰值；SDK 无 MLA 同计算基线如实绝对值）；runner 门禁捕获修复 3+3 bug；6e40b4f 已推 main 双仓；tag v1.0.1 三方一致；Projects 三 issue 回写；技能已双写 | flash-mla-mars 真机实测（commit 7a6ef39/beed34b/6e40b4f，mars/reports/ 四态清单+PERF 原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-torch` + `mars-hpcc-offline-build` | pytorch-mars 2.14 线六坑反哺：① torch 坑详表新增 B16 kineto gitlink 世代对齐（字段级降级 + KINETO_DEFINITIONS 传播 + GRAPH_TRACE 引用移除 + 嵌套依赖按 pin 物化）/B17 CUtensorMap/TMA 门控/B18 c10::array_of 跨版本缺口/C12 三方合并括号与宏伪影/T9 nccl2 新后端 hccl 版本缺口（nm 实符号定 API 面）；SKILL.md top 摘要扩至 top-21 + S1.3 三方合并增「合并后核验三件」（括号配平/版本脚本/较新版本 API 扫描）；② offline-build AGENTS.md 新增 §7.3 平台级通用五项（gitlink 与嵌套依赖物化纪律 + configure 残留骨架 wheel/hcpti CUPTI ~11.6 世代/hccl 版本头虚高 nm 实证/cmake wrapper 吞退出码/宿主 g++ include 子目录）；另恢复工作树被回滚的 5 技能「待验证队列」条目（flash-moba/block-sparse/sparge/xformers/sage/torchvision/cupy/torchcodec/torchaudio/flash-mla 批次资产，以已提交 HEAD 为准） | pytorch-mars 2.14 线真机实测（2026-12-25：功能 27/27 + 分布式 5/5 + CA-1 冒烟 14/14 + wheel 自检全过；六坑记录在 2.14 分支 KNOWN-ISSUES A.10/A.11、B.10–B.13）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

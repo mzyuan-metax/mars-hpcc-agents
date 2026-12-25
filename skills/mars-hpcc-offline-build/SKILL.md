@@ -46,7 +46,10 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - htcc asm 约束仅 32 位整型寄存器（=f/=d/=h/=l 全 invalid）；cu-bridge 仅 flag 级翻译、**无 PTX 指令级翻译**（mma.sync/wgmma/TMA 全拒）
 - 主机侧 C++ USE_CUDA 构建：libsymbol_cu.so（291 个 cuda* 符号）使 runtime 链接面可行，但止步点多在构建携带的设备传输组件的 driver API 命名面（**可配置 ≠ 可构建**；mooncake 实证——先枚举组件 driver API 依赖再定路线）
 - 硬件门控：fp8 attention 需 htcore1600 系列；splitkv kernel htcore1000 num_splits>1 即 ATU trap；64-lane warp 下 32-warp 配置（2048 线程）必超限
-- 厂商 wheel 取证四件套 + A-lite 路线决策树 + htcore 原生重写件套 + GitHub 发布工具链教训（9 包批次方法论）→ 见 `AGENTS.md` §7.2
+- **gitlink 子模块与嵌套依赖物化纪律**（pytorch-mars 框架线实证）：离线包中 gitlink-only 子模块是占位目录——上游新版本线的子模块完整性检查（遍历 .gitmodules 要求 CMakeLists.txt/LICENSE 等）会直接 FATAL_ERROR；按 pin 物化命中目录，**子模块的嵌套依赖（fmt/googletest/json/dynolog 类）不随 tarball 携带，需按嵌套 pin 逐个带入**；`git submodule status` 全量核对（勿只抽查大子模块）；configure 失败残留半配置 build/ 目录会致重跑产出骨架 wheel——重跑前 `rm -rf build dist`
+- **SDK hcpti 为 CUPTI ~11.6 世代**：上游 profiling 组件（kineto 类）按 CUPTI 12.x 世代携带元数据字段目录 → 消费侧字段级降级（宏占位/哨兵值/门控），且编译定义须传播进该组件 CMake（否则树内 #ifdef 门控全失效）
+- **SDK 版本头可能虚高**：HCCL_VERSION_CODE 满足上游阈值门控，但 hcclConfig 结构/API 面滞后（如 config 仍 v21400 少数几字段、弹性/信号 API 缺席）→ API/config 面以 nm 探 libhccl.so 实符号定论（勿信版本头）；缺失逐 API/字段门控或映射 hccl 对应物，保留传统后端路径兜底
+- 厂商 wheel 取证四件套 + A-lite 路线决策树 + htcore 原生重写件套 + GitHub 发布工具链教训（9 包批次方法论）→ 见 `AGENTS.md` §7.2；框架线（pytorch-mars）构建坑平台级通用项 → 见 `AGENTS.md` §7.3
 - 删 tag 重建后旧 release 可能不自动消失——重写式发布后必查 release 数并清理
 
 ## 运行环境坑（torch 音频/媒体链，2026-12-24 whisperx-mars 真机验证）

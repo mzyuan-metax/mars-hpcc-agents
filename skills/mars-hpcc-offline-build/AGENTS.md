@@ -367,6 +367,41 @@ cp.async 关闭、64-lane 索引全链路（tidx/64、行=lane%16、列段=lane/
 - 上游 clone 带历史的仓（mamba/moba/flagtree/fla 类）发布=孤儿单提交（git checkout --orphan）
   +上游同名 tag 强制重打+origin 改址。
 
+### 7.3 框架线构建坑——平台级通用项（pytorch-mars 2.13/2.14/2.15 线，2026-12-24/25 实证）
+
+大型框架（PyTorch 类）离线构建中跨项目可复用的平台事实（框架层细节见 `mars-hpcc-torch`
+技能 references/pitfalls.md）：
+
+1. **gitlink 子模块物化纪律**：离线包/上游 tarball 中 gitlink-only 子模块是占位目录。
+   上游新版本线的 cmake 前置步骤会遍历 .gitmodules 全部 path 检查「目录须含
+   CMakeLists.txt/LICENSE 等」，未物化即 FATAL_ERROR（oneDNN/android 专用库类连续拦截案例）。
+   处置：按 .gitmodules 对应 gitlink pin 物化命中目录（上游 tarball 经传输注入），仅物化
+   检查命中的、不必全量；`git submodule status` 全量核对（勿只抽查大子模块）。
+   **嵌套依赖同坑**：已物化子模块自身的嵌套依赖（kineto 的 fmt/googletest/json/dynolog 类）
+   不随其 tarball 携带，需按嵌套 pin 逐个物化，或评估关闭对应特性开关。
+   **残留陷阱**：configure 失败后残留半配置 build/ 目录（CMakeCache）→ 重跑跳过 configure
+   直接 make 报「No rule to make target install」、打包链路仍 exit 0 产出十几 MB 骨架 wheel——
+   重跑前必须 `rm -rf build dist`。
+2. **SDK hcpti 为 CUPTI ~11.6 世代**：上游 profiling 组件（kineto 类，pytorch/kineto pin 版）
+   的元数据字段目录（MetadataFieldCatalog.h 静态头）与 CUPTI 为 12.x 世代——世代错配。
+   处置：消费侧字段级降级（同步活动 id 宏占位、HCPTI 哨兵值、barrier 项门控）；**编译定义
+   必须传播进该组件的 CMake（如 libkineto CMakeLists 的 KINETO_DEFINITIONS 追加），否则树内
+   全部 #ifdef 门控静默失效**；组件 shim 移除新版 pin 已不存在的活动类型/字段引用。
+3. **SDK 版本头可能虚高（hccl）**：HCCL_VERSION_CODE 可达 23004（消费侧 `nccl.version()`
+   报 (2,30,4)）满足上游阈值门控，但 hcclConfig 结构仍为 v21400（仅 11 字段），弹性/信号类
+   API（CommGrow/CommSuspend/CommRevoke/PutSignal 等）缺席——函数面却部分到位
+   （DevCommCreate/WindowRegister/TeamLsa/MemAlloc 实有）。处置：**config 字段访问独立门控
+   （勿信版本头）**；API 面判断用 nm 探 libhccl.so 实符号定论（前缀 grep 会得出相反结论）；
+   上游新后端引用的缺失 API 逐个 `!defined(USE_HPCC)` 门控或映射 hccl 对应物
+   （HCCL_CONFIG_UNDEF_INT/hcclMaxRedOp 类）；传统集合通信后端路径保持可用作兜底。
+4. **cu-bridge cmake 入口吞 make 退出码**（B12 同族，框架线高频）：`cmake_hpcc` wrapper 使
+   make 失败仍 BUILD_RC=0、wheel 打包旧库——门禁不能只信 RC：日志级 `\] Error [0-9]+` 检测 +
+   关键 .so mtime 新鲜度 + wheel 内容抽检（_C.so/nm 符号）。
+5. **宿主 g++ 的 SDK include 全子目录**：htcc 有内置 include 兜底、g++ 没有——宿主 TU 需
+   `CPLUS_INCLUDE_PATH`/`C_INCLUDE_PATH` 覆盖 `$HPCC_PATH/include` 全子目录；但须排除
+   thrust/hctlass（thrust/limits.h 遮蔽系统 limits.h 级联错误）。htcc 实在
+   `$HPCC_PATH/htgpu_llvm/bin/`（不在 `bin/`）——`which htcc` 失败 ≠ SDK 缺件。
+
 ---
 
 ## 8. 验证清单（每次编译运行后自查）
