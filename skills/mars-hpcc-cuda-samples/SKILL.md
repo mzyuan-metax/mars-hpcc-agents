@@ -97,8 +97,9 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 - 2026-12-25（深夜·续）：13.2 线 grid_constant 回灌 + randomFog 取证 + sdk-patches 0.2.0。
   **回灌图谱**（grid_constant recipe 适用面）：12.8/12.9/13.2/main 各有 LargeKernelParameter
   用 `__grid_constant__`（同款 `unknown type name` 错误）；cmath 兼容头仅 main 适用（3 样例用
-  `<cuda/cmath>`，其余线 0）。13.2 已回灌（真机 build+run 双 pass，覆盖率 133→134/120→121，
-  提交 305c245，四态 supported 117/converted 4/unsupported 66/pending 1）；12.8/12.9 待决策。
+  `<cuda/cmath>`，其余线 0）。**已全部回灌**（均真机 build+run 双 pass，四态再生，main 矩阵同步）：
+  main（100/91）、13.2（134/121，305c245）、12.9（137/121，85ccd8c）、12.8（135/120，0c43549）；
+  11.6 无 LargeKernelParameter 不适用。
   **randomFog 取证**（结论 ③ 跨厂商 RNG 边界，非缺陷）：hcRAND XORWOW（device 缓冲）产合法
   均匀值且确定性复现——RNG 正常；QA oracle 要求与 NVIDIA cuRAND 逐位一致，hcRAND 流不逐位等于
   NVIDIA → 35% 失配。**教训**：curand 生成函数探针须用 device 缓冲（GPU generator + host 指针
