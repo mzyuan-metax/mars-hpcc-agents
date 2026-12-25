@@ -26,6 +26,10 @@ CMake 门控接线（env.sh 或 /etc/profile.d 标记块注入）。
 **触发条款（`mars-hpcc-github` §0.11，2026-12-25）**：项目移植或测试中缺少
 **平台级功能实现**时，不得只留「已知限制」——转入本补丁开发流程（三分类 → 探针 →
 补丁 → 真机验证 → 版本分支发布）。
+**归属标注**：消费本补丁仓能力的项目必须在 `PORT-DIFF.md` / `KNOWN-ISSUES.md` /
+`PORT-HISTORY.md` / AGENTS.md 显式注明「此部分在平台补丁 `mars-hpcc-sdk-patches`
+中维护」（含补丁族名、版本分支/tag、安装路径 `/opt/hpcc-patches`），不得写成项目
+自身适配成果；未标注视为归属不清，§8 回归门禁不予通过。
 
 **dsh 共享**：项目副本在 `mars-hpcc-agents/dsh/mars-hpcc-sdk-patches/`（会话可直接
 读写；与权威源双写，以 git 仓为准）。

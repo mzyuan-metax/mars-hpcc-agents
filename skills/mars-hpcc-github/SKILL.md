@@ -160,6 +160,12 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
       （安装到 `/opt/hpcc-patches`，`.run` 发布 + 卸载脚本纯净回退，约定见
       `mars-hpcc-dev-overview` binary-package-install）→ 真机验证后随版本分支发布。
       维护技能：`mars-hpcc-sdk-patches`；缺口台账登记 `GAPS.md` 并回链平台技能缺口队列。
+      **特别说明（归属标注）**：凡由平台补丁仓提供的适配能力，项目侧必须在
+      `PORT-DIFF.md` / `KNOWN-ISSUES.md` / `PORT-HISTORY.md` 与 AGENTS.md 中**显式注明
+      「此部分在平台补丁 `mars-hpcc-sdk-patches` 中维护」**（含补丁族名、版本分支/tag、
+      安装路径 `/opt/hpcc-patches`），不得把平台补丁实现写成项目源码自己的适配成果；
+      项目 README/功能清单涉及该能力时同样标注依赖平台补丁包（不写 SDK 版本号）。
+      未标注视为归属不清，回归门禁（§8）不予通过。
 
 ## 0B. 生命周期与 mars/ 目录总览（2026-12-24 确立）
 
@@ -177,6 +183,9 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 7. 项目规范 | 根目录 README 十节（编译/验证/运行只留代码块）+ AGENTS.md + mars/ 总说明 | §5 / §6 / §6A.11–14,17；`mars/README.md`、`mars/QUICK_START.md` |
 | 8. 回归门禁 | `mars/tests/` 全量 + 「支持/转支持」项专项回归 | §6A.16；`mars/reports/` |
 | 9. 发布 | tag/Release/wheel/`.run` + 审计门禁（`mars-hpcc-audit`）+ Gitee 镜像 + Projects 回写 | §2 / §3 / §7 / §8 / §12；`mars-hpcc-audit`；`mars/docs/UPSTREAM-TRACK.md` |
+
+**支撑机制**：① 上游追踪（`mars/docs/UPSTREAM-TRACK.md`）；② 初判不支持 → 转支持（§5A）；
+③ **Mars 平台级不适配 → `mars-hpcc-sdk-patches` 补丁仓**（§0.11，项目文档显式标注「此部分在平台补丁中维护」）。
 
 **mars/ 目录速查**：`README.md`（目录说明+维护技能）· `QUICK_START.md`（详细编译/验证/运行）·
 `ENV.md`（真机环境快照）· `PERF.md` + `benchmarks/`（性能与优化台账）· `PROMPT.md`（完整提示词）·
@@ -735,6 +744,10 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       优化前/后/收益/回退条件）+ `mars/benchmarks/` 脚本与原始结果
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
+- [ ] **平台级不适配走补丁仓并标注归属**（§0.11）：SDK/驱动平台级缺口已转入
+      `mars-hpcc-sdk-patches` 开发（`/opt/hpcc-patches` + `GAPS.md` 台账），
+      且项目 `PORT-DIFF.md` / `KNOWN-ISSUES.md` / `PORT-HISTORY.md` / AGENTS.md
+      已显式注明「此部分在平台补丁 `mars-hpcc-sdk-patches` 中维护」（含补丁族与版本）
 - [ ] **上游同步追踪就位**（§6A.17）：`mars/docs/UPSTREAM-TRACK.md` 记录官方新版本同步/取舍
 - [ ] **依赖文件 + 安装脚本就位**（§6A.6）：Python `mars/requirements.txt` / C++·混合 `mars/DEPS.md`
       （精确版本，单一事实源；上游清单保留原位）+ `mars/scripts/install_deps.sh`（离线感知）；
