@@ -121,6 +121,9 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 - 运行 `LD_LIBRARY_PATH` 须包含 `/opt/hpcc/ompi/lib:/opt/hpcc/lib64:/opt/hpcc/lib` 与 torch lib 目录（缺 ompi 会报 `libmpi.so.40`）。
 - 真卡回归门禁：`tests/fa3_e2e.py` **32/32**、`tests/fa3_backward.py` **32/32**、`fa3_error_parity.py` 报错契约；
   `mars/tests/` 为同步副本；Demo `mars/samples/dense-fwd-bwd/`。
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（GPU1 + flock +
+  PYTHONPATH=<repo> 测仓库树 + HCFLASH 运行时库路径 + 测毕 ht-smi 复核）；真机终验
+  ALL PASS（e2e 32/0 + backward 32/0 + parity，venv-fa3-310）。
 - 纯 torch `flash_attn_combine` 语义：`lse = logsumexp(lse_partial, dim=0)`，按 `exp(lse_s - lse)` 加权求和
   `out_partial`（dense `[ns,B,S,H,D]` 与 varlen `[ns,total,H,D]` 两种布局均支持），实测与 fp32 手工参考 maxdiff 0.0。
 

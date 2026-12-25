@@ -74,6 +74,9 @@ PATH 无 ninja 时回退串行 distutils（layer_norm 57 单元 ~40min vs ninja 
 
 ## 测试与验证
 
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（GPU1 + flock +
+  子包 PYTHONPATH 自动探测 + 仓库结构自检 + 测毕 ht-smi 复核）；真机终验 ALL PASS
+  （subs 50 checks 0 failed + grads 12/12 + gtype4 + bwd_cfg1）。
 - **主包**：真卡前向（non-causal/causal）、反向梯度、bf16/fp16 vs 参考 `softmax(QKᵀ/√d)V`（fp16 max|diff|≈5e-4）。
 - **4 子包**：`tools/test_fa_subs.py`（缺省全部），50/50 通过（fp16/bf16/fp32 vs torch 参考）。
 - 判例：rotary fp16 ≈1.6e-3；xentropy fp32 loss ≈1.9e-6；layer_norm hidden=1024 fp16 fwd ≈1.9e-3；fused_dense wgrad ≈2.6e-4。
