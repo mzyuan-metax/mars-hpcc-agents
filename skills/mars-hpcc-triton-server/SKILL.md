@@ -60,6 +60,10 @@ bash mars/verify_e2e.sh               # 端到端验证
 
 - verify_e2e.sh：启动服务 → minimal 模型加载 → HTTP 推理断言 → 端点检查（健康/就绪/
   模型元数据）→ 退出；全链路通过为门禁。
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（flock 排队 +
+  HPCC_PATH export + verify_e2e 包装 + 测毕 ht-smi 复核）；真机终验 **ALL PASS**
+  （KServe v2 HTTP 推理断言 + 端点全通）。四态清单 service-api 实证面 6/6=100%
+  （gRPC/metrics/GPU 后端 ⏳ 不计分母）。README 中英双版 + AGENTS §6A。
 
 ## 更新说明
 

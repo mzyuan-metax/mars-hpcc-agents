@@ -85,6 +85,10 @@ HPCC_CLANG_PATH/LD_LIBRARY_PATH/DIFFSYNTH_MODEL_BASE_PATH/DIFFSYNTH_SKIP_DOWNLOA
 - **量化**：torchao int8（rel ~1e-2）/ entropack eager / bitsandbytes-mars NF4/FP4
   （序列化往返 maxdiff=0）；
 - **一键复跑**：`bash mars/scripts/run_all_tests.sh` 13/13 PASS（含 2-GPU CFG/SP）；
+  **runner wrapper（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（flock + GPU 旋钮
+  DIFFSYNTH_TEST_GPU/DIFFSYNTH_TEST_GPUS——套件原硬编码 device 0 与 GPU1 纪律冲突，
+  旋钮化零行为变化；env.sh set -u 未预设 LD_LIBRARY_PATH 崩由 wrapper 预置修复）；
+  2026-12-25 真机复跑 13/13 PASS；README 中英双版 + AGENTS §6A；
 - **覆盖清单**：算子 12/17=71%、函数 API 8/10=80%（mars/reports/）；CLI/服务/Web 三类不适用。
 
 ## 已知限制 / 边界
