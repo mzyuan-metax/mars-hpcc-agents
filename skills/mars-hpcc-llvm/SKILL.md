@@ -84,6 +84,16 @@ ninja -C <build> MLIRGPUToHPCCTransforms                         # ③ GPUToHPCC
 二进制包线随 SDK 版本走（tag v3.10.2.6）；源码线/依赖线与 LLVM 代际绑定——
 换 LLVM 大版本须重新验证 tblgen 兼容性与方言 .td 跨代稳定性。
 
+## 功能测试闭环（2026-12-25，§5A）
+
+- **契约 runner**：`bash mars/tests/run_all.sh`（CPU-only：mlir-opt 在位 + hpcc 方言注册 +
+  `--convert-gpu-to-hpcc` pass + arith roundtrip；`MLIR_OPT` 注入双二进制）；真机双二进制
+  （mars_llvm 包线 + triton 3.9 内置线）**ALL PASS**。
+- **gpu2hpcc 定界 ⏳**：pass 部分转换契约（gpu.return 不在 legalization 集）；完整
+  launch 上下文样本未定 → 不计分母。bring-up 坑：gpu.container_module 属性须挂外层
+  builtin.module。
+- 四分支镜像口径：main/3.10.2.6 同提交线；source/triton-3.9 独立克隆 fetch 后镜像 mars/。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
