@@ -67,6 +67,13 @@ cd python && pip install .        # 或 python -m build 出 wheel
 版本戳随 SDK；换 SDK 复核：hpccinfo 架构探测、htcc 裸命令调用口径、libhcruntime/libhcFlashAttn
 在位；重跑对应线测试套件作门禁（0.18：4/4；0.27：对比 8 项已知失败集是否变化）。
 
+## 功能测试闭环（2026-12-25，§5A）
+
+- **契约 runner**：`bash mars/tests/run_all.sh`（tvm 导入 + `Target("hpcc")` 面探针；
+  python tvm 包未装机时诚实 SKIP 记环境缺失）；真机终验 ALL PASS（契约面）。
+- 并发重导入处置口径：远端孤儿新提交为基线重放交付物（不硬并历史）。
+- 四态：门禁接线面 1/1=100%；kernel e2e ⏳ 待包构建。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

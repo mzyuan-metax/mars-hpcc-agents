@@ -66,6 +66,15 @@ setuptools≥69.5.1,<80、setuptools-scm≥8、wheel≥0.45.1、packaging≥24.2
 - 发布注意：tag 与分支同名时 force-push 会断 release tag 关联——重写后逐个核对 release
   的 tag_name，变 untagged 用 `PATCH releases/{id}` 恢复（附件不受影响）。
 
+## 功能测试闭环（2026-12-25，§5A）
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（flock + GPU1 + env/opgate；
+  `HCOPLIB_PYTHON` 注入）；真机终验 **ALL PASS**（omni030-venv 0.4.17+d534fe3：
+  import + 四族命名空间 + rms_norm in-place 7 参执行）。
+- **venv 代际入档**：hcoplib 安装于 omni/sglang 系 venv（fa-venv 无）。
+- **skip 不污染 RC_ALL** runner 缺陷修复入档。
+- 并发重写处置：main 线重放推送；版本分支 tip 持续变动时镜像暂缓（不硬推）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
