@@ -36,16 +36,24 @@ CMake 门控接线（env.sh 或 /etc/profile.d 标记块注入）。
 
 ## 仓库与版本模型
 
+**sdk-patches 有独立版本号**（`0.x.0`，`VERSION` 文件单一递增线，跨 SDK 连续演进，
+与 SDK 版本解耦）。每次发布 = 「小版本号 + SDK 版本」二元身份，`.run` 名编码两者：
+`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK版本>-x86_64.run`。
+
 | 维度 | 约定 |
 |---|---|
 | 开发线 | `main`——补丁族平铺（`patches/<族名>/`，**目录不带 SDK 版本**）+ 探针 + 配方 |
-| 版本分支 | 验证完成后切 `sdk-<SDK版本>`（如 `sdk-3.10.2.6`）+ 同名 tag + Release；分支冻结（只修 bug 不新增） |
-| Release | 标题 = tag 名；正文 ≤3 句零版本号（`mars-hpcc-github` §2 同等适用） |
+| 独立版本号 | `VERSION` 文件 `0.x.0`（sdk-patches 自有线，单一递增，跨 SDK 连续）；消费方按此引用 |
+| 版本分支 | `sdk-<SDK版本>`（如 `sdk-3.10.2.6`）= 该 SDK 的**集成线**——只收该 SDK 的补丁；发布合并入此分支；下一个 SDK 版本更新时建新 `sdk-<新版本>` 分支 + main 转向它 |
+| 发布 | 增量式：真机验证通过 → bump `VERSION`（0.x.0）→ `pack.sh` 出 `.run` → 打 tag **`v0.x.0`**（纯小版本号）→ GitHub/Gitee Release（.run + sha256）→ 合并到当前 `sdk-<版本>` 分支 + main；标题 = tag 名，正文 ≤3 句零版本号（`mars-hpcc-github` §2 同等适用） |
+| 消费方引用 | 直接按小版本号引用（「install hpcc-sdk-patches 0.x.0」即可运行），**无需等 `sdk-<版本>` 分支整体发布**；族 README / GAPS 记录「fixed in 0.x.0」 |
 | 台账 | `GAPS.md`——四态口径（支持/不支持含原因/初判不支持/转支持），与平台技能缺口队列互链 |
-| 安装 | `/opt/hpcc-patches`（用户约定）；`include/` + `standin/` 安装态布局；`.run` 发布（`scripts/pack.sh`，SDK_VERSION 注入 fail-fast）+ `uninstall.sh` 纯净卸载（manifest + profile.d 标记块） |
+| 安装 | `/opt/hpcc-patches`（用户约定）；`include/` + `standin/` 安装态布局；`.run` 发布（`scripts/pack.sh`，VERSION + SDK_VERSION 注入 fail-fast）+ `uninstall.sh` 纯净卸载（manifest + profile.d 标记块） |
 
-**版本切割流程**：族内补丁全部真机验证通过（记录入族 README）+ 探针套件在目标 SDK 重跑
-→ 切分支 + tag → Release → 版本分支冻结。
+**发布流程**（增量，非一次性切分支冻结）：补丁真机验证通过（记录入族 README）+ 探针套件
+在目标 SDK 重跑 → bump `VERSION` → `pack.sh` 出 `.run` → 打 `v0.x.0` tag → Release →
+合并到 `sdk-<版本>` 分支 + main。同一 SDK 线内可多次增量发布（0.1.0 → 0.2.0 → …）；
+新 SDK 版本验证后建新 `sdk-<新版本>` 分支、main 转向它，版本号继续递增。
 
 ## 缺口三分类（决定动作）
 
