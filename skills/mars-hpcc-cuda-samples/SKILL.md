@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-cuda-samples
-description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：8 分支=4 上游版本（11.6/12.8/13.2/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars。
+description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：10 分支=5 上游版本线（11.6/12.8/v12.9/13.2/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars。
 ---
 
 # mars-hpcc-cuda-samples —— cuda-samples-mars 仓库维护
@@ -20,7 +20,8 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 | 上游 | NVIDIA/cuda-samples（BSD 3-Clause） |
 | Mars 版本标识 | `cuda-samples-main-hpcc3.10.2.6` |
 | tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；tag 同名（11.6/12.8/v12.9/13.2/main 及各 -mars，共 10）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
-| 发布 | 每版本 tag + GitHub Release 各一（8 tag / 8 Release 在位） |
+| 发布 | 每版本 tag + GitHub Release 各一（10 tag / 10 Release 在位） |
+| Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：10 分支/tag/Release 与 GitHub 对齐、默认分支=main；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
 
 ## 依赖关系
 
@@ -91,7 +92,11 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 - 2026-12-25：新规范全分支落地 + 双分支模型补全（v12.9 源码版 + v12.9-mars 适配版，
   共 10 分支/10 tag/10 Release）：十节 README（禁 SDK 版本号）、mars/ 目录、四态报告
   （转支持=官方基线不可建/跑而适配后通过）、AGENTS 审计 ledger、main 中英双版+全版本矩阵；
-  Gitee 镜像受免费配额 1024MB 限制待用户决策（仓 1183MB）。
+  Gitee 镜像收尾完成（当日）：此前免费配额 1024MB 阻塞（仓 1183MB）解除后全量 refs 推送
+  成功，10 分支/tag SHA 对齐 + 10/10 Release 标题正文对齐（补建 v12.9-mars、对齐 v12.9
+  正文）；**默认分支陷阱**：Gitee 默认分支停留在首推分支（11.6），镜像收尾须显式 PATCH
+  修正为 main（form 编码，JSON body 报 name is missing）；纯源码仓无二进制附件，Gitee
+  自动附带源码包（zip/tar.gz 实测可下载），未触发「正文挂 GitHub 链接」替代策略。
 - 2026-12-24：v12.9 版本线接入（新约定 §1A 单分支模型首版）：分支 `v12.9` =
   上游 tag 基线孤儿导入 + 适配增量提交（不再建伴生 -mars 分支）；编译 136/188、
   运行 120/188（四态：支持 119 / 转支持 1 / 不支持 68）；Gitee 镜像同步；
