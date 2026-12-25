@@ -46,6 +46,16 @@ shim 方案构建（同 llama.cpp-mars 双路径：手工 htcc / CMake+cu-bridge
 
 ## 测试与验证
 
+功能测试闭环（2026-12-25，§5A）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（GPU1 + flock + 逐后端 tbo CPU/HPCC0/HPCC1
+  + 结构自检 + 测毕 ht-smi 复核；`GGML_SKIP_CPU=1` 仅 GPU 腿）。真机终验 ALL PASS
+  （CPU 28017/0 + HPCC0 23742/0 + HPCC1 23742/0）。
+- **门禁口径**：`test-backend-ops -b` 单值参数（后传覆盖先传），被跳过设备计入通过数——
+  连用 `-b` 是假门禁；runner 已逐后端单独跑。**HPCC1 腿需双卡可见**（单卡 pin 下该卡
+  枚举为 HPCC0）。
+- **四态清单**：ops-coverage（逐后端 0 失败=100%）+ api-coverage（导出符号面
+  1192/1192，分母口径头部声明）；README 中英双版十节。
 - 真机算子/端到端验证（数据见工作树 AGENTS.md）。
 
 ## 实测要点（2026-12-20 发布时沉淀）

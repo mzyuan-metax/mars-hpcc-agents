@@ -147,6 +147,17 @@ llama-quantize <out>-f16.gguf <out>-Q4_K_M.gguf Q4_K_M
 - 转换脚本认 `Qwen4MoeForConditionalGeneration`(config 的 transformers 版本可能不识别,
   converter 会回退直接读 config.json,WARNING 可忽略)。
 
+## 功能测试闭环 runner(2026-12-25 入库)
+
+`bash mars/tests/run_all.sh`(GPU1 + flock + env/device_log/e2e parity;tbo 可选腿
+LLAMA_TBO)。真机终验 ALL PASS:device_log(`using device HPCC0` + 层 offload)+
+e2e_parity(Qwen3.5-2B IQ4_XS 贪心 32 tok GPU vs CPU 逐字节一致)。bring-up 四坑:
+VMM 构建 tbo SIGABRT(勿以 build-cmake-vmm 门禁)/单卡 pin 枚举为 HPCC0(HPCC1 腿需
+双卡可见)/e2e 过滤须去 `t/s` 计时行与 Loading spinner/b13494 `-no-cnv` 仅 completion
+(用 `-st`)。monorepo ggml/ 子树无 tests/ → tbo 树内不可构建,算子门禁证据=同源树
+引擎证明(12-22: HPCC0 24537/0 + HPCC1 24537/0 + CPU 28732/0)+ ggml-mars 同源 shim
+门禁。四态三清单(ops/cli/service-api)+ README 中英双版在 mars/。
+
 ## 验证门禁(发布前必跑)
 
 1. `test-backend-ops` 逐后端跑:`-b HPCC0`、`-b HPCC1`、`-b CPU` 各一次,各自 0 失败。
