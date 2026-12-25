@@ -124,6 +124,8 @@ git push origin v0.35.0-dev
   真机终验 **ALL PASS**（omni030-venv）；0.10.2 线镜像入库（真机待：无 venv 资产）。
 - **跨线复用验证（批 26）**：v0.32.0-dev 线同口径真机 **ALL PASS**（omni032-venv）；
   v0.33.0-dev / 0.10.2 线镜像入库（真机待：无 venv 资产）。
+- **跨线复用验证（批 27）**：v0.34.0-dev 线同口径真机 **ALL PASS**（omni034-venv）；
+  venv 代际映射入档：omni030/032/034-venv ↔ v0.30/0.32/0.34 线，omni035-venv（0.36 代）↔ main 线。
 - **bring-up 坑入档**：0.30 线 vllm 无 `platform_plugins` 子模块（后续版本才有）→
   探针改 entry-point 核验（与 omni runner 同口径）。
 - 四态清单：service-api 契约面 2/2 + api 插件面 1/1（端点逐项 ⏳ 归 omni 清单管理）。
