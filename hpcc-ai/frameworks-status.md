@@ -213,3 +213,21 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 **登记修正（12-24）**：
 - README Release 表新增「科学计算与生信」层（gasal2/ngia/autodock）；
 - skills/README 清单同步 80 个；CHANGELOG 流水登记（类别① 批次条目）。
+
+## 10. 12-25/26 盘点批次（cudf-mars 登记 + cuda-samples 12.9 线）
+
+> 盘点来源：每日盘点 SOP（org 仓库/tag/Release 实况核查，2026-12-25/26）；维护技能已建（见 skills/）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| cudf-mars | v26.12.00 | RAPIDS cuDF GPU DataFrame 库直移 + CMake 编排层适配 + vanilla CCCL 3.6 墙手术（18+ 墙）；libcudf 570/570 对象 + pylibcudf 134 Cython 扩展 + 双 wheel；pandas 对拍 22 PASS / 0 FAIL / 0 CRASH（W6→W9 迭代收官，htcc int128 墙/P87 ballot/P88a/P88b/P89b/W9 facade 全符号面重导出精确根因化） | mars-hpcc-cudf |
+
+**登记修正（12-25/26）**：
+- cuda-samples-mars 新增 12.9 版本线（10 分支 = 5 版本 × 两态；README Release 表与技能
+  描述同步，并行会话 12-25 迭代）；
+- skills/README 清单同步 81 个；update-org-profile.py REPO_CATEGORY/INTRO 登记 cudf-mars
+  （Scientific Computing）；CHANGELOG 流水登记。
+- 并行会话 12-25 批次（本盘点前已入库）：多技能功能测试闭环反哺（cupy/cv-cuda/deep-ep/
+  faiss/onnxruntime/torchaudio/torchcodec/torchvision/flagtree/sageattention/spargeattention/
+  spconv/xformers/flash-moba/flash-linear-attention 等）+ mars-hpcc-sdk-patches 新技能与
+  仓库（SDK 边界修复补丁库，tag v0.2.0）+ llvm/triton-server/tvm/hcoplib 性能波次收官。

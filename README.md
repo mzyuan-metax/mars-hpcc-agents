@@ -40,7 +40,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 已移植到 Mars HTHPCC 的 AI 框架（64 个，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
-### Release（2026-12-24）
+### Release（2026-12-26）
 
 #### 推理服务层
 
@@ -107,6 +107,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [cugraph-mars](https://github.com/mzyuan-metax/cugraph-mars) | cuGraph 单 GPU 图算法子集（六算法 GO，双通道 vs networkx） | 26.12.00 | [mars-hpcc-cugraph](skills/mars-hpcc-cugraph/) |
 | [cuml-mars](https://github.com/mzyuan-metax/cuml-mars) | cuML scikit-learn 兼容 GPU 机器学习库（单卡 cuvs-free 子集，双轨 55/55） | 26.12.00 | [mars-hpcc-cuml](skills/mars-hpcc-cuml/) |
 | [raft-mars](https://github.com/mzyuan-metax/raft-mars) | RAPIDS raft 共享算法库（17 项手术 + CCCL 墙补丁，pytest 53/0） | 26.12.00 | [mars-hpcc-raft](skills/mars-hpcc-raft/) |
+| [cudf-mars](https://github.com/mzyuan-metax/cudf-mars) | cuDF GPU DataFrame 库（CCCL 墙手术 + pandas 对拍 22/0/0） | 26.12.00 | [mars-hpcc-cudf](skills/mars-hpcc-cudf/) |
 
 #### 编译器与 Kernel DSL 层
 
@@ -131,7 +132,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（8 分支 = 4 版本 × 两态，覆盖率报告） | 11.6 / 12.8 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
+| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（10 分支 = 5 版本 × 两态，覆盖率报告） | 11.6 / 12.8 / 12.9 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
 
 #### 科学计算与生信
 

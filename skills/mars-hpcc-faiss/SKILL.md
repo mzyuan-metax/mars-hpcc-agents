@@ -78,6 +78,22 @@ faiss find_package(BLAS REQUIRED) 硬依赖）；g++ 11.4（C++20 + `<bit>` 支�
     `mars/benchmarks/results/`；基线不是上限——OpenBLAS TARGET 本机调优为候选项
     （广谱分发约束下暂缓）。
 
+11. **faiss 1.10.0 GPU 源码自建（warp-64 + cooperative_groups，2026-12-25 真机突破）**：
+    Mars htcore warp=64 lane，上游 faiss/gpu 按 32-lane warp 写死 lane 索引/归约/掩码。
+    破解四件套——① `DeviceDefs.cuh` 置 `kWarpSize=64`（激活 faiss 自带 64-lane merge
+    network 分支）；② **warp shuffle 必须改走 cooperative_groups**：原始
+    `__shfl_*_sync(0xffffffff,...)` 掩码是 32 位 `unsigned int`、无法命名 64 lane（真机
+    双探针实证：原始败 64 / CG 胜 2080），改 `cg::tiled_partition<64>` 的 shfl 族——
+    `WarpShuffles.cuh` 单点改写全局生效；③ global 访存 asm/PTX 走上游自带 ROCm C++
+    路径（`LoadStoreOperators`/`PQCodeLoad` 的 `USE_AMD_ROCM` 分支：
+    `__builtin_nontemporal_load`+`ext_vector_type` htcc 支持）+ `PtxUtils.cuh` 位运算/
+    lane 原语 C++ 化（htcc 内联汇编仅 `r` 约束，GAPS #6）；④ `StandardGpuResources`
+    warpSize 断言放行 64。验证：GpuIndexFlatL2 真机对拍 CPU 逐位一致（5.7e-6 / 0 不匹配）。
+    **坑**：`FAISS_ENABLE_ROCM=ON` 强制 `find_package(HIP)`（Mars 无 ROCm）→ 只能
+    `-DUSE_AMD_ROCM` 走预处理器宏、勿启用 CMake ROCm 选项；`tiled_partition<64>` 要求
+    block 为 64 倍数。RAPIDS/cuGraph 等 warp kernel 移植同理（sdk-patches recipe
+    `htcc-warp64-cooperative-groups.md`）。
+
 ## 编译
 
 ```bash
@@ -105,10 +121,16 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 
 ## 已知限制 / 边界
 
-- **CPU-only**：GPU 索引族（GpuIndex* 47 名）不构建——faiss/gpu = 32-lane warp CUDA
-  kernel 面（79 .cu + 76 处 asm/PTX）与 Mars 64-lane warp + cu-bridge 无 PTX 指令级翻译
-  **架构性不兼容**；重写=项目级工作量（诚实定界）。GPU 加速替代 = hcFaiss 厂商包路线
-  （不在 SDK 安装内，渠道待确认）；
+- **GPU 路线分代（1.10.0 源码自建已突破，2026-12-25 真机实证）**：1.16.1 主线仍
+  CPU-only（GPU 索引族 GpuIndex* 47 名不构建）；但 **faiss 1.10.0 GPU 源码自建已跑通**——
+  `kWarpSize=64` + warp shuffle 改走 `cooperative_groups::tiled_partition<64>`（原始 CUDA
+  `__shfl_*_sync` 32 位掩码在 64-lane warp 失效，双探针实证：原始败 64 / CG 胜 2080）+
+  LoadStore/PQCodeLoad 走上游自带 ROCm C++ 路径 + PtxUtils 位运算/lane 原语 C++ 化
+  （GAPS #6 PTX→ROCm C++ 替代规模化验证）→ `libfaiss_gpu.a` 源码构建（162 CUDA 对象 /
+  全索引族符号）+ **GpuIndexFlatL2 真机对拍 PASS（maxdist_err 5.7e-6 / 0 不匹配）**。
+  详见 sdk-patches GAPS #23（⬆️ 转支持）+ recipe `htcc-warp64-cooperative-groups.md`；
+  适配集真机 `~/faiss-mars-gpu-adaptations/`（6 文件）。厂商包 hcFaiss 仍为即刻可用
+  GPU 替代（GAPS #13）；早期「GPU 架构性不兼容/重写=项目级」定界被此突破部分推翻；
 - cuVS Cagra 族（GPU 侧）未构建；CPU 侧 IndexHNSWCagra 已支持；cuvs 特有索引
   （VAMANA/SCANN/tiered 等）无 faiss 对应；
 - cp312-only wheel；BLAS=OpenBLAS HASWELL 基线（广谱可运行，非本机最优）；
@@ -121,6 +143,12 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 - 2026-12-25：功能测试闭环（mars/tests/ 六步 runner 实跑 PASS=10）+ dd dispatch
   专项 7/7 + mars/ §6A 目录体系 + README 中英双版十节 + 基准绝对值台账；
   2026-12-23 全部结论复核通过（零源码改动）。
+- 2026-12-25（GPU 突破）：**faiss 1.10.0 GPU 源码自建跑通**——warp-64（`kWarpSize=64`）
+  + warp shuffle 改走 cooperative_groups + global 访存走上游 ROCm C++ 路径 + PtxUtils
+  C++ 化；`libfaiss_gpu.a` 源码构建（162 CUDA 对象/全索引族符号）+ **GpuIndexFlatL2
+  真机对拍 PASS（5.7e-6 / 0 不匹配）**。sdk-patches GAPS #23 ⬆️ 转支持 + recipe
+  `htcc-warp64-cooperative-groups.md`；适配集真机 `~/faiss-mars-gpu-adaptations/`（6 文件）。
+  IVF 族对拍排队中（GPU 外部负载，排队脚本空闲自动续跑）。移植经验 §11。
 
 ## SDK 兼容
 

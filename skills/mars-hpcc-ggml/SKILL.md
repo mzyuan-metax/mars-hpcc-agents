@@ -99,6 +99,5 @@ shim 方案构建（同 llama.cpp-mars 双路径：手工 htcc / CMake+cu-bridge
 
 ## 待验证 / 已知缺口
 
-- [x] **功能测试闭环（2026-12-25）**：runner 逐后端 tbo 门禁真机 ALL PASS（CPU 28017/0 + HPCC0 23742/0 + HPCC1 23742/0）；四态清单 + README 中英双版入库。
-- [ ] VMM 启用路径复验：ggml 侧未启用 VMM（llama.cpp-mars b13494 实证 top_k_argsort_cuda 在 VMM 分配上 SIGABRT）；验证条件 = cu-bridge memcpy2D VMM 支持后 ggml tbo 开 VMM 复跑。
-- [ ] **跨项目晋升候选（计数 2/2，已登记）**：「tbo `-b` 单值参数假门禁 + 单卡 pin 枚举重编号」坑——ggml-mars 与 llama.cpp-mars 两仓同源命中；已写入两项目技能正文；平台级候选 = 测试 runner 设备 pin 与后端选择口径（待第 3 项目复现后晋升 mars-hpcc-offline-build）。
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

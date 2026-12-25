@@ -115,6 +115,7 @@ REPO_CATEGORY = {
     "cuml-mars": "Scientific Computing",
     "raft-mars": "Scientific Computing",
     "cudf-mars": "Scientific Computing",
+    "cudf-mars": "Scientific Computing",
     # AI4S
     "pyg-mars": "AI4S",
     "gasal2-mars": "AI4S",
@@ -195,6 +196,7 @@ INTRO = {
     "cugraph-mars": "GPU-accelerated graph analytics",
     "cuml-mars": "GPU-accelerated machine learning",
     "raft-mars": "RAPIDS core primitives and utilities",
+    "cudf-mars": "GPU DataFrame library with pandas-compatible API",
     # AI4S
     "pyg-mars": "PyTorch Geometric graph machine learning library",
     "gasal2-mars": "GPU-accelerated biological sequence alignment",

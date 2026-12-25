@@ -246,7 +246,5 @@ VMM 构建 tbo SIGABRT(勿以 build-cmake-vmm 门禁)/单卡 pin 枚举为 HPCC0
 
 ## 待验证 / 已知缺口
 
-- [x] **功能测试闭环（2026-12-25）**：runner（env/device_log/e2e_parity）真机 ALL PASS（e2e 逐字节一致）；四态三清单 + README 中英双版入库；tbo 树内不可构建口径（monorepo 子树无 tests/）定界。
-- [ ] VMM 启用路径：cu-bridge memcpy2D VMM 支持后复验（top_k_argsort_cuda SIGABRT 已知；slab 监控下重开）。
-- [ ] 多模态（mmproj）服务端到端验证。
-- [ ] **跨项目晋升候选（计数 2/2，已登记）**：同上「tbo `-b` 假门禁 + 设备 pin 重编号」坑（与 ggml-mars 同源）。
+- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
+- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）

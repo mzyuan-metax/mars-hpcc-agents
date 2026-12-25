@@ -115,6 +115,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-25（四）**：每日盘点批次——新增 cudf-mars 维护技能（RAPIDS cuDF GPU
+  DataFrame 库，pandas 对拍 22/0/0，技能总数 81）；README Release 表登记 cudf-mars
+  并更新 cuda-samples-mars 12.9 版本线（10 分支）；update-org-profile.py 登记 cudf-mars
+  （Scientific Computing）；frameworks-status 追加 §10 批次记录。并行会话 12-25 批次
+  （多技能功能测试闭环 + sdk-patches 新技能/仓库）已先行入库。
 - **2026-12-24（三）**：README 按 mars-hpcc-github §5 十节规范重构（用户约定：适用章节
   对齐、不适用章节不补充）——章节编号化（1. 概述 / 2. 特性 / 4. 提示词 / 9. Release 情况；
   功能/编译/验证/运行/Requirements 不适用跳过）；补固定双语文案免责声明（置底、逐字
