@@ -76,6 +76,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-spargeattention` + 平台技能×2 | spargeattention 功能测试闭环：树等价（main/2.0.1/origin 同指 462f62a）；四态算子 7/9=77.8%（融合量化器/top-cdf 块选择/稀疏注意力内核/PV-skip/GQA/bottom-right causal/LSE；不支持=LUT 公开路径+fp8/fp4/int4 双缺）、API 6/10=60.0%（不支持=HND 布局 NHD-only 断言/varlen/反向/公开 LUT）；真机 136+28+35+11 全过 + oracle 归因 11/11（DEV=11/VENDOR-FAIL=2 参照缺陷预期形态 MINE-FAIL=0）；厂商 .so Arch1000 符号 116 处/Arch1500-1600 零固化回归门禁；**KI-SP08 masked-load 无 other 尾块未定义面**（厂商逐行保留保真不修→dev-frameworks 缺口队列，探针面口径）；HCFLASH 同口径基线如实（当前实现 0.12–0.39×，内核级块跳过收益 ~1.4×@topk=0.8，优化台账登记）；②gpu-specs INT8 收缩路线第 2 项目复现（晋升计数 +1） | spargeattention-mars 真机实测（commit 96962cd/44c8e8a/085a245 main + 796e4db 2.0.1，mars/reports/ 四态清单+benchmarks JSON）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-flash-moba` + `mars-hpcc-dev-cpp` | flash-moba 功能测试闭环：四态算子 10/13=76.9%（attn fwd/bwd+topk+varlen+CSR+mean-pool fp16+dropout+deterministic 等）、API 18/23=78.3%+1 初判（hdim224/256 bwd dQ）；真机 293 passed/1 skip/2 xfail 5 文件全绿（64 例受控网格+128 例 topk 精确对拍+deterministic 多 split 位一致）；**新取证：softcap/alibi 前向不可用为上游 v2.0.0 同款**（launch 模板硬编码 Is_softcap/Has_alibi=false，旧 AGENTS「gated off」表述修正）；HCFLASH bwd SDK 侧 ATU trap（反向基线缺位证据入库）；MoBA 块稀疏 vs 自身稠密 ~5× 墙钟（≤4096 尚不及 HCFLASH dense，拐点分析在案）；②晋升 dev-cpp 缺口 2 项（cute make_gather_tensor 跨项目候选/LDSM lane+`=l` 约束跨项目 ≥2 成立）；远端规范化重写 rebase 对齐无 force；32e7b7e 已推 main 双仓；Projects 三 issue 回写；技能已双写 | flash-moba-mars 真机实测（commit cc5f75c..32e7b7e，mars/reports/ 四态清单+PERF+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

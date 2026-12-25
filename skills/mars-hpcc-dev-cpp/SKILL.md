@@ -142,6 +142,8 @@ HTHPCC C++ 是 C++ 的最小扩展集（`__global__/__device__/__host__`、`__sh
 - 性能剖析工具：`mars-hpcc-dev-profiling`
 
 ## 待验证 / 已知缺口
+- [ ] hctlass/cute `make_gather_tensor` 缺口：SDK cute 无此 API——块稀疏/gather 类 kernel 需替代方案（flash-moba gather tensor 替代实证；block-sparse 同源预期复现，跨项目 ≥2 候选）；验证条件：cute API 面核验 + 替代方案口径；来源：flash-moba-mars
+- [ ] LDSM lane<32 约束与 `=l` 寄存器约束不支持（htcc）：设备端 LDMATRIX 类操作 lane 约束 + 内联汇编 'l' 约束不支持（apex group_norm/fast_layer_norm 缺口同族，跨项目 ≥2 已成立）；验证条件：htcc 内联汇编约束矩阵复验；来源：flash-moba-mars / apex-mars
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
