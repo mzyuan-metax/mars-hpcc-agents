@@ -74,6 +74,14 @@ bash mars/verify_e2e.sh               # 端到端验证
 CPU 服务端层不直接依赖 SDK（GPU 后端集成时经 cu-bridge）；上游快照升级时伴生仓
 快照须同步重取（bundle 清单按同一时刻固定）。
 
+## 性能优化波次（2026-12-25 轮 #5 已闭环）
+
+- **mars/PERF.md 台账在位**：服务层基线（KServe v2 HTTP + minimal 后端回显）顺序
+  median **0.169 ms** / p95 0.287 ms；并发 C=4 **2437.6 rps**——服务编排开销亚毫秒，
+  推理时延由后端决定（CPU 服务层口径，与厂商 oracle 含 GPU 推理口径差异说明入档）。
+- 拉起口径 = verify_e2e.sh 同族（install/triton/lib + vendor-libs libb64 +
+  verify-backends/minimal staging + `--allow-http=true` 需布尔值入档）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
