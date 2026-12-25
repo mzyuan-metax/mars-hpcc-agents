@@ -49,6 +49,18 @@ description: 维护 sglang-omni-mars 仓库（SGLang-Omni 多阶段 omni/语音/
 纯 Python 构建（pyproject 主配置）；无设备编译。
 
 ## 测试与验证
+功能测试闭环（2026-12-25，§5A 服务类）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（env/CLI/serve 冒烟 + teardown 释放
+  GPU；serve 模型加载上限可配，超时记环境性 SKIP 不失败）；真机终验 **ALL PASS**
+  （env 导入全绿 + CLI rc=0；serve 冒烟 SKIP=真机无 sglang-omni 族模型）。
+- **环境链硬约束**：LD_LIBRARY_PATH 须含 `${HPCC_PATH}/htgpu_llvm/lib`（libhtomp.so；
+  模型注册表导入链 fish_realtime→streaming_cascade→speaker_transcription→
+  torchaudio.compliance.kaldi 触发）。
+- **serve 冒烟定界**：omni030-e2e-model 属 vllm-omni 系（架构注册表不可解析）——
+  非移植缺陷；族模型（fish_realtime/streaming_cascade/higgs_tts/ming_omni/
+  minicpm_o/fun_cosyvoice3）取得后重跑（SG_OMNI_MODEL 注入）。
+- **四态清单**：service-api 实证面 2/2=100%（端点矩阵 ⏳ 不计分母）。
 
 - 上游测试原样保留；真机验证聚焦依赖适配面（platforms 解析、relay 后端激活）。
 - 测试记录入 mars-hpcc-ops 仓库。

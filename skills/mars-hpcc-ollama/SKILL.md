@@ -58,8 +58,16 @@ go build . && go run . serve
 
 ## 测试与验证
 
-- 模型部署：GGUF 量化模型（llama.cpp-mars 量化管线产出）经 Ollama 模型管理导入；
-- 服务端点：`/completion`、`/v1/chat/completions`（OpenAI 兼容）；
+功能测试闭环（2026-12-25，§5A 服务类）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（GPU1 + flock + serve 拉起 + 端点 +
+  CLI + teardown 精确 kill 释放 GPU，trap 保障）；真机终验 **ALL PASS**
+  （serve/create/generate/chat/openai/CLI 全 rc=0）。
+- **四态清单**：service-api 5/7=71.4%（pull/push ❌ 网络门控；show/ps/embed/cp ⏳）+
+  cli 7/13=53.8%（registry/account 族 ❌；run/stop/cp/runner ⏳）。
+- **判定口径**：thinking 模型 content 可能为空（max_tokens 仅容思考）——连贯性以
+  response/content/reasoning 任一非空判定。
+- 模型部署：GGUF 量化模型经 Ollama 模型管理导入（air-gapped = create 本地 GGUF）；
 - 健康检查与生成连贯性验证方法同 llama.cpp-mars（llama-bench 口径可复用）。
 
 ## 更新说明
