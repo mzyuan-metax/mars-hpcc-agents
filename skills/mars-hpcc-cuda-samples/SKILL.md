@@ -76,6 +76,11 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 - **mock nvcc/gnu 探测限制**：cmake_mock 的 bin/nvcc 仅模拟 CMake 探测（真实编译
   no-op）；configure 后须替换为真实 cu-bridge 包装器，bin/g++ 须注入 hc* 链接闭包
   与 -no-pie。
+- **make 树的 mock 晋升前提（2026-12-25 实证）**：兼容工具包 CUDA_DIR/bin/nvcc 本体是
+  mock（`mock_nvcc.py`，仅响应探测、真实编译 no-op、退出码 0 假成功）——cmake 模式由
+  harness 自动晋升，**make 模式（11.6 线）make 直用 CUDA_PATH/bin/nvcc，须先手动把
+  工具包 nvcc 替换为真实 cu-bridge 包装器（nvcc→cucc→htcc），否则 .o 不生成、链接空产物**。
+  cucc 中间脚本写 `$HOME/_nvcc/`，受限 HOME 场景须可写重定向。
 - **并发约束**：编译 ≤5、运行 ≤2（对齐 2 卡）；htcc 默认无限线程会过订阅宿主机。
 
 ## 已知限制 / 边界
@@ -117,5 +122,9 @@ harness 覆盖测试并更新分支 README 覆盖率章节。
   fp16ScalarProduct 真卡编译通过实证（2026-12-24）
 - [ ] mock nvcc/gnu 包装模式晋升 offline-build 候选：当前 1/2（cuda-samples）；
   待第二个 cmake 树项目复现后晋升（§0.11 跨项目门槛）
-- [ ] warp64 修复集（shfl_scan/vote/occupancy）在 12.9 线复验：v12.9 适配态已含
-  同款修复且真卡通过；其余版本线回灌待做
+- [x] warp64 修复集全版本线复验闭环（2026-12-25）：① 静态等价——5 个 -mars 分支修复
+  文件跨分支逐字节一致（v12.9 拆分前后一致，真卡运行记录直接对应当前树）；
+  ② 编译复验 19/19 PASS（拆分后树 × 真实 htcc 工具链；simpleOccupancy 上游 main 已
+  移除，main-mars 3 用例外其余 4 用例×4 线）；③ 真卡运行记录 19/19 pass（历史全量，
+  证据归档 analysis/warp64-recompile-2026-12-25.jsonl）。修复集无需再回灌——各 -mars
+  分支自始即含同款修复，v12.9 线为最晚接入而非修复来源反转。

@@ -36,6 +36,7 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - `setup.py` 的 `lib_dir=Path(CUDA_HOME).parent.parent/"lib"` 随 fa-cudir 目录层级解析到不同位置（`/home/lib` vs `~/lib`）→ 需软链对应目录到 `/opt/hpcc/lib`
 - 离线缺构建/运行依赖（packaging/wheel/einops/PyYAML/numpy）→ 本地下齐带入（torch 不依赖 triton，可省）
 - SDK 的 cu-bridge `gnu` 坏（缺 `gnu_wrapper`）、`bin/nvcc` 不存在 → 自建 `nvcc`/`gnu`→`cucc` 包装器
+- **cmake_mock 暂存的工具包 `CUDA_DIR/bin/nvcc` 是 mock**（`mock_nvcc.py`：仅响应 CMake 探测、真实编译 no-op 且退出码 0——假成功）；make 类构建直用 `CUDA_PATH/bin/nvcc` 时须先替换为真实 cu-bridge 包装器，否则 .o 不生成、链接空产物（cuda-samples 11.6 线实证，2026-12-25）
 - paramiko `exec_command` 跑长命令/nohup 会超时 → 用 `nohup+setsid` detach + 轮询，或本地后台 watcher
 - 真卡功能测试的参考注意力必须 permute `[B,S,H,D]→[B,H,S,D]`（否则比对是错的）
 - cu-bridge 驱动依赖自身目录定位 `conf.json` → **不要软链 cucc/nvcc 进中转目录**，`CUDA_HOME` 直接指 `$HPCC_PATH/tools/cu-bridge` 本尊（apex-mars 教训）
