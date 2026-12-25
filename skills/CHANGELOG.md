@@ -78,6 +78,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-flash-moba` + `mars-hpcc-dev-cpp` | flash-moba 功能测试闭环：四态算子 10/13=76.9%（attn fwd/bwd+topk+varlen+CSR+mean-pool fp16+dropout+deterministic 等）、API 18/23=78.3%+1 初判（hdim224/256 bwd dQ）；真机 293 passed/1 skip/2 xfail 5 文件全绿（64 例受控网格+128 例 topk 精确对拍+deterministic 多 split 位一致）；**新取证：softcap/alibi 前向不可用为上游 v2.0.0 同款**（launch 模板硬编码 Is_softcap/Has_alibi=false，旧 AGENTS「gated off」表述修正）；HCFLASH bwd SDK 侧 ATU trap（反向基线缺位证据入库）；MoBA 块稀疏 vs 自身稠密 ~5× 墙钟（≤4096 尚不及 HCFLASH dense，拐点分析在案）；②晋升 dev-cpp 缺口 2 项（cute make_gather_tensor 跨项目候选/LDSM lane+`=l` 约束跨项目 ≥2 成立）；远端规范化重写 rebase 对齐无 force；32e7b7e 已推 main 双仓；Projects 三 issue 回写；技能已双写 | flash-moba-mars 真机实测（commit cc5f75c..32e7b7e，mars/reports/ 四态清单+PERF+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-block-sparse-attn` + `mars-hpcc-dev-frameworks` | block-sparse-attn 功能测试闭环：五方树等价（main==0.0.2==tag==6b38ee4）；既有结论复核 fwd 432 + fwdbwd 288 全过（12-25 复跑与 12-17/18 一致）；**扩展抽样 4104 例全过 0 失败**（mqa/nheads32+batch2/sparsity×seqlen/exact-streaming 网格超出既有覆盖）；四态算子 12/16=75.0%、API 9/10=90.0%；API 契约实证（softmax_lse 自然对数/S_dmask 符号位编码/streaming 语义 token vs 128-块单位）；**KI-BSA-01 ragged 大长度差异+blockmask 列越界根因定位**（fwdBlockmask max_block_idx 以 actual_seqlen 限制 CSR 扫描；上游 padding ±20 浮动掩盖——varlen 类测试须覆盖大长度差异规范建议）；**KI-BSA-02 einsum 3D 无批操作数 hpcc 后端结果错误**（晋升 dev-frameworks 计数 1/2）；块稀疏收益 1.20–4.22×（S=4096 达 4.22×）；runner 两遍 ALL SUITES PASSED（83 passed+1 xfail=KI-BSA-01 可执行复现） | block-sparse-attn-mars 真机实测（commit 8c206be..454fc7b main + d182db9 0.0.2，mars/reports/ 四态清单+PERF+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。

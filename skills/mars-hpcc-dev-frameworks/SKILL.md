@@ -112,6 +112,7 @@ description: Mars HTHPCC 上层的 AI 框架适配与调优：hcPyTorch（PyTorc
 | 性能剖析与时间线 | `mars-hpcc-dev-profiling` |
 
 ## 待验证 / 已知缺口
+- [ ] `torch.einsum` 3D 无批操作数在 hpcc 后端结果错误（超界 17×；matmul/bmm/4D/CPU 均正确；htPyTorch einsum lowering 缺口）——测试参考改用 matmul/bmm 规避；跨项目晋升计数 1/2（block-sparse KI-BSA-02；flash-moba 批同族互证待复核）；验证条件：einsum 3D vs matmul 对拍 + 后端修复后复验；来源：block-sparse-attn-mars
 - [ ] masked-load 无 `other` 的尾块未定义面模式：厂商 Triton 核逐行保留形态中 `tl.load(mask=xmask)` 无 `other`——尾行（N%BLK≠0）归一化除零/未定义值入 Gram 求和，跨调用不确定（run1 vs run2 实证；池化/int8/尺度不受影响、公开面满块稳定）；凡「厂商 Triton 核逐行保留 + 尾块归一化/除法」形态项目应列为探针面；验证条件：尾块构造用例双跑对比；来源：spargeattention-mars KI-SP08
 - [ ] hcPyTorch 默认 TensorExpr fuser 融合核引用 `mcr/hc_runtime.h`（SDK 无此头、正确前缀 `hcr/`）→ 融合编译失败；规避=关 texpr fuser；验证条件：融合核触发路径 + SDK 头文件修复后复验；来源：xformers-mars KI-XF-09
 - [ ] hcTriton tl.trans 独立 store 路径缺口：上游规范 kernel（transpose 模式，`tl.trans(b)` 直接 store）在 mars 后端结果错乱；`tl.dot(a, tl.trans(b))` 操作数路径正常（rel 5.6e-07）；flagtree/triton-mars 双安装交叉实证为后端血统级缺口（非下游合并回归）；验证条件：hcTriton 版本 + transpose kernel 单测；来源：flagtree-mars KI-FT-01（xfail 跟踪 + diag_transpose_gap.py 诊断固化，缺口消失自动告警转支持）

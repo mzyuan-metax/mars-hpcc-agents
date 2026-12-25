@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-block-sparse-attn
-description: 维护 block-sparse-attn-mars 仓库（mit-han-lab Block-Sparse-Attention 0.0.2 → Mars HTHPCC 深度移植）：SM80 32-lane/16x8x16 → htcore 64-lane/16x16x16 执行模型重写（MMA atoms/warp 掩码/行归约/dropout/smem 重切分 13 项适配）、432+288 用例真卡验证。触发词：block-sparse-attn-mars、块稀疏注意力维护、BSA 移植、htcore MMA 执行模型重写。
+description: 维护 block-sparse-attn-mars 仓库（mit-han-lab Block-Sparse-Attention 0.0.2 → Mars HTHPCC 深度移植）：SM80 32-lane/16x8x16 → htcore 64-lane/16x16x16 执行模型重写（MMA atoms/warp 掩码/行归约/dropout/smem 重切分 13 项适配）、432+288 用例真卡验证（2026-12-25 复核 + 扩展抽样 4104 例）、mars/tests 功能测试闭环、ragged blockmask 边界缺陷定界。触发词：block-sparse-attn-mars、块稀疏注意力维护、BSA 移植、htcore MMA 执行模型重写。
 ---
 
 # mars-hpcc-block-sparse-attn —— block-sparse-attn-mars 仓库维护
@@ -79,13 +79,75 @@ python setup.py bdist_wheel -d dist
 判据（上游门禁）：`maxdiff(kernel, fp32-ref) <= 2× maxdiff(fp16-pytorch-ref, fp32-ref)`
 （前向；dq/dk/dv 为 3×）——实测余量宽裕。dropout 比例与请求一致，fwd/bwd 复现相同模式。
 
+**复核与扩展（2026-12-25）**：432+288 复跑通过（同 `-k` 子集网格：nheads=16/batch=1/
+sparsity{0,0.3,1.0}/sink1-local3/seqlen{113×203,1024×1024}/mha+gqa）；扩展抽样
+**4104 例全过**（fwd 2904：mqa 216 / nheads32+batch2 432 / sparsity{0.1,0.7}×8 seqlen 1536 /
+exact-streaming sink64-local256 720；fwdbwd 1200）。`mars/tests/` 功能测试闭环
+（run_all.sh 一键：上游复现 + api_surface 24 / numerics 36+1xfail / backward 11 / dropout 12，
+ALL SUITES PASSED）；四态清单：算子 12/16（75.0%）、函数 API 9/10（90.0%）。
+
+## API 契约实证（真卡，2026-12-25）
+
+- **`softmax_lse` 为自然对数 logsumexp**（shape (B, H, max_seqlen_q)；nat diff ~1e-6），
+  **非** 部分 FA2 构建的 base-2 约定——写参考/下游消费前必须实证。
+- **`S_dmask` = exp(score − block-cummax) 符号位编码**（≥0 保留 / <0 丢弃；**非概率值**，
+  行和≠1）；p=0 时为空张量（非 None）。归一化校验须经 `normalize`（exp(cummax−lse) 缩放）后做。
+- **streaming 语义参数契约**：非 exact 路径 streaming_info 以 **128-块**为单位；exact 路径
+  以 **token** 为单位（local 另有 +2 块裕量）；causal 时 kernel 在块级窗口上叠加**逐 token
+  causal 裁剪**（v 探针实证：关注集合均值 = 窗口∧裁剪）。blockmask 粒度恒为 128×128 token，
+  与 kernel 内部 tile（`_get_block_size`）无关。
+- **`replace_ones_with_count` 双版本陷阱**：接口版返回 `(tensor, ones_num)` 元组；
+  测试套件 utils 版返回 tensor——跨文件复用前核对签名。
+- **exact_streaming 仅前向**（反向 assert）；需反向用 `block_streaming_attn_func`。
+
+## 已知问题与边界（详见仓内 mars/docs/KNOWN-ISSUES.md）
+
+- **KI-BSA-01（待深挖）**：ragged 批大长度差异 + blockmask 列条目超出批 actual_seqlen →
+  受影响 q 行**丢失最低索引注意列块**（fwd/bwd 同病）。根因定位：`fwdBlockmask` 的
+  `max_block_idx = ceil_div(actual_seqlen_k, n_block_dim)*col_factor` 以 actual_seqlen 限制
+  CSR 位置扫描（`bwdBlockmask` 同构）。上游套件 padding 模式仅 ±20 token 浮动 → 既有网格
+  不触发。规避：批内长度差保持在块粒度容差内。复现：mars/tests xfail 用例。
+- **KI-BSA-02（平台级，已规避）**：`torch.einsum` 3D 无批操作数在 hpcc 后端结果错误
+  （(8,203,203)@(8,203,64) fp32 超界 17×；matmul/bmm/4D einsum/CPU 均正确）——测试参考
+  一律 matmul/4D。kernel 不经 torch.einsum，不受影响。**跨项目互证**：与 flash-moba 批
+  htcore 执行模型经验同批（行归约/MMA atom 重写口径一致）。
+- **KI-BSA-03（上游缺陷，不修）**：`bert_padding.unpad_input_for_concatenated_sequences`
+  tensor/list 入参均崩溃；替代用 unpad_input/pad_input。
+- **不支持面（四态清单）**：exact-streaming 反向（上游未实现）、alibi（API 未暴露）、
+  head dim 129–256（kernel 未实例化）、fp8（硬件门控 htcore1600 系列）。
+
+## 性能基线（2026-12-25，fp16 真卡中位数）
+
+- **块稀疏收益真实且随稀疏度/序列长度扩大**：密度 0.3 → 1.20–2.42×、密度 0.1 → 1.54–4.22×
+  （相对密度 1.0；S=4096 达 4.22×）。
+- 密度 1.0 下 BSA 比同栈 FA2 慢 4.4–8.8×（块掩码 CSR 迭代 + 64KB smem 重切分小 tile 开销）；
+  密度 0.1 收窄至 2.1–6.6×。
+- **基线不是上限**：host dispatch 调优（config selector + per-shape 表，gpu-specs §14 模式，
+  注意力类实测前向 +38%）为首要候选，待阶段 5 评估。台账：仓内 mars/PERF.md。
+
 ## SDK 兼容
 
 深度绑定 SDK cute atom 与 hctlass 能力——**换 SDK 必须复核**：① HPCC_16x16x16_* atom 在位；
 ② LDSM 仿真行为（lane<32 限制）；③ cp.async 同步仿真语义；④ 64KB smem/block 限制（tile 重切分依据）。
 冒烟门禁=跑 fwd 套件 432 用例。
 
+## 测试 harness 经验（可复用）
+
+- **v 探针定位关注集合**：q=0,k=0,v=逐 token 常量 → out = 关注集合均值，可反推 kernel 实际
+  关注/裁剪行为（KI-BSA-01 与 streaming causal 裁剪均由此定界）。
+- **上游套件覆盖盲区审视**：padding 模式宽度（±20 token）会掩盖 ragged 边界缺陷——varlen 类
+  项目测试须加大长度差异维度（本次 KI-BSA-01 即此类）。
+- **参考实现防坑**：hpcc 后端 3D einsum 不可靠（KI-BSA-02）；fp16 反向噪声大，门控须用
+  「pytorch 同 dtype 参考偏差 × 倍数」而非绝对阈值。
+
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] 432+288 既有结论复核（2026-12-25 复跑通过 + 扩展抽样 4104 例）——已闭环。
+- [ ] **KI-BSA-01 修复验证**：`fwdBlockmask`/`bwdBlockmask` max_block_idx 改用 blockmask 列维度
+  或 CSR 实际长度后，全量回归（432+288+mars/tests）+ ragged 大差异专项转 PASS。
+- [ ] **streaming 参数语义完整契约**：非套件参数（如非 exact causal (1,2)）的参考不匹配未定界
+  （参考实现亦待校准）；验证条件：参数矩阵 × {exact/非 exact} × {causal/非 causal} 对拍。
+- [ ] **host dispatch 调优评估**（PERF.md 台账）：密度 1.0 路径 config selector + per-shape 表，
+  验证条件：24 形状网格扫描 + 复跑中位。
+- [ ] **KI-BSA-02 跨项目晋升**：3D einsum 不可靠已在 BSA 批实证（1/2）；待第二项目复现后晋升
+  平台技能正文（mars-hpcc-dev-frameworks / gpu-specs）。
