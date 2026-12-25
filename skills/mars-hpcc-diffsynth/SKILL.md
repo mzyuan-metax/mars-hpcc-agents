@@ -113,6 +113,15 @@ HPCC_CLANG_PATH/LD_LIBRARY_PATH/DIFFSYNTH_MODEL_BASE_PATH/DIFFSYNTH_SKIP_DOWNLOA
 以 hpcc SDK 3.10.2.6 + hcPyTorch 2.13 校准；依赖栈 wheel 均带 mars SDK 后缀——栈升级
 须复验注意力后端探测链与管线冒烟（run_all_tests.sh 为回归门禁）。
 
+## 性能优化波次（2026-12-25 轮 #2 已闭环）
+
+- **mars/PERF.md 台账在位**：roofline 微基准复跑（matmul 224.1 TFLOPS=93% /
+  SDPA@Wan 135.7=57% / conv 87.6 / 带宽 1406 GB/s=96%）+ 管线步时（SD1.5 175 ms/step、
+  Wan2.1 1.5 s/step）+ 后端对比（FA2≡SDPA 位一致；FA3 ~145 TFLOPS 但进程间非确定）+
+  多卡（CFG 1.55x / SP 1.43x）+ 生产路径定界（SDPA/FA2；compile/flex 与量化稀疏不启用）。
+- 复现：`mars/tests/perf_micro.py` + `run_all.sh`。
+- 队列位置：性能优化波次 #2 已闭环（队列见 `.norm-work/PERF-OPT-BACKLOG.md`，除 vLLM-mars）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
