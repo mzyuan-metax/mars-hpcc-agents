@@ -97,6 +97,15 @@ hpcc_kernellib.bc）。
 版本后缀随 SDK（+mars<SDK版本>）；3.9 线换 LLVM pin 需重验 bridging（24-git↔22-git 文本交接）；
 重跑真卡 kernel 冒烟（vector-add/sum/matmul）作门禁。
 
+## 性能优化波次（2026-12-25 轮 #3 已闭环）
+
+- **mars/PERF.md 台账在位**：冷编译时延 0.29–1.18 s/kernel（htcc 链，新鲜缓存）+
+  稳态 kernel 时延（vector-add 0.0317 ms / sum-red 0.0210 ms）+ matmul 定位定界
+  （triton 朴素 dot 27.5 vs torch/hcBLASLt 196.7 TFLOPS=82% @ peak 240 → triton
+  价值 = 融合内核非 raw gemm）。
+- 复现：`mars/benchmarks/mars_perf.py`（TRITON_CACHE_DIR 新鲜目录测冷编译）。
+- 队列位置：#3 已闭环（队列见 `.norm-work/PERF-OPT-BACKLOG.md`）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

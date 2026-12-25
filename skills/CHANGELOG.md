@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-25 | ① | `mars-hpcc-triton` | 性能优化波次 #3：triton-mars PERF.md 台账（冷编译 0.29–1.18 s/kernel + 稳态 0.0317/0.0210 ms + matmul 定位：triton 朴素 27.5 vs torch 196.7 TFLOPS → 融合内核定位）+ 技能反哺 | 真机 GPU1 mars_perf 实跑（2026-12-25，triton-mars 79c125c 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-diffsynth` | 性能优化波次 #2：DiffSynth-Studio-mars PERF.md 台账（roofline 复跑 224.1/135.7/87.6 TFLOPS + 1406 GB/s；管线步时 175 ms/1.5 s；FA2≡SDPA 位一致、FA3 非确定定界；多卡 1.55x/1.43x；生产路径=SDPA/FA2）+ 技能反哺 | 真机 GPU1 perf_micro 实跑（2026-12-25，DiffSynth main 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-tvm` + `mars-hpcc-hcoplib` | 批 30 v2 核验：tvm-mars 契约 runner 真机 ALL PASS（契约面；python 包缺失诚实 SKIP）+ 并发重导入重放口径；hcoplib runner 真机 ALL PASS（omni030-venv 四族命名空间 + rms_norm 执行面）+ venv 代际入档 + skip-RC_ALL 缺陷修复 + 并发重写处置（main 重放 / 版本分支暂缓）；两仓 README 中英双版 + 红线修复 + 审计 PASS | 真机 GPU1 runner 实跑（2026-12-25，tvm 9080b9ef / hcoplib 68921ab） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-llvm` | 批 29 v2 核验：llvm-mars 契约 runner（CPU-only 双二进制门禁）真机 ALL PASS + gpu2hpcc 部分转换契约定界 ⏳ + 四态 ops 3/3 + README 中英双版 + 四分支（main/3.10.2.6/source/triton-3.9）镜像推送 | 真机双二进制 runner 实跑（2026-12-25，llvm-mars 1d31863/40c370c/9c2d60d/a1c3704） | 已脱敏同步 |
