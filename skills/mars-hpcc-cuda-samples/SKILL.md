@@ -94,6 +94,12 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-25（晚）：main README 版本矩阵改版——以适配分支结果为主列（编译/运行通过数 +
+  占全部可测 case 百分比，口径=run/总数，与各分支 README/四态清单一致），基线压缩为对照列，
+  已编译口径运行通过率入脚注（各线 87.8%–90.7%）；README_CN 表格中文化、两版同口径。
+  **Gitee 运维陷阱（实证）**：① 删 tag 会连带删除关联 Release（删后重推 tag 成功但 release
+  消失，须按 GitHub 同文案重建）；② 仓超免费配额时 tag 强推（force update）被拒、
+  delete+新建 ref 可过——配额累积源于多次 force-push 不可达对象，网页端 GC 释放。
 - 2026-12-25：新规范全分支落地 + 双分支模型补全（v12.9 源码版 + v12.9-mars 适配版，
   共 10 分支/10 tag/10 Release）：十节 README（禁 SDK 版本号）、mars/ 目录、四态报告
   （转支持=官方基线不可建/跑而适配后通过）、AGENTS 审计 ledger、main 中英双版+全版本矩阵；
