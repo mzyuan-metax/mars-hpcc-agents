@@ -107,6 +107,11 @@ SETUPTOOLS_SCM_PRETEND_VERSION=<version> pip wheel . --no-deps --no-build-isolat
 本包升级跟随上游 tvm-ffi 版本（注意 ABI 配对约束同步更新）。
 换 SDK 复核：重跑 `mars/tests/run_all.sh`（5 文件）作门禁。
 
+## 性能优化波次（2026-12-26 轮 #9 续仓闭环）
+
+- **tvm-ffi-mars PERF.md FFI 开销面（import 5.4 s 冷 / device 0.33 µs / dlpack 0.22 µs；packed call N/A 诚实定界）**；适配层无性能税（枚举注入式零额外开销结论入档）。
+- 复现：`mars/benchmarks/mars_perf.py`。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
