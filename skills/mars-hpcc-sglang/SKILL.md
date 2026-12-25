@@ -68,6 +68,11 @@ pip install --no-index --find-links <wheelhouse> \
 - 真卡生成验证：`/generate` 与 `/v1/chat/completions` 输出连贯、确定性、稳定。
 - triton 广度套件：16/16，maxdiff=0。
 - hcoplib._C 算子在位核验（import 后查 torch.ops.sgl_kernel.* 命名空间）。
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（flock + env 探针
+  sglang/torch/hcoplib 命名空间 + CLI 入口 `sglang.launch_server --help`；serve 冒烟
+  SG_LANG_MODEL 门控）；真机终验 **ALL PASS**。四态：service-api 3/3=100% +
+  api（hcoplib 命名空间 5/5）；README 中英双版。cli 步用真实 CLI 入口（内部模块
+  import 脆，bring-up 坑入档）。
 
 ## 更新说明与缺口
 

@@ -59,6 +59,11 @@ host 侧（vllm_mars 0.30）：`build_vllm_030.sh`（仿 0.35 build_vllm.sh：cu
 
 - **探针**：0.30 全栈独立 venv 探针 **12/12 全绿（probe_rc=0）**、CLI rc=0
   （插件补丁全部挂载、VLLM_OMNI_MARS_* env 生效）。
+- **一键契约 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（vllm+vllm_omni
+  导入 + `vllm_omni.platform_plugins` entry-point 注册核验 + 插件目标模块 + hcoplib
+  兼容 + CLI）；真机终验 ALL PASS；镜像至 v0.30.0-dev 线。bring-up 坑：0.30 线无
+  `vllm_omni.models`/`vllm_omni.patches` 模块（模型/补丁面在插件包与 entry-point
+  承载）——探针改 entry-point + 目标模块核验。
 - **生成循环 e2e**：dummy e2e 通过（OMNI030_E2E_OK；脚手架 omni-e2e/）。
 - **模型覆盖**（v0.32.0，82 模型族）：已覆盖 5（qwen3_omni/qwen3_tts/wan2_2/minimax_h3/joy_image）、
   部分 59、未覆盖 18；0.30 比 0.32 少 11 族。
