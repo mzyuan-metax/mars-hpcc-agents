@@ -74,6 +74,16 @@ cd python && pip install .        # 或 python -m build 出 wheel
 - 并发重导入处置口径：远端孤儿新提交为基线重放交付物（不硬并历史）。
 - 四态：门禁接线面 1/1=100%；kernel e2e ⏳ 待包构建。
 
+## 性能优化波次（2026-12-26 轮 #6 首版闭环）
+
+- **mars/PERF.md 台账首版**：设备注册解阻（tvm_ffi 旧 core.so 遮蔽 hpcc 映射 →
+  覆写 0.27 新 core.so → `tvm.device("hpcc")` exist=True/1024）+ pytest 子集门禁
+  （arch + launch 13 + codegen 3 过；wmma bf16 前 13 过、后续挂起留档不硬修）+
+  wheel 构建链（四依赖 wheel 中转账户）。微基准时延待 0.27 API 适配（te.create_schedule
+  移除；规范路径 s_tir/tirx）。
+- **tvm_ffi 遮蔽坑入档**：venv 内旧 apache-tvm-ffi 的 device.pxi 无 hpcc 映射 →
+  Unknown device 假象；修复 = 装匹配代际 tvm_ffi 或覆写 core.so。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
