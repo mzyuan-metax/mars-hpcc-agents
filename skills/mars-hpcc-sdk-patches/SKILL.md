@@ -99,11 +99,22 @@ CPU 密集编译限核降优先级（`mars-hpcc-offline-build` 同口径）。
 - **echo 内变量须 `${}` 包裹**：变量后紧跟全角标点（如 `（`）时 `$var` 会被多字节字节
   吞进变量名致展开为空（preflight 首版 `[OK] SDK 在位（$SDK_DIR）` 误判 MISS 的根因）。
 
+## 已验证基建（探针 + 版本切割，2026-12-25）
+
+- **5 探针全建 + 真机取证**（`probes/`，GAPS 映射）：
+  - `probe-visibility-propagation`（#8）：host-only 最小复现**不触发**→定界收窄（真实触发待 CUDA 路径）；
+  - `probe-int128-expr-matrix`（#7）：孤立 int128 全格**不触发**→定界收窄（需库头实例化链）；
+  - `probe-asm-constraint-matrix`（#6）：**确认+扩展**（仅 `r` 识别，l/h/f/d 全拒）；
+  - `probe-tuple-assignment-wall`（#9）：最小 tuple 操作**不触发**→定界收窄（需复杂实例化链）；
+  - `probe-bf16-tlsum`（#2）：**缺口复现**（bf16 败于 MLIR→LLIR / fp16 正常 / fp32 累加规避有效）——可作回归门禁。
+  - **元发现**：#7/#8/#9 缺口均**上下文依赖**（非原语级不支持）——最小复现不触发，回归门禁须用实际库上下文。
+- **首个 SDK 版本切割完成**：`sdk-3.10.2.6` 分支 + 同名 tag + Release（GitHub+Gitee 双仓，`.run` + `.sha256` 附件）；
+  5 补丁族 README 回填验证记录（切割前置满足）；`.run` 安装/卸载闭环真机实证。
+
 ## 待验证 / 已知缺口
 
-- [ ] 计划探针 5 项待建（visibility 传播/int128 表达式矩阵/asm 约束矩阵/bf16 tl.sum/tuple
-  赋值墙——见 `probes/README.md` 表）：验证条件 = 探针脚本化入库 + 真卡取证；
-- [ ] 首个 SDK 版本分支切割（`sdk-<版本>` + tag + Release）待补丁族验证状态盘点后执行；
+- [ ] #7/#8/#9 缺口根因深挖（最小复现不触发→需原项目实际失败 TU 最小化：cuml W-C1 / cugraph W-GV-W-SORTZIP / cudf P86 CUDA 路径）；
 - [ ] hcFaiss 厂商独立发布包与 faiss-mars 适配版的消费侧选型口径待与厂商渠道对齐；
 - [ ] preflight「变量拼接路径访问测试恒失败」异常的确切根因（共享真机环境级：疑似监控/
-  沙箱层对 stat/access 的拦截）——已用 find 自遍历规避；如需根因须 deeper 主机侧排查。
+  沙箱层对 stat/access 的拦截）——已用 find 自遍历规避；如需根因须 deeper 主机侧排查；
+- [ ] 指令层定界（独立工作项）：htcore 目标有效内联汇编指令集 + 约束组合（GAPS #6 指令轴，非约束轴）。
