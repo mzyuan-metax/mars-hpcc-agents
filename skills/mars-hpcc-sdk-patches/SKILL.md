@@ -118,7 +118,11 @@ CPU 密集编译限核降优先级（`mars-hpcc-offline-build` 同口径）。
 ## 待验证 / 已知缺口
 
 - [ ] #7/#8/#9 缺口根因深挖（最小复现不触发→需原项目实际失败 TU 最小化：cuml W-C1 / cugraph W-GV-W-SORTZIP / cudf P86 CUDA 路径）；
-- [ ] hcFaiss 厂商独立发布包与 faiss-mars 适配版的消费侧选型口径待与厂商渠道对齐；
+- [x] ~~hcFaiss 选型口径~~（**已解决 2026-12-25**：厂商 GPU 包 `hpcc-hcfaiss-1.10.0` 真机验证
+  GPU 4/6 PASS——Flat/IVFFlat/IVFPQ/IVFSQ 与 CPU 逐位一致，HNSW/独立 SQ 无 GPU clone；
+  选型口径落 faiss-mars COVERAGE §3.1.1 + GAPS #13）；
 - [ ] preflight「变量拼接路径访问测试恒失败」异常的确切根因（共享真机环境级：疑似监控/
   沙箱层对 stat/access 的拦截）——已用 find 自遍历规避；如需根因须 deeper 主机侧排查；
-- [ ] 指令层定界（独立工作项）：htcore 目标有效内联汇编指令集 + 约束组合（GAPS #6 指令轴，非约束轴）。
+- [ ] 指令层定界（独立工作项，**稍后启动**）：htcore 目标有效内联汇编指令集 + 约束组合
+  （GAPS #6 指令轴）；**处置方向已登记** = PTX→ROCm C++ 移植替代
+  （`recipes/ptx-rocm-cxx-substitution.md`，用户确立 2026-12-25）。
