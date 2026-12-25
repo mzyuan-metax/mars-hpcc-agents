@@ -776,6 +776,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     对策：发布流程开始处重新加载 `mars-hpcc-github`；发布后必跑
     `bash $S/scripts/audit.sh --desc <repo>`（远端描述回读门禁，X 系型号/厂商标识/模板核验）。
 18. **Gitee SSH 推送受本机 ssh 系统配置损坏影响**（2026-12-24 实测）：本机 `/etc/ssh/ssh_config.d/` 存在损坏配置时，git 对 Gitee 的 SSH 操作报「Bad owner or permissions on /etc/ssh/ssh_config.d/...」→ 用 `GIT_SSH_COMMAND="ssh -F /dev/null"` 前缀执行 git push/ls-remote（与 §9.5 ssh/scp/rsync `-F /dev/null` 同口径，补 git 场景；§12.2 gitee remote 即 SSH）。另 **Gitee API token 与 git 凭据可能不同源**：credential store 里的 gitee 条目可能是 git 口令而非 API 个人令牌——API 401 时勿反复重试，标记待用户补充令牌。
+19. **Gitee 删 tag 连带删除关联 Release**（2026-12-25 实测）：`git push gitee :refs/tags/<tag>` 删 tag 后，Gitee 自动删除该 tag 关联的 Release（列表静默少一条）→ 超配额仓 tag 强推被拒时的「删+重推」处置必须**随后按 GitHub 同标题/正文重建 Release**（target_commitish=新 tag SHA），并核对 release 总数。
+20. **Gitee 仓超免费配额时 tag 强推被拒、delete+新建可过**（2026-12-25 实测）：仓体积超免费配额（如 1024MB）时，tag 的 force update（`+ old...new`）被拒「Repo size exceeds quota」，但删除后重推（`* [new tag]`）与分支强推可通过——配额膨胀主因是多次重写式发布的不可达对象累积，治本须网页端仓库 GC（Settings → Git GC）释放；处置后仍随时可能再拒，重写式发布前先看仓体积余量。
 
 ## 10. 存量仓库整改（可选，高风险操作）
 
@@ -891,6 +893,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范
   实测见 `references/gitee-release-api.md`）；创建 form 必填 `target_commitish`
   （tag 对应 commit SHA）；附件上传为 multipart（`file` 字段），下载 302 重定向须跟随。
 - **强制推送**：`--force` 仅用于重写式发布，前置检查同 §9.13（forks=0、并发修改核对）。
+  仓超免费配额时 Gitee tag 强推会被拒（delete+重推可过，但**删 tag 连带删 Release，须重建**——§9.19/§9.20）。
 - **审计门禁**：`*-mars` 移植仓推送前必过 audit.sh；`mars-hpcc-agents` 资产库例外
   （含 gpu-specs / mars-metax-* 有意内容，入库门禁为 sync-sanitize.sh）。
 
