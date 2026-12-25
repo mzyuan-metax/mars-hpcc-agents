@@ -83,9 +83,9 @@ General-purpose deep learning frameworks.
 | [torchcodec-mars](https://github.com/mzyuan-metax/torchcodec-mars) | 0.6.0 | Video and audio decoding bindings |
 | [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | 2.15.0 | Core PyTorch framework port<br>Supported versions: 2.15.0, 2.13.1, 2.13.0, 2.10.0, 2.8.0, 2.6.0, 2.4.0, 2.0.0 |
 
-### 3.5 Attention & Transformer Kernels
+### 3.5 Attention & Sequence Models
 
-Attention kernels, sequence models, and Transformer/MoE building blocks.
+Attention algorithms, linear and sparse attention, and sequence models.
 
 | Framework | Version | Introduction |
 |---|---|---|
@@ -94,38 +94,37 @@ Attention kernels, sequence models, and Transformer/MoE building blocks.
 | [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | 2.0.0 | Mixture-of-blocks attention for long contexts |
 | [spargeattn-mars](https://github.com/mzyuan-metax/spargeattn-mars) | 2.0.1 | Block-sparse quantized attention |
 | [sageattention-mars](https://github.com/mzyuan-metax/sageattention-mars) | 2.0.1 | Quantized attention kernels |
+| [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | 0.0.22 | Transformer operator library (CPU-native build) |
 | [flash-attn-4-mars](https://github.com/mzyuan-metax/flash-attn-4-mars) | 0.2.0 | Standalone FlashAttention-4 kernel implementation with built-in codegen<br>Supported versions: 0.2.0, 0.1.0 |
 | [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | 3.1.0 | FlashAttention-3 public API with native HCFLASH kernel binding<br>Supported versions: 3.1.0, 3.0.0 |
 | [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | 2.6.3 | Fast exact attention with 4 independently packaged sub-libraries |
 | [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 0.5.0 | Linear attention (FLA) Python + Triton kernels |
-| [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | 2.22 | Transformer Engine Python API compatibility layer |
 | [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | 1.0.1 | Sparse paged GQA attention with split-K selection |
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | 1.0 | Hierarchical sequential transduction attention for generative recommendation |
 | [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | 2.2.4 | Selective scan state-space model kernels |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | 1.0.0 | Block-sparse prefill attention via hcTriton |
 | [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | 0.0.1 | KDA fused recurrent attention operator |
 | [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 1.7.0 | Causal depthwise 1D convolution (CUDA extension via cu-bridge) |
-| [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | 1.1.0 | Expert-parallel communication for MoE inference<br>Supported versions: 1.1.0, 1.0.0 |
-| [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | 0.2.6 | LLM inference kernel library |
 
-### 3.6 Quantization, Kernels & Operator Libraries
+### 3.6 Operator & Kernel Libraries
 
-Quantization, fast transforms, and GPU operator libraries.
+General GPU operators, quantization, fusion, and communication libraries.
 
 | Framework | Version | Introduction |
 |---|---|---|
-| [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | 0.0.22 | Transformer operator library (CPU-native build) |
 | [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 2.1.0 | Sparse convolution with PyTorch-primitive backend |
-| [faiss-mars](https://github.com/mzyuan-metax/faiss-mars) | 1.16.1 | Similarity search and dense vector clustering |
 | [cupy-mars](https://github.com/mzyuan-metax/cupy-mars) | 14.3.0 | GPU-accelerated NumPy/SciPy array computing<br>Supported versions: 14.3.0, 12.0.0 |
 | [deepjit-mars](https://github.com/mzyuan-metax/deepjit-mars) | 0.1.9 | JIT kernel compilation with tuned BF16 GEMM path<br>Supported versions: 0.1.9, 0.1.8, 0.1.7, 0.1.6, 0.1.5, 0.1.4, 0.1.3, 0.1.2, 0.1.1, 0.1.0 |
 | [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | 0.5.1 | FP8/BF16 GEMM and MQA scoring kernels<br>Supported versions: 0.5.1, 0.5.0 |
+| [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | 2.22 | Transformer Engine Python API compatibility layer |
 | [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | 0.45.2 | k-bit quantization, LLM.int8, NF4 / FP4 data types |
 | [fast-hadamard-transform-mars](https://github.com/mzyuan-metax/fast-hadamard-transform-mars) | 1.1.0 | Fast Hadamard transform CUDA extension |
+| [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | 1.1.0 | Expert-parallel communication for MoE inference<br>Supported versions: 1.1.0, 1.0.0 |
 | [cv-cuda-mars](https://github.com/mzyuan-metax/cv-cuda-mars) | 0.7.0-beta | GPU-accelerated computer vision operator library |
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | 1.3.0 | Tensor library with dual-macro vendor shim |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 0.4.17 | Precompiled inference operator library for serving stacks |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | 0.1 | Fused optimizer and normalization extensions |
+| [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | 0.2.6 | LLM inference kernel library |
 
 ### 3.7 Compilers, Runtimes & Memory
 
@@ -159,6 +158,7 @@ GPU-accelerated scientific computing and data analytics.
 
 | Framework | Version | Introduction |
 |---|---|---|
+| [faiss-mars](https://github.com/mzyuan-metax/faiss-mars) | 1.16.1 | Similarity search and dense vector clustering |
 | [cudf-mars](https://github.com/mzyuan-metax/cudf-mars) | 26.12.00 | cuDF on Mars HTHPCC Platform |
 | [cugraph-mars](https://github.com/mzyuan-metax/cugraph-mars) | 26.12.00 | GPU-accelerated graph analytics |
 | [cuml-mars](https://github.com/mzyuan-metax/cuml-mars) | 26.12.00 | GPU-accelerated machine learning |
