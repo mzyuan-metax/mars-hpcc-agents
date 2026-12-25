@@ -84,10 +84,16 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-torch` + `mars-hpcc-offline-build` | pytorch-mars 2.14 线六坑反哺：① torch 坑详表新增 B16 kineto gitlink 世代对齐（字段级降级 + KINETO_DEFINITIONS 传播 + GRAPH_TRACE 引用移除 + 嵌套依赖按 pin 物化）/B17 CUtensorMap/TMA 门控/B18 c10::array_of 跨版本缺口/C12 三方合并括号与宏伪影/T9 nccl2 新后端 hccl 版本缺口（nm 实符号定 API 面）；SKILL.md top 摘要扩至 top-21 + S1.3 三方合并增「合并后核验三件」（括号配平/版本脚本/较新版本 API 扫描）；② offline-build AGENTS.md 新增 §7.3 平台级通用五项（gitlink 与嵌套依赖物化纪律 + configure 残留骨架 wheel/hcpti CUPTI ~11.6 世代/hccl 版本头虚高 nm 实证/cmake wrapper 吞退出码/宿主 g++ include 子目录）；另恢复工作树被回滚的 5 技能「待验证队列」条目（flash-moba/block-sparse/sparge/xformers/sage/torchvision/cupy/torchcodec/torchaudio/flash-mla 批次资产，以已提交 HEAD 为准） | pytorch-mars 2.14 线真机实测（2026-12-25：功能 27/27 + 分布式 5/5 + CA-1 冒烟 14/14 + wheel 自检全过；六坑记录在 2.14 分支 KNOWN-ISSUES A.10/A.11、B.10–B.13）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ② | `mars-hpcc-dev-frameworks` + `mars-hpcc-dev-cpp` + `mars-hpcc-dev-libraries` + `mars-hpcc-dev-overview` + `mars-hpcc-gpu-specs` | **平台缺口批量登记（用户清单 × 队列去重核对）**：dev-frameworks +1（bf16 tile `tl.sum` lowering 缺口，MLIR→LLIR `unrealized_conversion_cast i16→bf16`）+1 指针（shfl.sync 主登记在 dev-cpp）；dev-cpp +2（htcc `__int128` 表达式不支持，跨项目 2/2=cuml+cudf / htcc visibility 传播缺陷，跨项目 2/2=cudf P86+cuml W-C5）+ asm 约束条目强化（htcc 内联汇编约束面仅 32 位整型、无 `l` 约束，AutoDock mov.b64 先例并入，计数 3）；dev-libraries +3（hcThrust↔cuda::std::tuple 代际二体性墙 87 TU / hcCUB TransformReduce 代际缺口+等价手术包 / hcFaiss 真机 SDK 发行渠道待确认）；dev-overview +1（cuFile/GDS 全栈缺失决定性死路）；gpu-specs +1（FP8/FP4 硬件执行单元缺失诚实门控） | 用户平台缺口清单 + 既有项目取证（flash-prefill/cuml/cudf/cugraph/rapidsmpf/TE/deep-gemm/AutoDock 已入库证据） | 待脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
 > 此表汇总跨项目候选与全局缺口；项目会话启动时读取相关条目纳入计划，收尾写回结论并勾选。
+
+| 技能 | 待验证 / 已知缺口 | 来源项目 | 状态 |
+|---|---|---|---|
+| 平台技能×5（2026-12-25 批次） | +8 条目：bf16 tl.sum / shfl.sync 指针 / __int128 表达式 / visibility 传播 / asm 约束面强化 / tuple 代际墙 / TransformReduce 代际缺口 / hcFaiss SDK 渠道 / cuFile-GDS 死路 / FP8-FP4 硬件门控（详见各技能缺口节与本文件上方批次行） | 用户清单 + 项目取证 | ⏳ 待真机验证/渠道确认 |
 
 | 技能 | 待验证 / 已知缺口 | 来源项目 | 状态 |
 |---|---|---|---|

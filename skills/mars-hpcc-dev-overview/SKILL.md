@@ -162,5 +162,6 @@ Mars 的 GPU 软件栈名为 **HTHPCC**（HPC-Tools on High Performance Computin
 
 ## 待验证 / 已知缺口
 
+- [ ] cuFile/GDS 全栈缺失（决定性死路定界，真机七项核查）：/opt/hpcc 无 libcufile / cufile.h / ldconfig 条目 / gdscheck-gdsio、无 nvidia-fs 内核模块、无 /dev/nvidia-fs、`find /opt/hpcc -iname "*cufile*"` 全树零命中；hc_runtime 181 API 无存储/GDS 面；GDS 依赖厂商专有内核模块=不可移植面；影响面=GDS 存储直读类全部死路（cudf/kvikio GDS 路径、mooncake NVMe-oF、lmcache GDS 后端、rapidsmpf 磁盘 shuffle 路线 A）；规避=kvikio CompatMode POSIX/本地 IO 路径（`CUDF_KVIKIO_REMOTE_IO=OFF` / cuFile 编译开关关闭）；来源：rapidsmpf-survey-work 真机核查（2026-12-24）
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
