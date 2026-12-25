@@ -244,6 +244,14 @@ VMM 构建 tbo SIGABRT(勿以 build-cmake-vmm 门禁)/单卡 pin 枚举为 HPCC0
       上游内容不动,人工定性放行;htcore 架构编号在 AGENTS.md/源码可保留)
 - [ ] 内网 IP/运维信息零出现( mars/docs 历史曾含真机 IP,2026-12-21 已整改为占位符)
 
+## 性能优化波次（2026-12-26 轮 #12 闭环 CPU 面）
+
+- **mars/PERF.md 在位**：CPU 面 llama-bench 基线（Qwen3.5-2B IQ4_NL）：pp512
+  **1030.51 t/s** / tg128 **81.68 t/s**（带宽自洽 ~91 GB/s）；CUDA_VISIBLE_DEVICES
+  置空口径 + backend 列标签 quirk 入档（无设备时仍标 HPCC，以日志头设备实证为准）；
+  GPU 面待驱动态恢复 `-ngl 99` 补录。
+- 长任务 detach 口径入档：llama-bench 前台 ssh 断连即死——nohup setsid + 日志落盘。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
