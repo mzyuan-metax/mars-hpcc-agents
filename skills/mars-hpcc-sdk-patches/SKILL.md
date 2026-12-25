@@ -1,0 +1,83 @@
+---
+name: mars-hpcc-sdk-patches
+description: 维护 mars-hpcc-sdk-patches 仓库（Mars HTHPCC SDK 边界修复与补丁库）：GPU driver/SDK 不支持时的模块支持补丁开发——缺口三分类（头文件级可修/自研源码线可修/死路诚实门控）、main 开发线 + sdk-<版本> 分支/tag/Release 版本模型、补丁族组织规范（幂等 marker）、探针协议（缺口消失自动告警转支持）、GAPS.md 台账与平台技能缺口队列互链、厂商平台级更新后的重定界纪律。触发词：SDK 补丁仓、sdk-patches、边界修复、平台补丁维护、缺口台账、TransformReduce 手术、iota-diff、mars-compat、visibility preset、int128 规避、FP8 门控配方、探针定界。
+---
+
+# mars-hpcc-sdk-patches —— SDK 边界修复与补丁库维护
+
+> 维护 `mzyuan-metax/mars-hpcc-sdk-patches`——SDK 无源码可迭代前提下的**边界修复资产仓**：
+> 当 GPU 的 driver/SDK 不支持某能力时，以补丁（头文件覆盖 / staged 模板库补丁 / 构建侧门控）
+> 开发模块支持，并以探针沉淀黑盒定界证据。
+
+## 定位与适用面（先读）
+
+**何时用本技能**：移植/开发中遇到 SDK 组件能力缺口（htcc 编译器 / hcThrust / hcCUB /
+hcTriton / hc_runtime / 驱动行为），需要①找已有补丁/配方、②开发新补丁、③定界新缺口、
+④维护缺口台账时。
+
+**前提（用户约定）**：补丁开发以**厂商平台级更新**为基线——SDK/驱动版本是公共变量，
+补丁结论绑定验证时的 SDK 版本；厂商发布平台级更新（新 SDK）后必须重跑探针套件、
+重新定界，**旧结论不自动外推**。
+
+**与 SDK 的关系**：不改 SDK 二进制、不注入 SDK 安装树——补丁由消费项目构建系统接线
+（include 路径覆盖 / staged 依赖树补丁 / CMake 门控）。
+
+## 仓库与版本模型
+
+| 维度 | 约定 |
+|---|---|
+| 开发线 | `main`——补丁族平铺（`patches/<族名>/`，**目录不带 SDK 版本**）+ 探针 + 配方 |
+| 版本分支 | 验证完成后切 `sdk-<SDK版本>`（如 `sdk-3.10.2.6`）+ 同名 tag + Release；分支冻结（只修 bug 不新增） |
+| Release | 标题 = tag 名；正文 ≤3 句零版本号（`mars-hpcc-github` §2 同等适用） |
+| 台账 | `GAPS.md`——四态口径（支持/不支持含原因/初判不支持/转支持），与平台技能缺口队列互链 |
+
+**版本切割流程**：族内补丁全部真机验证通过（记录入族 README）+ 探针套件在目标 SDK 重跑
+→ 切分支 + tag → Release → 版本分支冻结。
+
+## 缺口三分类（决定动作）
+
+| 类 | 性质 | 动作 | 示例 |
+|---|---|---|---|
+| ① | 头文件级可修（模板库以头文件发行） | 头文件补丁 + 幂等 apply 脚本入 `patches/` | TransformReduce 等价手术、CCCL iota-diff、mars-compat 覆盖头 |
+| ② | 自研源码线可修（triton-mars / llvm-mars 树） | 探针定界 + 修复落源码树，本仓收指针与验证记录 | hcTriton codegen 缺口（shfl.sync/tl.trans/bf16 tl.sum） |
+| ③ | 硬件/内核/发行面 | 诚实定界 + 门控配方入 `recipes/`，不产补丁 | cuFile/GDS 死路、FP8/FP4 硬件缺失 |
+
+## 补丁组织规范
+
+1. 一族一目录 `patches/<族名>/`，必含 `README.md`（目标缺口 / 应用方法 / 验证记录 /
+   来源项目与提交）；
+2. apply 脚本**幂等 + marker 防重入**（`MARS-PATCH-*` 惯例，见 `cccl-iota-diff`）；
+3. 跨版本通用构建侧规避进 `recipes/`（不绑版本）；
+4. 实证闸：未真机验证的猜想不得入 `patches/`，只能进 GAPS.md 待验证区。
+
+## 探针协议（四步）
+
+最小复现（剥离项目依赖）→ 边界定界矩阵（类型×维度×路径×编译选项逐格）→ 真卡取证
+（原始输出落盘 `evidence/`）→ 回归门禁（SDK 升级/补丁应用后复跑；**缺口消失自动告警
+「转支持」**——xfail 跟踪先例 `probes/probe-tltrans-store/`）。
+
+纪律：真机 GPU 测试周期闭环（部署→占用→测试→释放，ht-smi 复核）；禁抢卡；
+CPU 密集编译限核降优先级（`mars-hpcc-offline-build` 同口径）。
+
+## 与平台技能的联动（双向互链）
+
+- **技能 → 仓**：dev-cpp / dev-libraries / dev-frameworks / dev-overview / gpu-specs /
+  offline-build 的「待验证 / 已知缺口」条目登记缺口结论，资产化条目回链本仓补丁族/配方；
+- **仓 → 技能**：GAPS.md 每项标「技能台账」列指向对应技能缺口节；补丁验证/探针结论
+  出来后**双写**（本仓 + 平台技能），按 `mars-hpcc-github` §0.10 反哺纪律执行；
+- 新缺口入册流程：现象/根因假设/定界证据（真机）/影响面/规避 → GAPS.md + 技能缺口节。
+
+## 红线与审计
+
+- 推送前 `mars-hpcc-audit` 全树门禁（禁串子串级 / X 系型号全树零 / README 零 SDK 版本
+  号——`≥` 约束形式豁免 / 零运维信息）；
+- commit / release notes 零版本号；SDK 版本由版本分支/tag/AGENTS.md §1 承载；
+- 架构编号仅限补丁/构建文件（技术口径）；README 中英双版（§1A main 约定）；
+- 双仓提交：GitHub（全量规范 + Projects 回写）+ Gitee 镜像（只代码/tag/Release）。
+
+## 待验证 / 已知缺口
+
+- [ ] 计划探针 5 项待建（visibility 传播/int128 表达式矩阵/asm 约束矩阵/bf16 tl.sum/tuple
+  赋值墙——见 `probes/README.md` 表）：验证条件 = 探针脚本化入库 + 真卡取证；
+- [ ] 首个 SDK 版本分支切割（`sdk-<版本>` + tag + Release）待补丁族验证状态盘点后执行；
+- [ ] hcFaiss 厂商独立发布包与 faiss-mars 适配版的消费侧选型口径待与厂商渠道对齐。
