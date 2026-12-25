@@ -74,6 +74,10 @@ CUDA_VISIBLE_DEVICES（ht-smi 先查空闲）→ `mars/tests/test_fa4_mars.py [-
 
 ## 测试与验证
 
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（GPU1 + flock +
+  hpcc.sh/htcc PATH + 仓库结构自检 + 测毕 ht-smi 复核；`FA4_SMOKE=1` 冒烟、
+  `FA4_BENCH=1` 追加基准）；真机终验 ALL PASS（47/47，205s）。§5A 命名四态摘要：
+  `mars/reports/api-coverage.md`（4/5=80%）+ `ops-coverage.md`（11/17=64.7%）。
 - **test_fa4_mars.py 47/47 PASS**（真卡）：fp16/bf16 × D64/D128 × causal/非 causal ×
   S 尾块（100/192）× LSE × sliding window × softcap（15/30/50）× GQA × 交叉注意力 ×
   qkvpacked × varlen × combine（3 splits）× 7 项门禁 + deterministic。精度：fp16
