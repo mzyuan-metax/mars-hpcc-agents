@@ -83,6 +83,14 @@ pybind11 v2.6.2、abseil 20211102.0。
 cu-bridge 编译面随 SDK 升级复核；契约面（HPCC 名注册/导出符号）为自有 API，
 跨 SDK 稳定；换 SDK 重跑 EP 注册 + 推理验证。
 
+## 性能优化波次（2026-12-26 轮 #13 闭环 CPU EP 面）
+
+- **mars/PERF.md 在位**（push-tree 克隆提交）：CPU EP 面基线 test_add session
+  7.4 ms / run 6.4 µs、test_add_dyn 8.5 / 5.1 µs（venv-ort，ort 1.12.0）。
+- **bf16/fp16 MatMul CPU EP NOT_IMPLEMENTED 口径入档**（ORT 1.12 实测）——混合精度
+  matmul 面必须走 HPCC EP 或消费方软件 GEMM 路径；HPCC EP 面待驱动态恢复补录。
+- 复现：`source ort-port/env.sh && python mars/benchmarks/mars_perf.py`。
+
 ## 待验证 / 已知缺口
 
 - [x] **功能测试闭环（2026-12-25）**：runner 六步 61/61 ALL PASS；契约面
