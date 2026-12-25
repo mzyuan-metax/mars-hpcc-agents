@@ -8,8 +8,9 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 > 维护 `mzyuan-metax/cuda-samples-mars`——NVIDIA cuda-samples 官方示例集适配到
 > Mars HTHPCC（htcc + cu-bridge CUDA 兼容层 + Mars GPU）：对全部示例逐 case 执行编译与
 > 真机运行测试，在各分支 README 记录覆盖率与不支持清单。
-> **8 分支 = 4 上游版本（11.6 / 12.8 / 13.2 / main）× 官方原样 / 适配两态**；
-> 原样分支上游源码零修改（仅 README/AGENTS 重写为覆盖率报告），作基线对照。
+> **10 分支 = 5 上游版本线（11.6 / 12.8 / v12.9 / 13.2 / main）× 源码原样 / 适配两态**；
+> 源码分支上游零修改（仅新增规范文档/mars 目录），作基线对照；适配分支承载最小侵入修复。
+> main 为最新线：中英双版 README + 全版本矩阵（新版本在前）。
 
 ## 仓库与发布约定
 
@@ -18,7 +19,7 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 | 仓库 | mzyuan-metax/cuda-samples-mars |
 | 上游 | NVIDIA/cuda-samples（BSD 3-Clause） |
 | Mars 版本标识 | `cuda-samples-main-hpcc3.10.2.6` |
-| tag/分支 | 每版本两分支：`<ver>`（官方原样）与 `<ver>-mars`（适配修复）；tag 同名（11.6 / 12.8 / 13.2 / main 及各 -mars）；main 为上游 master 原样 + 全分支覆盖率汇总 |
+| tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；tag 同名（11.6/12.8/v12.9/13.2/main 及各 -mars，共 10）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
 | 发布 | 每版本 tag + GitHub Release 各一（8 tag / 8 Release 在位） |
 
 ## 依赖关系
@@ -87,6 +88,10 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-25：新规范全分支落地 + 双分支模型补全（v12.9 源码版 + v12.9-mars 适配版，
+  共 10 分支/10 tag/10 Release）：十节 README（禁 SDK 版本号）、mars/ 目录、四态报告
+  （转支持=官方基线不可建/跑而适配后通过）、AGENTS 审计 ledger、main 中英双版+全版本矩阵；
+  Gitee 镜像受免费配额 1024MB 限制待用户决策（仓 1183MB）。
 - 2026-12-24：v12.9 版本线接入（新约定 §1A 单分支模型首版）：分支 `v12.9` =
   上游 tag 基线孤儿导入 + 适配增量提交（不再建伴生 -mars 分支）；编译 136/188、
   运行 120/188（四态：支持 119 / 转支持 1 / 不支持 68）；Gitee 镜像同步；
