@@ -26,7 +26,7 @@
 | Release 列表 | `/repos/{o}/{r}/releases` | query：page/per_page | 200 ✅ |
 | 最新 Release | `/repos/{o}/{r}/releases/latest` | — | 规格存在 |
 | 按 tag 查 | `/repos/{o}/{r}/releases/tags/{tag}` | — | 规格存在 |
-| 更新 Release | `/repos/{o}/{r}/releases/{id}` | form：tag_name/name/body/prerelease | 规格存在 |
+| 更新 Release | `/repos/{o}/{r}/releases/{id}` | form：tag_name/name/body/prerelease（**body 必填**，缺则 400「body is missing」；**tag_name 可改**——分支/tag 改名后改挂、id 不变，2026-12-25 实证） | 200 ✅ |
 | 删除 Release | `/repos/{o}/{r}/releases/{id}` | query token | 204 ✅ |
 | 附件列表 | `/repos/{o}/{r}/releases/{rid}/attach_files` | query：page/per_page/direction | 200 ✅ |
 | **附件上传** | `/repos/{o}/{r}/releases/{rid}/attach_files` | **multipart/form-data**：`file`*（query token） | 201 ✅ |
@@ -35,6 +35,12 @@
 
 响应模型：Release = {id, tag_name, target_commitish, prerelease, name, body, author,
 created_at, assets[]}；AttachFile = {id, name, size, uploader, browser_download_url}。
+
+> **⚠️ 删 tag 连带删 Release（2026-12-25 实证）**：`git push gitee :refs/tags/<tag>` 删 tag 后，
+> Gitee 自动删除该 tag 关联的 Release（列表静默少一条）。因此分支/tag 改名时**必须先 PATCH
+> Release 改挂到新 tag、再删旧 tag**；保留名 tag（如 `main`）因超配额只能删建时，删建后须按
+> GitHub 同标题/正文重建 Release（`target_commitish`=新 tag SHA）。详见 SKILL.md §9.19/§9.20
+> 与 §1A「分支/tag 改名 SOP」。
 
 ## 3. 实测数据（2026-12-23）
 

@@ -260,7 +260,22 @@ Port <Project> to Mars HTHPCC
 | `main`（默认） | 官方仓库 `main` | 上游 main 的移植基线 + **Mars 平台适配优化、性能优化在此分支迭代**（增量提交） | **中英双版**：`README.md`（英文默认，概述上方放中文版链接）+ `README_CN.md`（中文）+ **全版本支持矩阵** |
 | `<上游tag>` 版本分支 | 官方仓库对应 tag | 该上游版本的移植基线 + **Mars 平台适配优化、性能优化均在此分支迭代**（增量提交） | 十节结构、**内容限于该版本**（该版本支持/限制/验证） |
 
-- **版本分支命名**：与上游 tag 字面一致（上游带 `v` 则带 `v`，如 `v1.2.0`）；存量分支不重命名、不回填。
+- **版本分支命名**：默认与上游 tag 字面一致（上游带 `v` 则带 `v`，如 `v1.2.0`）；**同仓存量分支
+  已有命名风格时一致性优先**（存量不带 `v` 则新线也不带 `v`，避免同仓混 style——如
+  cuda-samples-mars 全仓用 `12.9` 而非 `v12.9`，用户决定 2026-12-25）；存量分支不重命名、
+  不回填；项目显式决定优先于本默认。
+- **分支/tag 改名 SOP（2026-12-25 确立，cuda-samples-mars `v12.9`→`12.9` 实证）**：改名涉及
+  分支 + tag + Release + 全树引用，按序执行——
+  ① **树**：同步全部引用（README 版本表 / AGENTS 本分支与审计 ledger / QUICK_START /
+  docs 四件套 / 汇总脚本）；**上游版本语义保留**（只改分支/tag 引用，上游 `v` 不动）；
+  该版本线重建孤儿单提交（§1.1）或增量提交——**commit message 禁版本号**（用语义化描述，
+  如 `docs: normalize version-line branch naming`）；
+  ② **GitHub**：先推新分支 + 新 tag → PATCH Release 改挂 `tag_name`/`name`（id 不变，§9.10）
+  → 再删旧分支/tag；
+  ③ **Gitee**（§9.19/20）：先推新 refs → PATCH Release 改挂（**必须带 `body` 字段**，否则
+  400「body is missing」）→ 再删旧分支/tag（**删 tag 连带删关联 Release**，必须先改挂）；
+  保留名 tag（如 `main`）删建后须重建关联 Release；
+  ④ **核验**：双端 ls-remote 全量比对 + Release 逐条对齐 + AUDIT PASS；Projects 回写 + 技能反哺。
 - **tag 分支不自动移植（2026-12-24 确立）**：官方 tag 分支**不自动移植、不猜测目标**。需要新建
   版本分支而用户未指明目标 tag 时，**必须提醒并询问移植哪个 tag 分支**（可列出上游 tag 候选供
   参考），待用户明确指定后再开始；不得自行挑选或批量移植全部 tag。
@@ -783,7 +798,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     `bash $S/scripts/audit.sh --desc <repo>`（远端描述回读门禁，X 系型号/厂商标识/模板核验）。
 18. **Gitee SSH 推送受本机 ssh 系统配置损坏影响**（2026-12-24 实测）：本机 `/etc/ssh/ssh_config.d/` 存在损坏配置时，git 对 Gitee 的 SSH 操作报「Bad owner or permissions on /etc/ssh/ssh_config.d/...」→ 用 `GIT_SSH_COMMAND="ssh -F /dev/null"` 前缀执行 git push/ls-remote（与 §9.5 ssh/scp/rsync `-F /dev/null` 同口径，补 git 场景；§12.2 gitee remote 即 SSH）。另 **Gitee API token 与 git 凭据可能不同源**：credential store 里的 gitee 条目可能是 git 口令而非 API 个人令牌——API 401 时勿反复重试，标记待用户补充令牌。
 19. **Gitee 删 tag 连带删除关联 Release**（2026-12-25 实测）：`git push gitee :refs/tags/<tag>` 删 tag 后，Gitee 自动删除该 tag 关联的 Release（列表静默少一条）→ 超配额仓 tag 强推被拒时的「删+重推」处置必须**随后按 GitHub 同标题/正文重建 Release**（target_commitish=新 tag SHA），并核对 release 总数。
-20. **Gitee 仓超免费配额时 tag 强推被拒、delete+新建可过**（2026-12-25 实测）：仓体积超免费配额（如 1024MB）时，tag 的 force update（`+ old...new`）被拒「Repo size exceeds quota」，但删除后重推（`* [new tag]`）与分支强推可通过——配额膨胀主因是多次重写式发布的不可达对象累积，治本须网页端仓库 GC（Settings → Git GC）释放；处置后仍随时可能再拒，重写式发布前先看仓体积余量。
+20. **Gitee 仓超免费配额时 tag 强推被拒、delete+新建可过**（2026-12-25 实测）：仓体积超免费配额（如 1024MB）时，tag 的 force update（`+ old...new`）被拒「Repo size exceeds quota」，但删除后重推（`* [new tag]`）与分支强推可通过——配额膨胀主因是多次重写式发布的不可达对象累积，治本须网页端仓库 GC 释放（**入口：仓库 → 管理 → Git GC**，即 `https://gitee.com/<org>/<repo>/settings#git-gc`；push 拒绝信息附 HelpLink）；GC 需网页端手动触发（API 无对应端点），处置后仍随时可能再拒，重写式发布前先看仓体积余量。
 21. **只读 HOME 下 git push 凭据存储锁致命错误**（2026-12-25 实测，DSH 沙箱 home 只读场景）：`credential.helper=store` 默认写 `~/.git-credentials.lock`，home 只读时报 `fatal: unable to get credential storage lock ... Read-only file system` 并中断 push（GitHub 侧有时因凭据已缓存而幸免，Gitee 侧易触发）。规避：`git -c credential.helper= -c credential.helper='store --file=<可写路径>/.cs-creds' push ...`——**先空值清空全局 helper 列表，再指向凭据库的可写副本**（单纯 `-c` 追加不覆盖全局项，仍会先撞只读 store）；推送完成删除临时凭据副本。
 
 ## 10. 存量仓库整改（可选，高风险操作）

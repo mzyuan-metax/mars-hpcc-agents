@@ -37,6 +37,7 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - 离线缺构建/运行依赖（packaging/wheel/einops/PyYAML/numpy）→ 本地下齐带入（torch 不依赖 triton，可省）
 - SDK 的 cu-bridge `gnu` 坏（缺 `gnu_wrapper`）、`bin/nvcc` 不存在 → 自建 `nvcc`/`gnu`→`cucc` 包装器
 - **cmake_mock 暂存的工具包 `CUDA_DIR/bin/nvcc` 是 mock**（`mock_nvcc.py`：仅响应 CMake 探测、真实编译 no-op 且退出码 0——假成功）；make 类构建直用 `CUDA_PATH/bin/nvcc` 时须先替换为真实 cu-bridge 包装器，否则 .o 不生成、链接空产物（cuda-samples 11.6 线实证，2026-12-25）
+- **无 GPU 会话机的伪 HOME 编译验证**（cuda-samples warp64 复验实证，2026-12-25）：会话机装有 SDK（/opt/hpcc + cu-bridge）但**无 GPU 设备节点**时，仍可编译验证（htcc 显式 `-gencode` 不依赖 GPU，仅报「No MarS GPU detected」警告、不影响产物）。做法：① 伪 HOME 落在工作区（`HOME=<workspace>/.localhome`，内含 fa-cudir 包装器 + fa-venv 的 cmake/ninja 软链），令 harness 的 `BASE=~/cs-mars` 等全部落工作区（宿主 home 只读时尤其必要——cucc 写 `$HOME/_nvcc/`、凭据锁 `$HOME/.git-credentials.lock` 都需可写）；② 把拷入的 `CUDA_DIR/bin/nvcc` mock 晋升为真实 cu-bridge 包装器；③ 只跑 build 阶段（run 需真卡）。**仅编译验证，运行证据须来自真卡机**（两者不可混淆宣称）。
 - paramiko `exec_command` 跑长命令/nohup 会超时 → 用 `nohup+setsid` detach + 轮询，或本地后台 watcher
 - 真卡功能测试的参考注意力必须 permute `[B,S,H,D]→[B,H,S,D]`（否则比对是错的）
 - cu-bridge 驱动依赖自身目录定位 `conf.json` → **不要软链 cucc/nvcc 进中转目录**，`CUDA_HOME` 直接指 `$HPCC_PATH/tools/cu-bridge` 本尊（apex-mars 教训）
