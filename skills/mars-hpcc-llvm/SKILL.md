@@ -94,6 +94,13 @@ ninja -C <build> MLIRGPUToHPCCTransforms                         # ③ GPUToHPCC
   builtin.module。
 - 四分支镜像口径：main/3.10.2.6 同提交线；source/triton-3.9 独立克隆 fetch 后镜像 mars/。
 
+## 性能优化波次（2026-12-25 轮 #7 已闭环）
+
+- **mars/PERF.md 台账在位**（工具链时延面）：mlir-opt 启动 **9.70 ms** + 104-op
+  roundtrip **10.07 ms**（启动主导小模块 → 批量走单进程/库内嵌）；方言/pass 时延
+  矩阵待厂商补全 gpu2hpcc pass 后补。
+- 队列位置：#7 已闭环（#6 tvm 执行面 pending wheel/包完整性链在跑）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

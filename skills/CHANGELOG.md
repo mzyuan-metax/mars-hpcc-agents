@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-25 | ① | `mars-hpcc-llvm` | 性能优化波次 #7：llvm-mars PERF.md（mlir-opt 启动 9.70 ms / 104-op roundtrip 10.07 ms；启动主导结论 + 批量单进程口径）+ 技能反哺 | 真机 mars_llvm mlir-opt 实跑（2026-12-25，main 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-triton-server` | 性能优化波次 #5：triton-inference-server-mars PERF.md（服务层 median 0.169 ms / p95 0.287 ms / C=4 2437.6 rps；编排开销亚毫秒定界）+ --allow-http 布尔值坑入档 + 技能反哺 | 真机服务探针实跑（2026-12-25，main 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-triton` | 性能优化波次 #3：triton-mars PERF.md 台账（冷编译 0.29–1.18 s/kernel + 稳态 0.0317/0.0210 ms + matmul 定位：triton 朴素 27.5 vs torch 196.7 TFLOPS → 融合内核定位）+ 技能反哺 | 真机 GPU1 mars_perf 实跑（2026-12-25，triton-mars 79c125c 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-diffsynth` | 性能优化波次 #2：DiffSynth-Studio-mars PERF.md 台账（roofline 复跑 224.1/135.7/87.6 TFLOPS + 1406 GB/s；管线步时 175 ms/1.5 s；FA2≡SDPA 位一致、FA3 非确定定界；多卡 1.55x/1.43x；生产路径=SDPA/FA2）+ 技能反哺 | 真机 GPU1 perf_micro 实跑（2026-12-25，DiffSynth main 已推） | 已脱敏同步 |
