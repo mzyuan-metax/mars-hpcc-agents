@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-deep-ep
-description: 维护 deep-ep-mars 仓库（DeepEP 1.0.0 MoE 专家并行通信库 → Mars HTHPCC）：设备侧 IPC 队列在本硬件实证死锁（运行时语义约束）→ 交付 torch.distributed/HCCL 编排式等价实现（all_to_all_single uint8 payload）、布局契约对齐上游 intranode、wheel 包名保持 deep_ep。触发词：deep-ep-mars 维护、DeepEP Mars、dispatch combine 移植、MoE 专家并行通信、HCCL 编排式实现。
+description: 维护 deep-ep-mars 仓库（DeepEP 1.0.0 MoE 专家并行通信库 → Mars HTHPCC）：设备侧 IPC 队列在本硬件实证死锁（运行时语义约束）→ 交付 torch.distributed/HCCL 编排式等价实现（all_to_all_single uint8 payload）、布局契约对齐上游 intranode、wheel 包名保持 deep_ep、功能测试闭环（run_all.sh 分支自适应 runner + 四态清单 + 双卡门禁口径）。触发词：deep-ep-mars 维护、DeepEP Mars、dispatch combine 移植、MoE 专家并行通信、HCCL 编排式实现。
 ---
 
 # mars-hpcc-deep-ep —— deep-ep-mars 仓库维护
@@ -58,7 +58,23 @@ Python 包为主 + 设备内核（get_dispatch_layout 路径）经 cu-bridge 链
 
 ## 测试与验证
 
-- 设备内核（布局计算）+ 编排式 dispatch/combine 全链验证；真机数据见工作树 AGENTS.md §6。
+功能测试闭环（2026-12-25，§5A 五类覆盖，本项目涉及**算子 + 函数 API** 两类）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（GPU1 + flock + HPCC_PATH 自动
+  export + 仓库结构自检；**分支自适应**：v1.1 套件按模块存在性运行，1.0.0 树
+  对应套件 SKIP 注明；`--with-dual` 追加双卡 intranode 门禁）。
+- **GPU-free 套件**（两分支树可跑）：API 契约（set_num_sms 偶数断言 /
+  dispatch+combine config / RDMA fail-fast 守卫 / size hint 纯计算）+
+  transport registry + fingerprint + timeout diag + gloo 双进程集成——全 PASS。
+- **单卡冒烟**（GPU1）：Buffer/IPC 句柄/布局内核 vs 纯 torch 参考/异步路径——全 PASS。
+- **双卡 intranode 门禁**：16/16 组合（bf16/fp32 × top-k × async/sync ×
+  event/无；往返恒等式 calc_diff < 5e-6、加权归约 < 1e-6）——12-20（v1.0 树）/
+  12-22（v1.1 树）各一轮；单卡窗口下 runner 默认 SKIP 注明（诚实口径）。
+- **四态清单**：算子 3/6=50.0%、函数 API 17/22=77.3%（1.0.0 口径 13/18=72.2%；
+  ❌ 均为 NVSHMEM/RDMA 谱系 + FP8/FP4 硬件门控，非移植缺陷）；摘要
+  `mars/reports/`、逐项 `mars/docs/`。
+- **验证轨道**：厂商预编译 wheel 不可得（三查均无）→ 移植产物 vs 纯 torch
+  参考（厂商 oracle 轨不可用，如实标注）。
 - 测试记录入 mars-hpcc-ops 仓库。
 
 ## SDK 兼容
@@ -68,5 +84,14 @@ htcore 架构（X201=htcore1000 / X203=htcore1500），编译目标 `-offload-ar
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] **功能测试闭环（2026-12-25）**：runner 分支自适应范式（v1.1 套件按模块
+  存在性运行 + 1.0.0 树 SKIP 注明）+ 四态清单 + GPU-free/单卡全 PASS；双卡门禁
+  单卡窗口 SKIP 的诚实口径确立。
+- [x] **指纹测试 GPU pin 交互（KI-DEEP-EP-05）**：单卡 pin 下 device_count=1 <
+  world_size=2 触发多节点快速路径误判——测试块 device_count patch 隔离（已修复）。
+- [ ] 双卡 intranode 门禁复跑：待双卡空闲窗口（`run_all.sh --with-dual`）；
+  GPU0 外部负载期间不可得。
+- [ ] **跨项目晋升候选（计数观察）**：「runner 分支自适应（按模块存在性运行
+  套件 + SKIP 注明）」范式——flagtree/cupy 等多版本线仓可复用；≥2 项目复现后
+  晋升 mars-hpcc-github §5A runner 规范附则。
+- [ ] 1.0.0 分支 README/AGENTS v2 口径回填决策（当前 §10 存量不回填）。

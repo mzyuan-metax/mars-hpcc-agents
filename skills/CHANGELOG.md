@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-25 | ① | `mars-hpcc-deep-ep` | 功能测试闭环入库：runner 分支自适应范式（v1.1 套件按模块存在性运行 + 1.0.0 树 SKIP 注明 + --with-dual 双卡门禁入口）；四态算子 3/6=50%、API 17/22=77.3%（❌ 均 NVSHMEM/RDMA+FP8/FP4 平台缺口）；KI-DEEP-EP-05 指纹测试 GPU pin 交互修复；双卡门禁单卡窗口 SKIP 诚实口径 | deep-ep-mars 真机 GPU1 runner 实跑（2026-12-25，main/1.1.0 3591b44、1.0.0 6da916c） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-cv-cuda` | 功能测试闭环入库：runner 六步 ALL PASS（api 233/92/53 + ops_numeric 16 组 + warp 32-lane + 套件 469/472 白名单 3/3 + cross_vendor 37 parity 闭环）；契约钉死探针记录（convertto 饱和语义/cvtcolor BT.601/resize floor 语义等）；KI-CVCUDA-02 rotate 非零角度新登记（⏳）；分支名口径修正（0.7.0-beta 无 v） | cv-cuda-mars 真机 GPU1 runner 实跑（2026-12-25，/tmp/cvcuda-tests-20261225-043851） | 已脱敏同步 |
 | 2026-12-24 | ③ | `mars-hpcc-github` | 建立全生命周期与 `mars/` 目录规范（§0B/§6A 17 条）：会话门禁+平台技能底座、分支拓扑、README 十节、五类覆盖四态与「初判不支持→转支持」、回归门禁、PERF/benchmarks、docs 四件套、ENV、samples、三类反哺与受控 RSI | 规范迭代（用户约定 + 本会话实践校验） | 已脱敏同步 |
 | 2026-12-24 | ①② | 其他本地技能（bitsandbytes/causal-conv1d/dev-overview/fast-hadamard/flash-kda/flash-prefill 等） | 本地既有迭代随本次 `sync-sanitize.sh` 一并同步入库（脱敏门禁通过，敏感串替换 15 处） | 各项目真卡/实测（见各技能正文） | 已脱敏同步 |
