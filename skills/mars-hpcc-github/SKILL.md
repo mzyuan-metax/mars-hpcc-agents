@@ -154,6 +154,12 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
       使多项目迭代持续驱动**全部 68 个 `mars-hpcc-*` 技能**能力提升，而非仅用户点名的技能。
     - **追踪落点**：所有技能更新在 `mars-hpcc-agents` 资产库登记（见该库 AGENTS.md
       「技能更新追踪迭代」），与项目 `PORT-HISTORY.md`「反哺去向」互链。
+    - **SDK 补丁触发条款（2026-12-25 确立）**：移植或测试中遇到 **SDK/驱动缺少平台级
+      功能实现**时，不得只留「已知限制」——转入补丁开发流程：缺口三分类（头文件级可修 /
+      自研源码线可修 / 死路诚实门控）→ 探针定界 → 补丁入 `mars-hpcc-sdk-patches` 仓
+      （安装到 `/opt/hpcc-patches`，`.run` 发布 + 卸载脚本纯净回退，约定见
+      `mars-hpcc-dev-overview` binary-package-install）→ 真机验证后随版本分支发布。
+      维护技能：`mars-hpcc-sdk-patches`；缺口台账登记 `GAPS.md` 并回链平台技能缺口队列。
 
 ## 0B. 生命周期与 mars/ 目录总览（2026-12-24 确立）
 

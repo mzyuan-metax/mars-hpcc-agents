@@ -19,8 +19,16 @@ hcTriton / hc_runtime / 驱动行为），需要①找已有补丁/配方、②�
 补丁结论绑定验证时的 SDK 版本；厂商发布平台级更新（新 SDK）后必须重跑探针套件、
 重新定界，**旧结论不自动外推**。
 
-**与 SDK 的关系**：不改 SDK 二进制、不注入 SDK 安装树——补丁由消费项目构建系统接线
-（include 路径覆盖 / staged 依赖树补丁 / CMake 门控）。
+**与 SDK 的关系**：不改 SDK 二进制、不注入 SDK 安装树——补丁统一安装到
+**`/opt/hpcc-patches`**（项目使用此路径），消费项目经 include 路径 / PYTHONPATH /
+CMake 门控接线（env.sh 或 /etc/profile.d 标记块注入）。
+
+**触发条款（`mars-hpcc-github` §0.11，2026-12-25）**：项目移植或测试中缺少
+**平台级功能实现**时，不得只留「已知限制」——转入本补丁开发流程（三分类 → 探针 →
+补丁 → 真机验证 → 版本分支发布）。
+
+**dsh 共享**：项目副本在 `mars-hpcc-agents/dsh/mars-hpcc-sdk-patches/`（会话可直接
+读写；与权威源双写，以 git 仓为准）。
 
 ## 仓库与版本模型
 
@@ -30,6 +38,7 @@ hcTriton / hc_runtime / 驱动行为），需要①找已有补丁/配方、②�
 | 版本分支 | 验证完成后切 `sdk-<SDK版本>`（如 `sdk-3.10.2.6`）+ 同名 tag + Release；分支冻结（只修 bug 不新增） |
 | Release | 标题 = tag 名；正文 ≤3 句零版本号（`mars-hpcc-github` §2 同等适用） |
 | 台账 | `GAPS.md`——四态口径（支持/不支持含原因/初判不支持/转支持），与平台技能缺口队列互链 |
+| 安装 | `/opt/hpcc-patches`（用户约定）；`include/` + `standin/` 安装态布局；`.run` 发布（`scripts/pack.sh`，SDK_VERSION 注入 fail-fast）+ `uninstall.sh` 纯净卸载（manifest + profile.d 标记块） |
 
 **版本切割流程**：族内补丁全部真机验证通过（记录入族 README）+ 探针套件在目标 SDK 重跑
 → 切分支 + tag → Release → 版本分支冻结。
