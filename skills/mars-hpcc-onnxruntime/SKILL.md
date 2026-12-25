@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-onnxruntime
-description: 维护 onnxruntime-mars 仓库（ONNX Runtime 1.12.0 → Mars HTHPCC）：CUDA EP 经 cu-bridge 编译 + 新增 HPCC 契约面（HPCCExecutionProvider/OrtHPCCProviderOptions/AppendExecutionProvider_HPCC）、HPCC EP 复用上游 CUDA EP 实现零改动、第三方依赖离线本地化（pybind11/abseil）。触发词：onnxruntime-mars 维护、ONNX Runtime Mars、HPCCExecutionProvider、OrtHPCCProviderOptions、ORT EP 移植。
+description: 维护 onnxruntime-mars 仓库（ONNX Runtime 1.12.0 → Mars HTHPCC）：CUDA EP 经 cu-bridge 编译 + 新增 HPCC 契约面（HPCCExecutionProvider/OrtHPCCProviderOptions/AppendExecutionProvider_HPCC）、HPCC EP 复用上游 CUDA EP 实现零改动、第三方依赖离线本地化（pybind11/abseil）、功能测试闭环（run_all.sh 六步 61/61 + 契约面 14/14 + custom.op C++ 双验证）。触发词：onnxruntime-mars 维护、ONNX Runtime Mars、HPCCExecutionProvider、OrtHPCCProviderOptions、ORT EP 移植。
 ---
 
 # mars-hpcc-onnxruntime —— onnxruntime-mars 仓库维护
@@ -52,9 +52,26 @@ pybind11 v2.6.2、abseil 20211102.0。
 
 ## 测试与验证
 
-- EP 注册核验：`ort.get_available_providers()` 含 HPCC 条目；
-- `providers=['HPCCExecutionProvider']`（或 C API Append..._HPCC）会话创建 + 推理；
-- custom.op 示例路径验证。
+功能测试闭环（2026-12-25，§5A 五类覆盖，本项目涉及**函数 API** 类——HPCC EP
+复用上游 CUDA EP 零改动，无自有算子面，算子类不写占位）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（GPU1 + flock + HPCC_PATH 自动
+  export + 报告落盘 /tmp；六步 t01 env 探针 → t02 EP 契约 → t03 provider
+  options → t04 e2e 对拍 → t05 核心 API → t06 custom.op）。
+- **终验 61/61 ALL PASS**（2026-12-25）：EP 注册/枚举/分发 12、provider
+  options 设置+回读+导出符号 15、CPU vs HPCC 对拍 7（add diff=0、INT8 QDQ
+  code 级 parity diff=0、gemm TF32 累加域 ~1e-3 cos=1）、核心 API 16、
+  custom.op 3（C++ 注册数值 + AppendExecutionProvider_HPCC C++ 会话 + stderr 门禁）。
+- **四态清单**：HPCC 契约面 **14/14=100%**；扩展保留字段面 0/11（厂商图编译
+  no-op，契约兼容接受）；BF16 端到端 ⏳（ORT 1.12 Python 绑定局限，C API 枚举
+  在位）不计分母；摘要 `mars/reports/`、逐项 `mars/docs/`。
+- **特征化口径**：get_providers 显示内部 EP 名（CUDAExecutionProvider）+ CPU
+  回退 = 文档化契约（KI-ORT-01）；保留字段 Python dict 路径拒绝（上游 1.12
+  FromProviderOptions 拒未知键；整型字段仅 C 结构体路径）。
+- **测试侧修复经验**：INT8 QDQ 图须 scale-only + 零点位 int8 dtype（float
+  零点 = 类型错误，CPU EP InvalidGraph）；cos_min=1.0 过严（浮点余弦
+  0.9999999 显示 1.000000）——精确性由 atol/rtol 项承载。
+- e2e 全尺寸模型结论（resnet50/vgg16/yolov5/unet/bert）见仓内 AGENTS.md §6。
 
 ## 更新说明
 
@@ -68,5 +85,14 @@ cu-bridge 编译面随 SDK 升级复核；契约面（HPCC 名注册/导出符�
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] **功能测试闭环（2026-12-25）**：runner 六步 61/61 ALL PASS；契约面
+  14/14=100%；TF32 累加域特征与 cupy KI-CUPY-01 跨项目互证（晋升计数 +1：
+  「平台 fp32 GEMM=TF32 级，对拍须 TF32 域容差或 fp64 严格口径」——cupy /
+  tilelang / onnxruntime 三项目同型，达 ≥2 晋升门槛，候选入
+  mars-hpcc-dev-frameworks 缺口队列）。
+- [ ] BF16 端到端：C API 路径构造 bf16 tensor（ORT 1.12 Python 绑定局限；
+  ONNX_TENSOR_ELEMENT_DATA_TYPE_BFLOAT16 枚举在位）。
+- [ ] NCCL 多卡集合 / CUDA Graph / 设备显存 IOBinding 未验证路径（按需）。
+- [ ] 审计误报库经验：上游 ORT 树 upsample.cc 插值变量名 X211/X221/X212 触发
+  X 系型号检查、csharp/readme.md dotnet SDK 版本号触发 README SDK 检查——
+  大型上游树审计的已知误报面（定性入库，不改上游原文）。
