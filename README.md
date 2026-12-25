@@ -3,7 +3,7 @@
 ## 1. 概述
 
 面向 Mars HTHPCC 软件栈（Mars GPU）的 Agent 技能与知识库，支撑 AI 框架向 Mars 平台的
-移植与迭代；当前 80 个 Agent 技能，跟踪 64 个 AI 框架的移植、编译、测试与发布状态。
+移植与迭代；当前 80 个 Agent 技能，跟踪 64 个 AI 框架与 1 个 SDK 补丁库的移植、编译、测试与发布状态。
 
 > 本仓库由 mzyuan-metax 组织维护；[MIT](LICENSE) 许可。英文组织门面见
 > [mzyuan-metax/.github](https://github.com/mzyuan-metax/.github)。
@@ -11,7 +11,7 @@
 ## 2. 特性
 
 - **技能安装**：提供 80 个 Agent 技能（一仓一维护技能 + 平台开发 / 硬件规格 / 发布规范知识库），覆盖框架迁移、离线真卡编译、镜像迁移、平台开发与发布规范，支持命令行或提示词一键安装；
-- **框架移植跟踪**：记录 PyTorch、vLLM、SGLang、Triton 及注意力 / 算子 / RAPIDS / 生信等 64 个框架的移植、编译、测试与发布状态；
+- **框架移植跟踪**：记录 PyTorch、vLLM、SGLang、Triton 及注意力 / 算子 / RAPIDS / 生信等 64 个框架与 SDK 边界补丁库的移植、编译、测试与发布状态；
 - **开发经验沉淀**：编译链、命名替换、验证门禁、离线工程等关键经验与坑点，供后续迭代直接引用。
 
 ## 4. 提示词
@@ -37,7 +37,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 ## 9. Release 情况
 
-已移植到 Mars HTHPCC 的 AI 框架（64 个，按层分类）；每行含仓库链接、已支持版本与
+已移植/适配到 Mars HTHPCC 的仓库（65 个：64 个 AI 框架 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
 ### Release（2026-12-26）
@@ -120,6 +120,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 | [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | TVM FFI（一等 hpcc 设备类型，DLPack 张量交换） | 0.1.11 | [mars-hpcc-tvm-ffi](skills/mars-hpcc-tvm-ffi/) |
 | [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
+| [mars-hpcc-sdk-patches](https://github.com/mzyuan-metax/mars-hpcc-sdk-patches) | SDK 边界修复与补丁库（缺口三分类 + 探针定界，独立版本线） | 0.2.0 | [mars-hpcc-sdk-patches](skills/mars-hpcc-sdk-patches/) |
 
 #### GPU 管理与监控层
 

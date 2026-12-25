@@ -115,7 +115,7 @@ REPO_CATEGORY = {
     "cuml-mars": "Scientific Computing",
     "raft-mars": "Scientific Computing",
     "cudf-mars": "Scientific Computing",
-    "cudf-mars": "Scientific Computing",
+    "mars-hpcc-sdk-patches": "Compilers, Runtimes & Memory",
     # AI4S
     "pyg-mars": "AI4S",
     "gasal2-mars": "AI4S",
@@ -123,8 +123,8 @@ REPO_CATEGORY = {
     "autodock-gpu-mars": "AI4S",
 }
 
-# 非 -mars 后缀但属 AI 框架清单的仓库（README Release 表登记在案）
-EXTRA_REPOS = ("hcoplib",)
+# 非 -mars 后缀但属清单的仓库（README Release 表登记在案）
+EXTRA_REPOS = ("hcoplib", "mars-hpcc-sdk-patches")
 
 # 人工维护的简介（不得含厂商标识 / GPU 型号 / SDK 版本号）——全量 64 仓覆盖
 INTRO = {
@@ -197,6 +197,7 @@ INTRO = {
     "cuml-mars": "GPU-accelerated machine learning",
     "raft-mars": "RAPIDS core primitives and utilities",
     "cudf-mars": "GPU DataFrame library with pandas-compatible API",
+    "mars-hpcc-sdk-patches": "SDK boundary fixes and module support patches for the Mars HTHPCC stack",
     # AI4S
     "pyg-mars": "PyTorch Geometric graph machine learning library",
     "gasal2-mars": "GPU-accelerated biological sequence alignment",

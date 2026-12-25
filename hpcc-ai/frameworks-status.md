@@ -231,3 +231,6 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
   faiss/onnxruntime/torchaudio/torchcodec/torchvision/flagtree/sageattention/spargeattention/
   spconv/xformers/flash-moba/flash-linear-attention 等）+ mars-hpcc-sdk-patches 新技能与
   仓库（SDK 边界修复补丁库，tag v0.2.0）+ llvm/triton-server/tvm/hcoplib 性能波次收官。
+- **sdk-patches 入册（用户定调 12-26）**：mars-hpcc-sdk-patches 纳入 profile §3 清单
+  （EXTRA_REPOS，分类 Compilers, Runtimes & Memory）与 README Release 表（编译器与
+  Kernel DSL 层，版本 0.2.0）；§3 清单 66 仓（64 -mars + hcoplib + sdk-patches）。

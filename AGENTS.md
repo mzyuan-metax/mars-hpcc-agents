@@ -115,6 +115,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-26（五）**：sdk-patches 入册（用户定调）——mars-hpcc-sdk-patches 纳入
+  profile §3（EXTRA_REPOS + Scientific 外分类 Compilers, Runtimes & Memory）与 README
+  Release 表（编译器与 Kernel DSL 层）；§3 清单 66 仓；skills/README 计数修正 80 并补
+  sdk-patches 行；org-profile 脚本 cudf-mars 重复键清理。
 - **2026-12-25（四）**：每日盘点批次——新增 cudf-mars 维护技能（RAPIDS cuDF GPU
   DataFrame 库，pandas 对拍 22/0/0，技能总数 81）；README Release 表登记 cudf-mars
   并更新 cuda-samples-mars 12.9 版本线（10 分支）；update-org-profile.py 登记 cudf-mars
@@ -253,9 +257,9 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    `CATEGORIES` / `REPO_CATEGORY` / `INTRO` 为权威规则源；分类顺序与说明、表格列
    `Framework | Version | Introduction`、Version 最新适配版本清洗、Supported versions
    单独换行、空分类占位行均由脚本统一生成。
-4. **全量清单（2026-12-24 用户定调）**：§3 = 全部 AI 框架仓（63 个 `-mars` 系 +
-   `hcoplib`，按 CATEGORIES 十类分组），**不再按推送时间窗过滤**，且已移除 `--days`
-   参数。中英文分工：英文清单在 `org-profile/`（同步至 `.github` 双端），
+4. **全量清单（2026-12-24 用户定调，12-26 扩充）**：§3 = 全部清单仓（64 个 `-mars` 系 +
+   `hcoplib` + `mars-hpcc-sdk-patches`，按 CATEGORIES 十类分组），**不再按推送时间窗过滤**，
+   且已移除 `--days` 参数。中英文分工：英文清单在 `org-profile/`（同步至 `.github` 双端），
    中文清单在 `README.md` Release 表（同一事实源的两语言呈现）。
 5. **自动触发（随本库迭代）**：本库任何迭代完成后执行：
    ```bash
