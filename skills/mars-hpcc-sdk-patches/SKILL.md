@@ -84,9 +84,26 @@ CPU 密集编译限核降优先级（`mars-hpcc-offline-build` 同口径）。
 - 架构编号仅限补丁/构建文件（技术口径）；README 中英双版（§1A main 约定）；
 - 双仓提交：GitHub（全量规范 + Projects 回写）+ Gitee 镜像（只代码/tag/Release）。
 
+## 已验证基建（真机闭环，2026-12-25）
+
+- **`.run` 打包/安装/卸载闭环**：`scripts/pack.sh`（SDK_VERSION 注入 + fail-fast + 占位标识
+  门禁）→ 自解压 `.run` → `preflight.sh`（驱动 + SDK 探测）→ 安装 `/opt/hpcc-patches`
+  （manifest + `/etc/profile.d/hpcc-patches.sh` 标记块）→ `uninstall.sh` 纯净卸载。
+  真机实证：安装 RC=0 / 卸载 RC=0 / 目录与 profile.d 文件均纯净清除 / `.installed` 含
+  tree_sha256 完整性校验和。
+- **preflight SDK 探测须用 `find` 自遍历，勿用 shell 变量拼接路径 + `[ -x ]`**：部分共享
+  真机上「变量拼接路径的访问测试」**确定性失败**（同路径字面量/单变量成功、`"$d/$c"` 拼接
+  恒失败，连 `ls`/`find` 式遍历除外——环境级异常，非瞬态、非特定变量名）；`find` 自行
+  遍历路径不受影响，`-L` 跟随符号链接（`/opt/hpcc` → `/opt/hpcc-x.y.z`）。`HPCC_SDK_DIR`
+  环境变量为自动探测不可靠时的可靠通道。
+- **echo 内变量须 `${}` 包裹**：变量后紧跟全角标点（如 `（`）时 `$var` 会被多字节字节
+  吞进变量名致展开为空（preflight 首版 `[OK] SDK 在位（$SDK_DIR）` 误判 MISS 的根因）。
+
 ## 待验证 / 已知缺口
 
 - [ ] 计划探针 5 项待建（visibility 传播/int128 表达式矩阵/asm 约束矩阵/bf16 tl.sum/tuple
   赋值墙——见 `probes/README.md` 表）：验证条件 = 探针脚本化入库 + 真卡取证；
 - [ ] 首个 SDK 版本分支切割（`sdk-<版本>` + tag + Release）待补丁族验证状态盘点后执行；
-- [ ] hcFaiss 厂商独立发布包与 faiss-mars 适配版的消费侧选型口径待与厂商渠道对齐。
+- [ ] hcFaiss 厂商独立发布包与 faiss-mars 适配版的消费侧选型口径待与厂商渠道对齐；
+- [ ] preflight「变量拼接路径访问测试恒失败」异常的确切根因（共享真机环境级：疑似监控/
+  沙箱层对 stat/access 的拦截）——已用 find 自遍历规避；如需根因须 deeper 主机侧排查。
