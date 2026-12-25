@@ -218,11 +218,15 @@ else
   #   ② 具体包文件名允许——安装说明需具体可复制包名，.run/.tar.gz/.whl 等包名中
   #     SDK 版本保留（hpcc 版本 + 包扩展名连续 token 豁免）。
   # AGENTS.md / mars/ 允许出现 SDK 版本号（仓内唯一载体，SKILL.md §3/§5.2）。
+  # 例外③（2026-12-25 新增，用户批准）：版本分支名/tag 名 `sdk-<SDK版本>` 豁免——
+  #   分支名/tag 名是版本合法载体（§0.2「版本信息只由 tag 名、Release 标题、分支名承载」），
+  #   非正文裸版本号；如 sdk-patches `sdk-3.10.2.6` 分支/Release tag。
   SDKHITS=0
   while IFS= read -r f; do
     H=$(grep -n -i -E "hpcc[0-9]+\.[0-9]+|SDK[^A-Za-z]{0,4}[0-9]+\.[0-9]+\.[0-9]+" "$f" 2>/dev/null \
         | grep -v -i -E "(≥|>=|>|至少|最低|minimum)[^0-9A-Za-z]{0,3}[0-9]+\.[0-9]" \
-        | grep -v -E "hpcc[0-9][0-9.]*[-_A-Za-z0-9]*\.(run|tar\.gz|tgz|whl|zip|deb|rpm|txz)")
+        | grep -v -E "hpcc[0-9][0-9.]*[-_A-Za-z0-9]*\.(run|tar\.gz|tgz|whl|zip|deb|rpm|txz)" \
+        | grep -v -E "sdk-[0-9]+\.[0-9]+")
     if [ -n "$H" ]; then
       echo "$f:"
       echo "$H"
