@@ -97,6 +97,14 @@ shim 方案构建（同 llama.cpp-mars 双路径：手工 htcc / CMake+cu-bridge
 - [x] 红线审计；与 llama.cpp-mars 的 shim 同步状态核验（同源补丁,去 ggml/ 前缀,双向 apply 校验）
 - [x] CUDA graphs 实测启用 + 验证 + 发布更新（9d7e3d4,amend 重打 tag,Release 关联完好）
 
+## 性能优化波次（2026-12-26 轮 #11 闭环 CPU 面）
+
+- **mars/PERF.md 在位**：CPU 后端 MUL_MAT op 级 perf 基线（tbo perf 模式）：
+  k 维扫描 149→610 GFLOPS（k16→64）、n=1 向量形状 0.9–1.3 TFLOPS、q4_0 1.34 TFLOPS
+  （访存 bound 与 llama.cpp 口径一致）；**GPU（HPCC）面阻塞于主机驱动态劣化**，
+  恢复后 `-b HPCC0` 补录。
+- op 名口径入档：ggml v1.3 无 MATMUL——matmul 即 `MUL_MAT`（`-o MATMUL` 假阴性根因）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
