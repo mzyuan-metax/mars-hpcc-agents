@@ -95,6 +95,13 @@ pynvml.py（8085 行）/ example.py / README.txt——**无 tests/ 目录、无�
 SDK 升级 → 同步 vendor pyhtsml 版本 + 复核错误码映射表 + 复跑验证门禁
 （`mars/tests/run_all.sh` 主套件 + `--load`；逐进程显存单位需复校准）。
 
+## 性能优化波次（2026-12-26 轮 #7 首仓闭环）
+
+- **mars/PERF.md 台账在位**：契约调用时延面（import 4.9 ms / init 9.0 ms 一次性；
+  GetUtilizationRates 0.40 ms 最重单调用；其余 ≤0.023 ms）——只读面亚毫秒非瓶颈，
+  冷路径一次性成本主导、轮询面注意采样间隔。
+- 复现：`mars/benchmarks/mars_perf.py`。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

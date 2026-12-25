@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-26 | ① | `mars-hpcc-pynvml` | 性能优化波次 #7 首仓：pynvml-mars PERF.md（契约调用时延：init 9.0 ms 一次性 / util 查询 0.40 ms 最重 / 只读面亚毫秒）+ 技能反哺 | 真机 sglang-venv 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-tvm` | 性能优化波次 #6 首版：tvm PERF.md（device 注册解阻=tvm_ffi 旧 core.so 遮蔽 hpcc 映射覆写修复；pytest 子集 arch/launch/codegen 过 + wmma bf16 前 13 过、挂起留档；wheel 构建链四依赖中转）+ 技能反哺 | 真机 GPU1 实跑（2026-12-26，tvm 4b6d8734 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-llvm` | 性能优化波次 #7：llvm-mars PERF.md（mlir-opt 启动 9.70 ms / 104-op roundtrip 10.07 ms；启动主导结论 + 批量单进程口径）+ 技能反哺 | 真机 mars_llvm mlir-opt 实跑（2026-12-25，main 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-triton-server` | 性能优化波次 #5：triton-inference-server-mars PERF.md（服务层 median 0.169 ms / p95 0.287 ms / C=4 2437.6 rps；编排开销亚毫秒定界）+ --allow-http 布尔值坑入档 + 技能反哺 | 真机服务探针实跑（2026-12-25，main 已推） | 已脱敏同步 |
