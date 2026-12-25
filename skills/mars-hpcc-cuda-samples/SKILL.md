@@ -18,7 +18,7 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 |---|---|
 | 仓库 | mzyuan-metax/cuda-samples-mars |
 | 上游 | NVIDIA/cuda-samples（BSD 3-Clause） |
-| Mars 版本标识 | `cuda-samples-main-hpcc3.10.2.6` |
+| Mars 版本标识 | `cuda-samplesmain-hpcc3.10.2.6`（main 线无上游版本号，按 §3 名称+版本拼接模式；各 -mars 分支 AGENTS §1 实载 `cuda-samples<ver>-hpcc<SDK>`） |
 | tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；tag 同名（11.6/12.8/v12.9/13.2/main 及各 -mars，共 10）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
 | 发布 | 每版本 tag + GitHub Release 各一（10 tag / 10 Release 在位） |
 | Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：10 分支/tag/Release 与 GitHub 对齐、默认分支=main；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
