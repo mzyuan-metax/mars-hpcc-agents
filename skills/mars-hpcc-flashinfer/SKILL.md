@@ -48,7 +48,29 @@ cu-bridge 链 + AOT fatbin 多架构（htcc）；构建口径见工作树 AGENTS
 
 ## 测试与验证
 
-- 真机功能验证（注意力/fused-MoE/采样内核面）；构建说明 README、注意事项与已知限制 AGENTS.md。
+功能测试闭环（2026-12-25，§5A 五类覆盖，本项目涉及**算子 + 函数 API** 两类）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（GPU1 + flock 排队 + HPCC_PATH/
+  LIBRARY_PATH 自动 export + 仓库结构自检；环境探针 → track 1 → track 2）。
+- **track 1（torch 参考套件）58/64 PASS，rc=0**（每 case 独立子进程防 trap 污染）：
+  attention 内核族（decode paged / prefill ragged+paged / MLA，f16/bf16 ×
+  hd64/128/256/192+128）全数 PASS，max_diff ≤1.8e-3（fp16 2e-2 / bf16 3e-2 容差内）；
+  AOT fatbin 套件 4/4（清单 79/79 + htcore1000/1500/1600 三架构标记 + 加载运行）；
+  tvm-ffi FFI 套件 5/5（Device('hpcc')/kDLHPCC + DLPack roundtrip）；扩展采样 8/8
+  （支持集契约 viol=0 + 确定性复现）；API 面 6/6（rope 变体逐位一致/cascade merge/
+  page append/chain_speculative_sampling 契约）。非 PASS 6 项 = 2 SKIP（条件注释）+
+  2 文档化 FAIL（OBSERVE 登记）+ 2 门控 trap（预期）。
+- **门控观察项（OBSERVE 预期登记）**：gate_fp8_kv_decode OK（软件 dequant 路径
+  1.45e-3）；gate_fp8_kv_prefill(_paged) trap（htcore1600 世代能力门控，预期）；
+  gate_moe_fp16/fp8w BROKEN（厂商一致 kernel 缺陷）；gate_moe_fp8_input GATED
+  （策略门控）；gate_packbits/segment_packbits OK。
+- **track 2（厂商 oracle bit 对拍）**：厂商参照 wheel 同套件同输入 dump 对比，
+  可比用例 **bit-exact（max_diff=0，torch.equal 逐位一致）**；单侧缺失项记 N/A
+  不计分母。
+- **四态清单**：算子 18/23=78.3%、函数 API 44/46=95.7%（均不含初判不支持项）；
+  摘要 `mars/reports/`、逐项明细 `mars/docs/`、复现入口 `mars/tests/run_all.sh`。
+- **已知缺陷（厂商一致，非移植缺陷）**：chunk_gated_delta_rule fi 原生后端非有限
+  输出；cutlass_fused_moe sm80 路径 kernel 缺陷（fp8 输入另受策略门控）。
 - Release 附件为预编译 wheel（fi-release-notes 口径）。
 
 ## SDK 兼容
@@ -58,5 +80,19 @@ tvm-ffi 版本与 hcTlass 面随 SDK 升级复核。
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] **KI-FI-01 AOT/JIT 产物加载符号缺口（2026-12-25 修复并真机验证）**：ninja link
+  只记录 libhcruntime.so 为 NEEDED；cu-bridge 设备宿主桩 `wcuda*`（libruntime_cu.so）
+  与 hcTlass 宿主数学 `hc_math_func_host_*`（libhpcc_mathlib_host.so）未链接 →
+  dlopen undefined symbol 或首调用 PLT lazy 绑定失败（**按模块随机崩是此缺口指纹**；
+  torch 虽加载两库但 RTLD_LOCAL 不救）。修复：`flashinfer/jit/core.py`
+  `_preload_cu_bridge_runtime()` 在 `tvm_ffi.load_module` 前 RTLD_GLOBAL 预加载两库
+  （幂等；库缺失 no-op）。runner 实跑复现验证。
+- [x] **KI-FI-02 JIT 复现三件**：`PYTORCH_NVCC=$CUDA_BRIDGE_DIR/bin/nvcc` +
+  `CUDA_HOME=<cu-bridge 包装目录>` + `LIBRARY_PATH=<包装目录>/lib64`——缺任一即 JIT
+  构建失败（cu-bridge 原生目录无 lib64/，libcudart.so 仅在包装目录）。
+- [ ] gate_fp8_kv_prefill(_paged) device trap：fp8 KV **prefill** 路径为 htcore1600
+  世代能力门控（decode 软件 dequant 路径可用）；1600 世代卡上原生路径可行性待验证。
+- [ ] **跨项目晋升候选（平台级，计数 1/2）**：「cu-bridge ninja link 只记录
+  -lcudart→libhcruntime；设备宿主桩与宿主数学库的 host 符号需 RTLD_GLOBAL 预加载，
+  否则按模块随机崩」——flashinfer 首命中；其他 tvm-ffi/cpp_extension 项目复现即晋升
+  `mars-hpcc-offline-build`（见 `mars-hpcc-github` §0.11）。

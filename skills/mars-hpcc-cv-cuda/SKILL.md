@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-cv-cuda
-description: 维护 cv-cuda-mars 仓库（CV-CUDA 0.7.0-beta GPU 加速计算机视觉算子库 → Mars HTHPCC）：上游 CUDA 源码直移+cu-bridge 编译链适配（纯 CUDA 工程 cmake 构建首个案例）、htcc_coord_compat.h 坐标分量兼容头、全局 PIC+LTO 关口径、warp 32-lane 语义实证保持、厂商 Python 套件 469/472 对拍（pairwise matcher float32 已知缺陷）。触发词：cv-cuda-mars 维护、CV-CUDA Mars、GPU 计算机视觉算子 Mars、cvcuda/nvcv 移植。
+description: 维护 cv-cuda-mars 仓库（CV-CUDA 0.7.0-beta GPU 加速计算机视觉算子库 → Mars HTHPCC）：上游 CUDA 源码直移+cu-bridge 编译链适配（纯 CUDA 工程 cmake 构建首个案例）、htcc_coord_compat.h 坐标分量兼容头、全局 PIC+LTO 关口径、warp 32-lane 语义实证保持、厂商 Python 套件 469/472 对拍（pairwise matcher float32 已知缺陷）、功能测试闭环（run_all.sh 六步 + cross_vendor 37 算子 parity + 契约钉死探针）。触发词：cv-cuda-mars 维护、CV-CUDA Mars、GPU 计算机视觉算子 Mars、cvcuda/nvcv 移植。
 ---
 
 # mars-hpcc-cv-cuda —— cv-cuda-mars 仓库维护
@@ -17,7 +17,7 @@ description: 维护 cv-cuda-mars 仓库（CV-CUDA 0.7.0-beta GPU 加速计算机
 | 仓库 | mzyuan-metax/cv-cuda-mars |
 | 上游 | CVCUDA/CV-CUDA 0.7.0-beta |
 | Mars 版本标识 | `cv-cuda0.7.0-hpcc3.10.2.6` |
-| tag/分支 | v0.7.0-beta（与上游同名）；main（基线）+ v0.7.0-beta（版本分支） |
+| tag/分支 | tag `v0.7.0-beta`（与上游同名）；分支 main（基线）+ `0.7.0-beta`（版本分支，与 main 树等价） |
 | 产物 | wheel `cvcuda_cu11-0.7.0+cv.cuda0.7.0.hpcc3.10.2.6-cp312`（本地版本段经 setuptools 规范化为点分形态，以 pip install 实测为准）；模块 cvcuda（233 API）+ nvcv（92 API）+ 53 个 `*_into`；libcvcuda.so.0 + libnvcv_types.so.0 随 wheel 携带于 cvcuda.libs/ |
 | 工作树 | dsh-space `cv-cuda-mars-work/cv-cuda-mars/` |
 
@@ -79,19 +79,48 @@ hcrand_kernel.h / hcsolver_common.h / hcblas.h）；完整 export 块见仓库 A
 
 ## 测试与验证
 
-- 导入探针：cvcuda 233 API / nvcv 92 API / 53 个 `*_into` —— 与厂商参考包完全一致；
-- 真卡边缘探针：flip（水平/垂直精确）/ convertto / cvtcolor / resize / threshold（warp 敏感，
-  数值精确）/ findhomography（hcsolver syevj 路径）/ osd —— 全过；
-- **厂商 Python 套件（59 文件）对拍：469 passed / 3 failed** —— 1 例厂商参考自身亦失败
-  （oracle 471/1 含此例）→ parity；2 例为移植真实缺陷（pairwise matcher float32，见下）；
-- 交叉对拍脚本 cross_check.py 就绪（受共享机负载影响未跑全量；探针+套件已覆盖契约面）。
+功能测试闭环（2026-12-25，§5A 五类覆盖，本项目涉及**算子 + 函数 API** 两类；
+main 与 `0.7.0-beta` 树等价，测试由 main 覆盖）：
+
+- **一键 runner**：`bash mars/tests/run_all.sh`（六步：env → api_surface →
+  ops_numeric → warp → suite → cross_vendor；HPCC_PATH 自动 export；GPU 经
+  CUDA_VISIBLE_DEVICES 选择，纪律 GPU1 + flock）。
+- **api_surface**：cvcuda 233/233、nvcv 92/92、`*_into` 53/53、53 算子名在位——
+  与厂商参考包完全一致（计数漂移 = FAIL 门禁）。
+- **ops_numeric**：16 组独立 numpy/CPU 参考对拍全过（首跑 8 项失败全为测试代码
+  bug：flip 轴映射/label reshape/gaussian 冲激比较/center_crop 形状/bc 舍入/otsu
+  reshape/morphology CONSTANT 边界/resize 形状语义——**库侧零缺陷**，cross_vendor
+  parity 佐证）。
+- **warp**：OTSU vs numpy 全等 + 确定性；label 连通域划分 + 确定性；5×460×640
+  大批量精确（32-lane 语义回归）。
+- **上游 Python 套件（472 例）**：469 passed / 3 failed——白名单 3/3 命中：
+  match float32 ×2（移植真实缺陷 KI-CVCUDA-01）+ minarearect ×1（厂商参考自身
+  失败 parity，oracle 471/1 含此例）。
+- **cross_vendor（移植 vs 厂商参考逐算子 dump）**：**37 算子调用全 parity**
+  （契约级；SDK 代不同非位级 oracle）——原「受共享机负载制约未跑全量」项闭环。
+- **契约钉死记录（真机探针）**：convertto = saturate(v×scale+offset)（F32→U8
+  round-half-even：0.5→0、127.5→128）；cvtcolor BGR2GRAY = rint(BT.601)；
+  brightness_contrast = shift + b×(center + c×(p−center))；threshold 7 类型语义；
+  gaussian = 归一化离散高斯可分离；median_blur = numpy edge-padding 中值逐元素全等；
+  morphology CONSTANT 边界 = 形态中性元（erode→max、dilate→min）；histogram 256 bin
+  精确；center_crop crop_size=(W,H)；resize NEAREST src=floor(dst×scale)；
+  findhomography 点映射重投影（hcsolver syevj，~2e-5）；remap identity 精确；
+  `*_into` 流式变体数值一致。
+- **四态清单**：算子 53/53=100%、函数 API 325/325=100%（初判不支持 ⏳ 2 项不计
+  分母：match float32 路径、rotate 非零角度内容）；摘要 `mars/reports/`、明细
+  `mars/docs/`。
 
 ## 已知限制 / 边界
 
-- **pairwise matcher（match）float32 缺陷**：float32 特征距离计算产出 NaN（输出为哨兵值
-  FLT_MAX / sqrt(FLT_MAX)），L1/L2 范数均受影响、与样本数无关；uint8 特征全正常（含缓存/
-  直接两条分发路径）。定位点缓存分发路径的 float32 形态（PointT<float,NB> load/operator[]
-  重解释嫌疑未闭环）；套件 2/472 用例失败即此；修复属后续迭代；
+- **KI-CVCUDA-01 pairwise matcher（match）float32 缺陷**：float32 特征距离计算产出
+  NaN（输出为哨兵值 FLT_MAX / sqrt(FLT_MAX)），L1/L2 范数均受影响、与样本数无关；
+  uint8 特征全正常（含缓存/直接两条分发路径）。定位点缓存分发路径的 float32 形态
+  （PointT<float,NB> load/operator[] 重解释嫌疑未闭环）；套件 2/472 用例失败即此；
+  修复属后续迭代（初判不支持 ⏳，待深挖）；
+- **KI-CVCUDA-02 rotate 非零角度内容待核（2026-12-25 登记，初判不支持 ⏳）**：
+  探针 90/180/270° 输出仅首行有值（4×4 ramp：row0=[0,4,8,12] 其余全零）；0° 恒等
+  已实证；厂商 parity 定界中（cross_vendor 含 rotate_0/90/180 dump）；上游套件
+  rotate 为 API 契约测试无内容 oracle；
 - Python 3.12 only（cp312，上游 Requires-Python ==3.12.*）；
 - 测试/基准未启用（BUILD_TESTS/BUILD_BENCH=OFF，验证走厂商 Python 套件）；
 - 量化面：图像域以 U8/U16/F32 为主；INT8/FP16/BF16 规格内，INT4 可用，FP8/FP4 非硬件支持；
@@ -108,5 +137,14 @@ hcrand_kernel.h / hcsolver_common.h / hcblas.h）；完整 export 块见仓库 A
 
 ## 待验证 / 已知缺口
 
-- [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
-- [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
+- [x] **cross_vendor 全量 parity（2026-12-25 闭环）**：37 算子调用移植 vs 厂商参考
+  全 parity（此前受共享机负载制约未跑全量）；runner 化后 `mars/tests/cross_vendor.sh`
+  + `dump_ops.py` 可复现。
+- [ ] **KI-CVCUDA-01 match float32 根因闭环**：PointT<float,NB> 缓存分发路径重解释
+  嫌疑未定论；验证条件=构造 float32 特征最小复现 + 缓存/直接双路径对照。
+- [ ] **KI-CVCUDA-02 rotate 非零角度**：90/180/270° 输出仅首行有值是真缺陷还是
+  探针输入布局问题（HWC/CHW、stride）；厂商 dump 对照定界中。
+- [ ] **warp 32-lane 子组语义复验**：mask=0xffffffff → 独立 32-lane 组为真机实证；
+  硬件/运行时（SDK）变更须复验（threshold/label/reduce 工具链依赖此语义）。
+- [ ] 跨项目晋升候选观察：「测试代码 bug 与库缺陷的区分须靠交叉 oracle 佐证」
+  （ops_numeric 首跑 8 失败全为测试侧，cross_vendor parity 定性）——计数观察中。
