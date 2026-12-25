@@ -86,6 +86,10 @@ hpcc_kernellib.bc）。
 - 3.9 线：真卡 5 kernel 全 PASS（matmul fp16 rel 5.3e-07 与 3.6 基线一致）。
 - `import triton` / `from triton._C.libtriton import mars` / HpccDriver 激活 /
   target `backend=hpcc arch=80 warp_size=64` 全部正常。
+- **一键 runner（2026-12-25 入库）**：`bash mars/tests/run_all.sh`（flock + env 探针 +
+  vector-add + sum-reduction kernel 门禁）；真机终验 **ALL PASS**（fa-venv 3.6 wheel）。
+  **坑入档**：`@triton.jit` 不能从 stdin 定义（inspect 源码内省）→ kernel 必须落盘
+  .py 文件执行（runner 已固化 /tmp 落盘口径）。
 - GPU 纪律：运行前 `ht-smi` 确认目标卡 Available 且 no process found。
 
 ## SDK 兼容
