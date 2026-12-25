@@ -80,6 +80,8 @@
 
 | 2026-12-25 | ①+② | `mars-hpcc-block-sparse-attn` + `mars-hpcc-dev-frameworks` | block-sparse-attn 功能测试闭环：五方树等价（main==0.0.2==tag==6b38ee4）；既有结论复核 fwd 432 + fwdbwd 288 全过（12-25 复跑与 12-17/18 一致）；**扩展抽样 4104 例全过 0 失败**（mqa/nheads32+batch2/sparsity×seqlen/exact-streaming 网格超出既有覆盖）；四态算子 12/16=75.0%、API 9/10=90.0%；API 契约实证（softmax_lse 自然对数/S_dmask 符号位编码/streaming 语义 token vs 128-块单位）；**KI-BSA-01 ragged 大长度差异+blockmask 列越界根因定位**（fwdBlockmask max_block_idx 以 actual_seqlen 限制 CSR 扫描；上游 padding ±20 浮动掩盖——varlen 类测试须覆盖大长度差异规范建议）；**KI-BSA-02 einsum 3D 无批操作数 hpcc 后端结果错误**（晋升 dev-frameworks 计数 1/2）；块稀疏收益 1.20–4.22×（S=4096 达 4.22×）；runner 两遍 ALL SUITES PASSED（83 passed+1 xfail=KI-BSA-01 可执行复现） | block-sparse-attn-mars 真机实测（commit 8c206be..454fc7b main + d182db9 0.0.2，mars/reports/ 四态清单+PERF+benchmarks）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
 
+| 2026-12-25 | ①+② | `mars-hpcc-flash-mla` + `mars-hpcc-offline-build` | flash-mla 功能测试闭环：真卡 71/71 全过（dense paged-kvcache fp16/bf16 × block size 1/4/16/64/128/256 × MTP s_q=1/2/4 × causal/varlen × 页表置换不变性 × 尾块部分有效 × NaN padding 不泄漏；vs fp32 torch 参考 cos_diff < 1e-5）；四态算子 6/9=66.7%、API 7/12=58.3%——不支持项均为上游谱系功能面（sparse prefill fp16/backward/fp8），**无平台能力缺口**；sparse 语义契约实证（indices=物理行索引不走页表/prefill 取 kv head 0/lse 自然对数 docstring 不符）；**KI-MLA-01 ninja PATH 坑晋升 offline-build 缺口队列**；实证闸拦截错误归因（4 维索引 OOB 才 trap，界内正常）；FA2 splitkv trap 结论不外推（MLA split-KV 族真卡正常）；dense decode 65–71 TFLOPS（≈29% 峰值；SDK 无 MLA 同计算基线如实绝对值）；runner 门禁捕获修复 3+3 bug；6e40b4f 已推 main 双仓；tag v1.0.1 三方一致；Projects 三 issue 回写；技能已双写 | flash-mla-mars 真机实测（commit 7a6ef39/beed34b/6e40b4f，mars/reports/ 四态清单+PERF 原始数据）；PORT-HISTORY 反哺去向 | 已脱敏同步 |
+
 ## 自主待办队列（按技能索引，会话启动读、收尾写）
 
 > 全 68 个 `mars-hpcc-*` 技能统一维护「待验证 / 已知缺口」节（见 `mars-hpcc-github` §0.10）。
