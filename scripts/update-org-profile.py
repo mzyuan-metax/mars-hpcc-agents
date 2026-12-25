@@ -30,10 +30,10 @@ API = "https://api.github.com"
 # 分类顺序：名称 -> 说明
 CATEGORIES = OrderedDict([
     ("Inference Serving", "Online serving for LLM, VLM, and Omni workloads."),
-    ("Model Toolchains & Runtimes", "Model runtimes and toolchains for inference, translation, diffusion, and speech."),
+    ("Local & Specialized Inference", "Local, embedded, and specialized inference engines."),
     ("Training", "Training frameworks and distributed training stacks."),
     ("Frameworks", "General-purpose deep learning frameworks."),
-    ("Attention & Sequence Models", "Attention kernels, linear and sparse attention, and sequence models."),
+    ("Attention & Transformer Kernels", "Attention kernels, sequence models, and Transformer/MoE building blocks."),
     ("Quantization, Kernels & Operator Libraries", "Quantization, fast transforms, and GPU operator libraries."),
     ("Compilers, Runtimes & Memory", "Compiler backends, kernel DSLs, memory management, and KV cache."),
     ("Benchmarks", "Sample suites and benchmark cases for validation."),
@@ -49,38 +49,38 @@ REPO_CATEGORY = {
     "sglang-mars": "Inference Serving",
     "vllm-omni-mars": "Inference Serving",
     "sglang-omni-mars": "Inference Serving",
-    "ollama-mars": "Inference Serving",
-    "triton-inference-server-mars": "Inference Serving",
-    "deep-ep-mars": "Inference Serving",
-    # Model Toolchains & Runtimes
-    "llama.cpp-mars": "Model Toolchains & Runtimes",
-    "ctranslate2-mars": "Model Toolchains & Runtimes",
-    "transformer-engine-mars": "Model Toolchains & Runtimes",
-    "DiffSynth-Studio-mars": "Model Toolchains & Runtimes",
-    "whisperx-mars": "Model Toolchains & Runtimes",
-    "onnxruntime-mars": "Model Toolchains & Runtimes",
-    "torchcodec-mars": "Model Toolchains & Runtimes",
+    # Local & Specialized Inference
+    "llama.cpp-mars": "Local & Specialized Inference",
+    "ollama-mars": "Local & Specialized Inference",
+    "triton-inference-server-mars": "Local & Specialized Inference",
+    "whisperx-mars": "Local & Specialized Inference",
+    "ctranslate2-mars": "Local & Specialized Inference",
+    "onnxruntime-mars": "Local & Specialized Inference",
+    "DiffSynth-Studio-mars": "Local & Specialized Inference",
     # Frameworks
     "pytorch-mars": "Frameworks",
     "torchvision-mars": "Frameworks",
     "torchaudio-mars": "Frameworks",
-    # Attention & Sequence Models
-    "flash-attention-mars": "Attention & Sequence Models",
-    "flash-attn-3-mars": "Attention & Sequence Models",
-    "flash-attn-4-mars": "Attention & Sequence Models",
-    "flash-linear-attention-mars": "Attention & Sequence Models",
-    "flash-prefill-mars": "Attention & Sequence Models",
-    "flash-kda-mars": "Attention & Sequence Models",
-    "flash-mla-mars": "Attention & Sequence Models",
-    "flash-moba-mars": "Attention & Sequence Models",
-    "flashinfer-mars": "Attention & Sequence Models",
-    "hstu-attn-mars": "Attention & Sequence Models",
-    "qwen-sparse-attn-mars": "Attention & Sequence Models",
-    "causal-conv1d-mars": "Attention & Sequence Models",
-    "mamba-ssm-mars": "Attention & Sequence Models",
-    "block-sparse-attn-mars": "Attention & Sequence Models",
-    "sageattention-mars": "Attention & Sequence Models",
-    "spargeattn-mars": "Attention & Sequence Models",
+    "torchcodec-mars": "Frameworks",
+    # Attention & Transformer Kernels
+    "flash-attention-mars": "Attention & Transformer Kernels",
+    "flash-attn-3-mars": "Attention & Transformer Kernels",
+    "flash-attn-4-mars": "Attention & Transformer Kernels",
+    "flash-linear-attention-mars": "Attention & Transformer Kernels",
+    "flash-prefill-mars": "Attention & Transformer Kernels",
+    "flash-kda-mars": "Attention & Transformer Kernels",
+    "flash-mla-mars": "Attention & Transformer Kernels",
+    "flash-moba-mars": "Attention & Transformer Kernels",
+    "flashinfer-mars": "Attention & Transformer Kernels",
+    "hstu-attn-mars": "Attention & Transformer Kernels",
+    "qwen-sparse-attn-mars": "Attention & Transformer Kernels",
+    "causal-conv1d-mars": "Attention & Transformer Kernels",
+    "mamba-ssm-mars": "Attention & Transformer Kernels",
+    "block-sparse-attn-mars": "Attention & Transformer Kernels",
+    "sageattention-mars": "Attention & Transformer Kernels",
+    "spargeattn-mars": "Attention & Transformer Kernels",
+    "deep-ep-mars": "Attention & Transformer Kernels",
+    "transformer-engine-mars": "Attention & Transformer Kernels",
     # Quantization, Kernels & Operator Libraries
     "bitsandbytes-mars": "Quantization, Kernels & Operator Libraries",
     "fast-hadamard-transform-mars": "Quantization, Kernels & Operator Libraries",
@@ -112,6 +112,7 @@ REPO_CATEGORY = {
     "cugraph-mars": "Scientific Computing",
     "cuml-mars": "Scientific Computing",
     "raft-mars": "Scientific Computing",
+    "cudf-mars": "Scientific Computing",
     # AI4S
     "pyg-mars": "AI4S",
     "gasal2-mars": "AI4S",
@@ -132,7 +133,7 @@ INTRO = {
     "ollama-mars": "Local LLM service with zero-source-patch integration",
     "triton-inference-server-mars": "Model serving stack with KServe v2 protocol",
     "deep-ep-mars": "Expert-parallel communication for MoE inference",
-    # Model Toolchains & Runtimes
+    # Local & Specialized Inference
     "llama.cpp-mars": "Lightweight GGUF LLM inference engine, CLI, and OpenAI-compatible server",
     "ctranslate2-mars": "Optimized inference engine for Transformer models",
     "transformer-engine-mars": "Transformer Engine Python API compatibility layer",
@@ -144,7 +145,7 @@ INTRO = {
     "pytorch-mars": "Core PyTorch framework port",
     "torchvision-mars": "Vision datasets, transforms and model zoo",
     "torchaudio-mars": "Audio I/O and audio processing operations",
-    # Attention & Sequence Models
+    # Attention & Transformer Kernels
     "flash-attention-mars": "Fast exact attention with 4 independently packaged sub-libraries",
     "flash-attn-3-mars": "FlashAttention-3 public API with native HCFLASH kernel binding",
     "flash-attn-4-mars": "Standalone FlashAttention-4 kernel implementation with built-in codegen",
@@ -225,8 +226,8 @@ def classify(name, tags):
         return REPO_CATEGORY[name]
     low = name.lower()
     if any(k in low for k in ("attn", "attention", "mamba", "conv1d", "kda", "mla")):
-        return "Attention & Sequence Models"
-    return "Model Toolchains & Runtimes"
+        return "Attention & Transformer Kernels"
+    return "Local & Specialized Inference"
 
 
 def build_sections():
