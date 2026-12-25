@@ -784,6 +784,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 18. **Gitee SSH 推送受本机 ssh 系统配置损坏影响**（2026-12-24 实测）：本机 `/etc/ssh/ssh_config.d/` 存在损坏配置时，git 对 Gitee 的 SSH 操作报「Bad owner or permissions on /etc/ssh/ssh_config.d/...」→ 用 `GIT_SSH_COMMAND="ssh -F /dev/null"` 前缀执行 git push/ls-remote（与 §9.5 ssh/scp/rsync `-F /dev/null` 同口径，补 git 场景；§12.2 gitee remote 即 SSH）。另 **Gitee API token 与 git 凭据可能不同源**：credential store 里的 gitee 条目可能是 git 口令而非 API 个人令牌——API 401 时勿反复重试，标记待用户补充令牌。
 19. **Gitee 删 tag 连带删除关联 Release**（2026-12-25 实测）：`git push gitee :refs/tags/<tag>` 删 tag 后，Gitee 自动删除该 tag 关联的 Release（列表静默少一条）→ 超配额仓 tag 强推被拒时的「删+重推」处置必须**随后按 GitHub 同标题/正文重建 Release**（target_commitish=新 tag SHA），并核对 release 总数。
 20. **Gitee 仓超免费配额时 tag 强推被拒、delete+新建可过**（2026-12-25 实测）：仓体积超免费配额（如 1024MB）时，tag 的 force update（`+ old...new`）被拒「Repo size exceeds quota」，但删除后重推（`* [new tag]`）与分支强推可通过——配额膨胀主因是多次重写式发布的不可达对象累积，治本须网页端仓库 GC（Settings → Git GC）释放；处置后仍随时可能再拒，重写式发布前先看仓体积余量。
+21. **只读 HOME 下 git push 凭据存储锁致命错误**（2026-12-25 实测，DSH 沙箱 home 只读场景）：`credential.helper=store` 默认写 `~/.git-credentials.lock`，home 只读时报 `fatal: unable to get credential storage lock ... Read-only file system` 并中断 push（GitHub 侧有时因凭据已缓存而幸免，Gitee 侧易触发）。规避：`git -c credential.helper= -c credential.helper='store --file=<可写路径>/.cs-creds' push ...`——**先空值清空全局 helper 列表，再指向凭据库的可写副本**（单纯 `-c` 追加不覆盖全局项，仍会先撞只读 store）；推送完成删除临时凭据副本。
 
 ## 10. 存量仓库整改（可选，高风险操作）
 
