@@ -94,6 +94,19 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-25（深夜，真机闭环）：main-mars 接入 `mars-hpcc-sdk-patches` 两项平台补丁，
+  覆盖率编译 97→100/167（59.9%）、运行 88→91/167（54.5%，已编译口径 91.0%）。
+  ① `<cuda/cmath>` libcu++ 兼容头（补丁族 mars-compat-headers，GAPS #14）+ ②
+  `__grid_constant__` 空宏（recipe htcc-grid-constant-keyword，GAPS #15）→ 修复
+  vectorAdd/simpleAtomicIntrinsics/LargeKernelParameter（真机 build+run 双 pass）。
+  **关键机制**：cucc wrapper 经 CUDA_PATH 解析 `<cuda/...>`（非 mock include 根），故兼容头
+  须以 per-sample compat 目录 + `-isystem` 注入 CMAKE_CUDA_FLAGS（对齐 /opt/hpcc-patches
+  include 模型），仅 stage 进 mock include 不可见。harness 改动入仓 main-mars
+  `mars/tests/harness.py`（052258a），AGENTS §2 注明补丁归属。**预研定界**：WS3 链接错误
+  15 例 = 图形互操作注册符号缺口（cu-bridge 无 `wcudaGraphicsGLRegister*`，③）；WS6 运行
+  失败 9 例 = 3 硬件特性豁免 + PTX JIT + driver 私有内存限制 + 2 超时 + randomFog 数值不符
+  （待取证）+ IPC；GAPS #14–#22 入册（sdk-patches）。真机 `~/cu-bridge/CUDA_DIR`（CUDA_PATH）
+  曾整体为空（环境回归），从 cubridge-home 恢复。
 - 2026-12-25（晚）：main README 版本矩阵改版——以适配分支结果为主列（编译/运行通过数 +
   占全部可测 case 百分比，口径=run/总数，与各分支 README/四态清单一致），基线压缩为对照列，
   已编译口径运行通过率入脚注（各线 87.8%–90.7%）；README_CN 表格中文化、两版同口径。
