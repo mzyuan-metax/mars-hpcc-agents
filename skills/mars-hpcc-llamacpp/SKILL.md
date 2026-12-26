@@ -252,6 +252,17 @@ VMM 构建 tbo SIGABRT(勿以 build-cmake-vmm 门禁)/单卡 pin 枚举为 HPCC0
   GPU 面待驱动态恢复 `-ngl 99` 补录。
 - 长任务 detach 口径入档：llama-bench 前台 ssh 断连即死——nohup setsid + 日志落盘。
 
+## VMM top_k SIGABRT 定界（2026-12-26 复现 + 根因层定位）
+
+- **复现**：VMM 构建 test-backend-ops -o TOP_K = core dump；非 VMM 构建同 op
+  **2/2 passed**；ARGSORT op VMM 构建 **2/2 passed** → VMM 路径特异。
+- **根因层**：abort 于 `top_k_argsort_cuda` top-k.cu:315 的
+  `CUDA_CHECK(cudaMemcpy2DAsync(...))`（ggml-cuda.cu:128 HPCC error 断言）=
+  **strided D2D cudaMemcpy2DAsync 在 VMM 池缓冲上失败**（栈能力缺口）；bitonic
+  argsort 内核本身无恙（ARGSORT 过）。
+- **workaround 候选**：VMM 下改逐行 1D 拷贝或 contiguous staging（top-k.cu 手术，
+  待迭代）；当前口径 = 非 VMM 构建门禁（VMM-off 默认配置不受影响）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
