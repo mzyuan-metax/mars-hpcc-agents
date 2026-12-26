@@ -85,6 +85,17 @@ pip install --no-index --find-links <wheelhouse> \
 换 SDK：hcoplib/torch/triton 栈 wheel 需同 SDK 重配；is_hpcc() 检测口径不变；
 重跑生成验证 + triton 广度套件作门禁。
 
+## 性能优化波次（2026-12-26 轮 #17 serve 面首闭环）
+
+- **mars/PERF.md 在位**（分支 1.0.1）：serve 基线——health 就绪 **98 s**（冷启动 JIT
+  编译主导）；/generate n=10 median **182.5 ms** / p90 187.8 / min 181.7；chars 3150。
+- **bring-up env 四件入档**（serve 面阻塞链全闭环）：ninja 在 PATH（triton JIT shell
+  out）；`CUDA_HOME` = 虚拟 CUDA 工具包（nvcc shim → cucc）；`CPATH` = cu-bridge
+  CUDA_DIR/include（`__macro_htcc.h` 等 htcc 宏头）；GPU pin 空闲卡。
+- **triton 换装口径入档**：sglang-venv 内"上游 triton + 就地 mars 补丁"构建为
+  `load_binary(None)` 根因 → 换装规范 triton-mars wheel（docker wheelhouse 在位）。
+- pynvml 契约面（8 函数/7 常量/结构体/子类）wheel 线安装口径在案。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
