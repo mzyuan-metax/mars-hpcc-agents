@@ -92,10 +92,14 @@ faiss find_package(BLAS REQUIRED) 硬依赖）；g++ 11.4（C++20 + `<bit>` 支�
     路径（`LoadStoreOperators`/`PQCodeLoad` 的 `USE_AMD_ROCM` 分支：
     `__builtin_nontemporal_load`+`ext_vector_type` htcc 支持）+ `PtxUtils.cuh` 位运算/
     lane 原语 C++ 化（htcc 内联汇编仅 `r` 约束，GAPS #6）；④ `StandardGpuResources`
-    warpSize 断言放行 64。验证：GpuIndexFlatL2 真机对拍 CPU 逐位一致（5.7e-6 / 0 不匹配）
-    + **IVFFlat 对拍 PASS（2026-12-26）**；双 Release 已发布（`v1.16.1-gpu` / `v1.10.0`，
-    wheel 本地版本段 `+faiss<版本>.hpcc<SDK>`）；遗留 = IVFPQ/IVFSQ 族对拍（待 GPU 空闲
-    窗口）+ 性能调优。
+    warpSize 断言放行 64。验证：**Flat/IVFFlat/IVFPQ/IVFSQ 四族真卡对拍 CPU 全 PASS**
+    （2026-12-26；FlatL2 5.7e-6 / IVFPQ 随机数据严格有序门禁 7.2e-7 / IVFSQ 5.7e-6，
+    均 0 不匹配，双版本一致）；双 Release 已发布（`v1.16.1-gpu` / `v1.10.0`，
+    wheel 本地版本段 `+faiss<版本>.hpcc<SDK>`）。
+    **PQ 平局口径（KI-08）**：结构化数据（sin 滑窗）PQ 距离精确平局 → top-k 成员选取
+    实现相关（距离门禁仍成立 3.8e-6；随机数据严格有序门禁 PASS 证非计算错误）——
+    IVFPQ 验证用随机数据。对拍测试入库 `mars/tests/gpu/`（C++ 对拍 + 排队 runner）。
+    遗留 = 性能调优。
     **坑**：`FAISS_ENABLE_ROCM=ON` 强制 `find_package(HIP)`（Mars 无 ROCm）→ 只能
     `-DUSE_AMD_ROCM` 走预处理器宏、勿启用 CMake ROCm 选项；`tiled_partition<64>` 要求
     block 为 64 倍数。RAPIDS/cuGraph 等 warp kernel 移植同理（sdk-patches recipe
