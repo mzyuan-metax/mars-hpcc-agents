@@ -82,6 +82,14 @@ Python 包为主 + 设备内核（get_dispatch_layout 路径）经 cu-bridge 链
 htcore 架构（X201=htcore1000 / X203=htcore1500），编译目标 `-offload-arch native`；
 换 SDK 复核 HCCL 符号面与 cu-bridge 链接；重跑全链验证。
 
+## 性能优化波次（2026-12-26 轮 #33 闭环）
+
+- **mars/PERF.md 在位**：HCCL 编排式 dispatch **0.464 ms** / combine **0.132 ms**
+  （world=1 回环口径；双卡真实 all_to_all 面待补）。
+- **契约流入档**：get_dispatch_layout 5 元组 → dispatch 关键字三件（topk_idx/
+  topk_weights/num_tokens_per_rank/is_token_in_rank/num_tokens_per_expert）→
+  handle = ret[4] → combine(handle=)；此前 arity"不一致"判 = API 误用记录更正。
+
 ## 待验证 / 已知缺口
 
 - [x] **功能测试闭环（2026-12-25）**：runner 分支自适应范式（v1.1 套件按模块
