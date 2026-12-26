@@ -78,6 +78,16 @@ cu-bridge 链 + AOT fatbin 多架构（htcc）；构建口径见工作树 AGENTS
 AOT fatbin 按 htcore 世代编译（1000/1500/1600）——换 SDK/新 GPU 世代需补对应架构实例化；
 tvm-ffi 版本与 hcTlass 面随 SDK 升级复核。
 
+## 门控观察项 8 实证定界（2026-12-26 扫描）
+
+- **fp8/int4/mxfp 入口零缺失（清洁门控）**：flashinfer 0.2.6 hpcc 构建 dir() 扫描
+  fp8/int4/mxfp 名称 = **空列表**；gemm 面在位（SegmentGEMMWrapper/gemm/rmsnorm 族，
+  fp16/bf16 路径）。fp8 prefill 无 flashinfer.fp8 模块。
+- 定界结论：门控观察项 8 = **本世代（htcore1000）API 面清洁缺失**（无 fp8 入口 =
+  门控如文档有效，非缺陷非崩溃）；fp8 prefill=htcore1600 世代门控口径实证闭环。
+- prefill wrapper 契约在位（BatchPrefillWithPagedKVCacheWrapper/Ragged 构造面；
+  kv_layout 参数契约 KeyError 为调用侧口径，非库缺陷）。
+
 ## 待验证 / 已知缺口
 
 - [x] **KI-FI-01 AOT/JIT 产物加载符号缺口（2026-12-25 修复并真机验证）**：ninja link
