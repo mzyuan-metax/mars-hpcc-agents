@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-26 | ① | `mars-hpcc-flash-kda` | 性能优化轮 #27：flash-kda PERF.md（22.2 µs/token 线性序贯基线；chunk 路线阻塞在案）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-hstu-attn` | 性能优化轮 #26：hstu PERF.md（varlen 核 1.787 ms = 38.5 TFLOPS eff，同族参照持平偏优）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-flash-prefill` | 性能优化轮 #25：flash-prefill PERF.md（3.921 ms = 17.5 TFLOPS eff ≈ FA4 级带；跨核类别差 10.7× 入档）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-ollama` | 性能优化轮 #24：ollama PERF.md（serve 2s / 508.6 ms 中位 / 134.3 tok/s eval；Go 服务层开销 ≈10% 定界）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，9aaa4ef 已推） | 已脱敏同步 |

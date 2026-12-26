@@ -104,6 +104,13 @@ compat.py 内联 shim）。**技能依赖**：
 纯 Python+Triton 层随 hcTriton 版本走；换 SDK 重验 hcTriton 编译（fused_recurrent
 路径）+ torch_ref 对拍（一键入口 `mars/tests/run_functional_tests.sh`）。
 
+## 性能优化波次（2026-12-26 轮 #27 闭环）
+
+- **mars/PERF.md 在位**：FlashKDA fwd 基线（B1H8K128 bf16）——**µs/token 恒定
+  22.2–22.8 = 时延对 T 严格线性**（序贯 delta-rule 递推 latency-bound 实证）；
+  chunk 并行扫描路线阻塞在案 → 交付核 = fused_recurrent 序贯路线基线；跨核类别差
+  口径入档防误读。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
