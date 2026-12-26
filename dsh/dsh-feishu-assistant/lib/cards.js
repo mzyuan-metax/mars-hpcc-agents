@@ -42,11 +42,23 @@ function button(text, type, value, confirm, width) {
   return b
 }
 
+/** 飞书卡片正文禁大标题（官方样式规范：大标题显丑，正文一律加粗）：
+ *  #~###### 标题行降级为 **加粗**；代码围栏（```/~~~）内的 # 注释不动。 */
+function demoteHeadings(text) {
+  const lines = String(text ?? '').split('\n')
+  let inFence = false
+  return lines.map((l) => {
+    if (/^\s*(```|~~~)/.test(l)) { inFence = !inFence; return l }
+    if (inFence) return l
+    return l.replace(/^(\s*)#{1,6}\s+(.+?)\s*#*\s*$/, '$1**$2**')
+  }).join('\n')
+}
+
 /** 会话完成/出错通知卡片：标题=会话标题，完成色=会话身份色，出错恒红。
  * 长正文 → 预览 + 折叠面板（面板内 notation 12px，小于正文 14px，代码块/表格不再显大）。
  * 回复方式 = 飞书原生「回复」本卡片（引用回复路由），卡片上不放按钮。 */
 export function completionCard({ title, workspace, code, body, isError }) {
-  const text = String(body ?? '')
+  const text = demoteHeadings(body)
   const elements = []
   if (text.length > 280) {
     const preview = text.slice(0, 120).replace(/\s*\n+\s*/g, ' ') + '…'

@@ -274,6 +274,8 @@ const panel = longCc.body.elements.find((e) => e.tag === 'collapsible_panel')
 ok('long body collapsible notation', !!panel && panel.expanded === false && panel.elements[0].text_size === 'notation')
 const shortCc = completionCard({ title: 'T', workspace: 'w', code: 'a1b2c3', body: '短内容' })
 ok('short body no panel', !shortCc.body.elements.some((e) => e.tag === 'collapsible_panel'))
+const hdCard = completionCard({ title: 'T', workspace: 'w', code: 'a1b2c3', body: '# 大标题\n正文一行\n```bash\n# 注释保留\n```' })
+ok('headings demoted, code fences kept', hdCard.body.elements[0].content.includes('**大标题**') && hdCard.body.elements[0].content.includes('# 注释保留') && !hdCard.body.elements[0].content.includes('\n# 大标题'))
 
 // ---- 快捷操作与回复模式 ----
 const sentQ = sentCmd.length
