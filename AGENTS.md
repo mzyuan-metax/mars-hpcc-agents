@@ -272,3 +272,26 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    或 Gitee 组织介绍需网页端编辑时，才人工处理；常规版本更新一律自动。
 7. **登记**：自动更新结果记入 `skills/CHANGELOG.md`
    （日期 | profile 自动更新 | commit SHA | 仓库数），随本库迭代一并提交。
+
+## 13. DSH 配置热生效规范（2026-12-26 确立）
+
+**规范：DSH 支持配置热重启（热生效）——修改 `cordis.patch.yml` 后无需重启进程，
+保存即生效；不得再按「改配置必须重启」的旧假设操作。**
+
+1. **机制**：`@deepseek-ai/dsh-hmr` 用 chokidar 监听 profile 的 `cordis.patch.yml`
+   （含 home 级 patch、overlay、profile `package.json`）；文件变更自动触发
+   `reconcileProfile()` → `recomposeProfile()`，把新配置实时注入运行中的 loader，
+   受影响插件按新配置重挂载，**执行中的会话/任务不中断**。
+2. **适用边界**：
+   - **配置类变更**（插件 config、启停、模型 provider/`contextWindow`、
+     `additionalWritableRoots` 等）：保存即热生效；
+   - **模块代码类变更**（插件 `lib/`、`src/` 构建产物）：HMR 让旧代码继续运行
+     直到下次重启（日志 warning），或经 `plugin_manager` 对插件行做
+     禁用→启用触发重挂载；只有少数场景报 `restartReason` 才真需要重启进程。
+3. **验证方法**（热生效后必做）：
+   - `cordis_inspect` Host `Service.listService`：目标服务存在 = 插件挂载成功；
+   - `cordis_inspect` Host `Config.listConfigs`（按 `name`/`entry`）：确认投影 schema；
+   - 配置非法会 fail-fast（插件加载失败、服务消失），服务在 = 配置被接受。
+4. **实证**：compaction-basic 调优（thresholdRatio 0.7 / retainRatio 0.1 /
+   summarizationProvider qwen4-3 / qwen4-3+qwen4-4 双 modelPolicies）保存即热生效，
+   `ctx.compaction` 服务存活。详见 `dsh/dsh-skills-experience.md` §7.7。
