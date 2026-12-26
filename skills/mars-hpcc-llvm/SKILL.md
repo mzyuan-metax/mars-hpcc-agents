@@ -101,6 +101,18 @@ ninja -C <build> MLIRGPUToHPCCTransforms                         # ③ GPUToHPCC
   矩阵待厂商补全 gpu2hpcc pass 后补。
 - 队列位置：#7 已闭环（#6 tvm 执行面 pending wheel/包完整性链在跑）。
 
+## gpu2hpcc 部分转换契约定界（2026-12-26 launch 样本实证）
+
+- **已转换面**：gpu.func kernel 体 → llvm.func（memref ABI struct 解包 lowering；
+  hpcc 方言操作在位可用）——无 launch_func 样本转换成功实证。
+- **未转换面**：host 侧 `gpu.launch_func` **无 lowering 规则**（"failed to legalize
+  operation 'gpu.launch_func' ... explicitly marked illegal"）= 部分转换契约边界
+  实证（⏳ 闭环）。
+- **验证器前置坑**（入档）：gpu.container_module 属性须挂 **builtin.module**（挂
+  gpu.module 上报 "expected attribute attached to builtin.module"）；kernel func 须
+  带 `gpu.kernel` 属性（缺失报 "kernel function is missing the gpu.kernel attribute"）；
+  容器属性缺失报 "kernel container 'm' is undefined"。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
