@@ -78,7 +78,7 @@
 | `mars-hpcc-cuda-samples` | cuda-samples-mars |
 | `mars-hpcc-diffsynth` | DiffSynth-Studio-mars |
 | `mars-hpcc-cupy` | cupy-mars（14.3.0 主线 / 12.0 对齐线） |
-| `mars-hpcc-faiss` | faiss-mars（CPU 路线） |
+| `mars-hpcc-faiss` | faiss-mars（CPU + GPU 源码自建双路线） |
 | `mars-hpcc-flash-attn-4` | flash-attn-4-mars |
 | `mars-hpcc-rmm` | rmm-mars |
 | `mars-hpcc-ctranslate2` | ctranslate2-mars |

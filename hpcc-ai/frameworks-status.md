@@ -234,3 +234,21 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - **sdk-patches 入册（用户定调 12-26）**：mars-hpcc-sdk-patches 纳入 profile §3 清单
   （EXTRA_REPOS，分类 Compilers, Runtimes & Memory）与 README Release 表（编译器与
   Kernel DSL 层，版本 0.2.0）；§3 清单 66 仓（64 -mars + hcoplib + sdk-patches）。
+
+## 11. 12-26 晚间批次（faiss GPU 路线 + hcoplib/sdk-patches 新版本线）
+
+> 盘点来源：每日盘点 SOP（2026-12-26 20:00）；并行会话 12-26 日间迭代（faiss GPU 源码
+> 自建路线、sglang 1.0.1 移植与性能矩阵、tvm wmma codegen 修复、LoopForge v2 入册）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| faiss-mars | v1.16.1 / v1.16.1-gpu / v1.10.0 | **GPU 源码自建路线新增**：warp-64 + cooperative_groups 自建（GpuIndexFlatL2/IVFFlat 真机对拍 PASS），与 CPU 路线（零语义改动 + oracle 对拍）双轨；v1.16.1-gpu / v1.10.0 双 Release | mars-hpcc-faiss |
+| hcoplib | 0.4.18 | 新 tag（0.4.17 → 0.4.18 版本线推进） | mars-hpcc-hcoplib |
+| mars-hpcc-sdk-patches | v0.3.0 | 独立版本线推进（v0.2.0 → v0.3.0，增量发布模型） | mars-hpcc-sdk-patches |
+
+**登记修正（12-26 晚）**：
+- README Release 表：faiss 行更新为双路线 + 三版本；hcoplib 0.4.18；sdk-patches 0.3.0；
+  目录结构补 loopforge/ 行；skills/README faiss 行同步双路线表述；
+- sglang 1.0.1 版本线在移植中（无 tag，README 只记已发布版本，待 tag 后登记）；
+- LoopForge LOOP 流程套件 v2 入册（loopforge/，GitHub 规范流 + gpu-run 排队 + 14 技能
+  绑定 6 角色，设计文档与幂等重建脚本随库）。

@@ -116,6 +116,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-26（五，晚）**：每日盘点批次——faiss-mars GPU 源码自建路线登记（v1.16.1-gpu /
+  v1.10.0 双 Release，README/skills-README 双路线表述）；hcoplib 0.4.18 与 sdk-patches
+  v0.3.0 新版本线登记；README 目录结构补 loopforge/ 行；frameworks-status 追加 §11。
+  核查：93 仓 / 64 -mars 零新增，tags/releases 零缺口，描述合规零违规，看板 72 全覆盖，
+  Gitee 64/64 全覆盖。
 - **2026-12-26（五）**：LoopForge LOOP 流程套件 v2 入册（`loopforge/`）——GitHub 规范流
   重构（特性分支→PR→评审→合并收尾），真机 GPU 测试一律经 gpu-run.sh 排队（flock+卡
   令牌，编译任务直跑不占令牌），14 个核心技能装入 LoopForge 并绑定 6 角色；真机地址按
