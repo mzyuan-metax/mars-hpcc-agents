@@ -85,6 +85,13 @@ description: 维护 hstu-attn-mars 仓库（HSTU 层次序列转换注意力算�
 厂商 wheel 库在列 hstu_attn-1.0（S2 全系）——binary_only 备选路径存在；
 本移植为源码轨（hcTriton 重写）。
 
+## 性能优化波次（2026-12-26 轮 #26 闭环）
+
+- **mars/PERF.md 在位**：HSTU varlen 核基线（T4096 H8 D128 bf16）——**1.787 ms =
+  38.5 TFLOPS eff**，与同族 flash_attn_varlen 参照（1.868 ms / 36.8）持平偏优——
+  hcTriton 重写核处于 triton 注意力能力带无异常慢面；跨核类别差口径同
+  flash-prefill 台账入档。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
