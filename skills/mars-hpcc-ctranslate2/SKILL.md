@@ -119,6 +119,14 @@ DEPS_DIR=~/ct2-mars-deps bash mars/scripts/build_mars.sh
 - 2026-12-24：v4.9.4 发布（main + 4.9.4 双分支，wheel 含 A4 CPU int8 + A1 cuDNN conv1d）；
   维护技能建立。AWQ portable 路由构建级验证 + Qwen3-0.6B 端到端为当日增量。
 
+## 性能优化波次（2026-12-26 轮 #20 闭环）
+
+- **mars/PERF.md 在位**：Qwen3-0.6B fp16 GPU decode 基线——单流 **110.0 tok/s**
+  （590.8 ms/65 tok 中位）、batch8 **778.7 tok/s**（7.1× 单流扩展兑现）。
+- API 口径入档：decoder-only = `Generator.generate_batch(start_tokens: list[list[str]])`
+  字符串序列口径；`Translator` 对 decoder-only 资产抛 seq2seq 错（契约面分列）。
+- 复现：`CUDA_VISIBLE_DEVICES=<gpu> python mars/benchmarks/mars_perf.py`。
+
 ## SDK 兼容
 
 以 hpcc SDK 3.10.2.6 校准（cu-bridge + libhcdnn/libhcblas/libhccompiler/libruntime_cu）；
