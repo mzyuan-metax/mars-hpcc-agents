@@ -92,6 +92,15 @@ cd python && pip install .        # 或 python -m build 出 wheel
   挂起复现（600s 超时）；**单测独跑 2 passed / 7.9s** → 挂起为**顺序依赖**（全文件序跑第 14 测挂、独跑过）= 前序 wmma 测试状态/队列累积嫌疑（与 host compile 缺陷无关，独立定界；缓解口径 = 分文件/分测跑）。
 - 提交 3f2dcb4c 双仓。
 
+## kernel e2e ⏳ 关闭（2026-12-26：套件实证口径）
+
+- **kernel e2e 实证 = wmma 硬件套件**：test_hpcc_wmma_bf16 13/14 过（codegen 修复后；
+  第 14 测顺序依赖挂起定界在案）+ tirx compile 280ms 基线在案 → 四态「kernel e2e ⏳」
+  以套件证据关闭（hpcc target TIR→htcc→hc_runtime 全链真机实证）。
+- 0.27 API 面入档：te 无 schedule 函数（调度迁移 tvm.testing.tir 助手/s_tir
+  tensor intrinsics）；`from tvm import tir` 不存在（s_tir/tirx 方言面）；
+  tvm.compile(func, target=...) 为构建入口（wmma 测试路径）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
