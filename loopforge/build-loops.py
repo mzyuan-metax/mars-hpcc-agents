@@ -313,26 +313,39 @@ def E(i, src, tgt):
     return {"id": f"e{i}", "source": src, "target": tgt, "when": "success"}
 
 PR_SCRIPT = '''set -eu
-WORK="$PWD/work"
+ROOT="$PWD"
+WORK="$ROOT/work"
 [ -d "$WORK" ] || { echo "FATAL: work/ 不存在"; exit 1; }
-cd "$WORK"
-git rev-parse --git-dir >/dev/null 2>&1 || { echo "FATAL: work/ 不是 git 仓库（adapt/implement 节点应已建分支提交）"; exit 1; }
+REPO=""
+if git -C "$WORK" rev-parse --git-dir >/dev/null 2>&1; then
+  REPO="$WORK"
+else
+  for d in "$WORK"/*/; do
+    [ -d "$d" ] || continue
+    if git -C "$d" rev-parse --git-dir >/dev/null 2>&1; then
+      if [ -n "$REPO" ]; then echo "FATAL: work/ 下存在多个 git 子目录，无法确定仓库根（请把源码置于 work/ 根或唯一子目录）"; exit 1; fi
+      REPO="${d%/}"
+    fi
+  done
+fi
+[ -n "$REPO" ] || { echo "FATAL: work/ 下无 git 仓库（adapt/implement 节点应已建分支提交）"; exit 1; }
+cd "$REPO"
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-echo "== 分支: $BRANCH =="
+echo "== 分支: $BRANCH（仓库根: $REPO）=="
 git log --oneline -5
-mkdir -p "$PWD/artifacts"
+mkdir -p "$ROOT/artifacts"
 {
   echo "# PR 交付报告"
   echo
   echo "分支: $BRANCH"
   echo
   echo "## 测试/验证摘要（四态口径见 artifacts/）"
-  for f in "$PWD"/artifacts/ftest.log "$PWD"/artifacts/verify.log "$PWD"/artifacts/ab-report.md "$PWD"/artifacts/probe-report.md; do
+  for f in "$ROOT"/artifacts/ftest.log "$ROOT"/artifacts/verify.log "$ROOT"/artifacts/ab-report.md "$ROOT"/artifacts/probe-report.md; do
     [ -f "$f" ] && { echo; echo "### $(basename "$f")（tail）"; tail -15 "$f"; }
   done
   [ -f "$WORK/ADAPT-NOTES.md" ] && { echo; echo "### ADAPT-NOTES.md"; head -40 "$WORK/ADAPT-NOTES.md"; }
   [ -f "$WORK/OPT-NOTES.md" ] && { echo; echo "### OPT-NOTES.md"; head -40 "$WORK/OPT-NOTES.md"; }
-} > "$PWD/artifacts/pr-report.md"
+} > "$ROOT/artifacts/pr-report.md"
 if ! git ls-remote origin >/dev/null 2>&1; then
   {
     echo "# PR 宿主侧执行清单（沙箱 git 凭据不可用）"
@@ -352,22 +365,32 @@ fi
 git push -u origin "$BRANCH" 2>&1 | tail -3
 echo "PUSH OK"
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-  gh pr create --title "loopforge: $BRANCH" --body-file "$PWD/artifacts/pr-report.md" 2>&1 | tail -2 || echo "PR 可能已存在（同分支），继续"
+  gh pr create --title "loopforge: $BRANCH" --body-file "$ROOT/artifacts/pr-report.md" 2>&1 | tail -2 || echo "PR 可能已存在（同分支），继续"
   echo "PR-CREATED"
 else
   REMOTE=$(git remote get-url origin | sed 's#\\.git$##')
   echo "gh 不可用：请在 GitHub 创建 PR（LoopForge 将自动登记到需求）："
   echo "  仓库: $REMOTE"
   echo "  分支: $BRANCH → main（Compare: $REMOTE/compare/main...$BRANCH）"
-  echo "  正文: 粘贴 artifacts/pr-report.md"
+  echo "  正文: 粘贴 $ROOT/artifacts/pr-report.md"
   echo "PR-NATIVE-SKIPPED（分支已推送，PR 待网页创建/自动登记）"
 fi
 '''
 
 MERGE_SCRIPT = '''set -eu
-mkdir -p "$PWD/artifacts"
-if [ -d "$PWD/work/.git" ]; then
-  cd "$PWD/work"
+ROOT="$PWD"
+mkdir -p "$ROOT/artifacts"
+REPO=""
+if git -C "$ROOT/work" rev-parse --git-dir >/dev/null 2>&1; then
+  REPO="$ROOT/work"
+else
+  for d in "$ROOT/work"/*/; do
+    [ -d "$d" ] || continue
+    if git -C "$d" rev-parse --git-dir >/dev/null 2>&1; then REPO="${d%/}"; break; fi
+  done
+fi
+if [ -n "$REPO" ]; then
+  cd "$REPO"
   BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && [ -n "$BRANCH" ]; then
     PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq ".[0].number" 2>/dev/null || true)
@@ -380,7 +403,10 @@ if [ -d "$PWD/work/.git" ]; then
   else
     echo "gh 不可用或无分支：请在 GitHub PR 页面点击 Merge；LoopForge 轮询会在合并后自动把需求标记完成"
   fi
+else
+  echo "work/ 下无 git 仓库——跳过自动合并（纯文档/资产类需求可直接收尾）"
 fi
+cd "$ROOT"
 {
   echo "# 合并后收尾（宿主侧）"
   echo
@@ -388,8 +414,8 @@ fi
   echo "2. 清理本地特性分支：git branch -d <loopforge/*>"
   echo "3. 涉及发布时：按版本命名规范打 tag / Release（README 不放审计日志）"
   echo "4. 经验沉淀：可复用结论走 skill-rsi LOOP 反哺技能"
-} > "$PWD/artifacts/merge-followup.md"
-cat "$PWD/artifacts/merge-followup.md"
+} > "$ROOT/artifacts/merge-followup.md"
+cat "$ROOT/artifacts/merge-followup.md"
 echo "MERGE-WRAP OK"
 '''
 
