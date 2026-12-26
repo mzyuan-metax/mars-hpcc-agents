@@ -1,0 +1,15 @@
+- insert:
+    - id: feishu-assistant
+      name: '@local/dsh-feishu-assistant'
+      config:
+        enabled: true
+        # 敏感值不入库（AGENTS §3）：主控群 chat_id / 白名单 open_id 由首次激活的
+        # bootstrap 自动配置，或手动写入 ~/.dsh/feishu-assistant/config.json。
+        # 注：DSH loader 对行配置字符串/数组有包装 bug，实际配置以 config.json 文件通道为准。
+        masterChatId: ''
+        allowedSenderIds: []
+        inboundMode: 'all'
+        assistantCwd: ''
+        consumeBotEvents: true
+        notifyStartup: true
+        debugTestCard: false

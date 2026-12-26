@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Feishu Assistant",
+    "description": "AI Feishu assistant: conversational supervision of sessions across workspaces, proactive completion/error alerts, and approval and question cards with one-tap answers.",
+    "detail": "docs/DETAIL.md"
+  }
+}
