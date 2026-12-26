@@ -15,6 +15,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 | `org-profile/` | 组织门面唯一权威源（README + 二维码），同步至 GitHub `.github` / Gitee（§12） | profile 内容变更时 |
+| `loopforge/` | LoopForge LOOP 流程套件维护产物（设计文档 README + 幂等重建脚本 build-loops.py） | LOOP 套件结构/角色/技能绑定变更时 |
 | `scripts/update-org-profile.py` | 组织 profile §3 清单自动生成与双端同步脚本（§12） | 资产库迭代时 |
 
 ## 2. 技能包规范（skills/）
@@ -115,6 +116,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-26（五）**：LoopForge LOOP 流程套件 v2 入册（`loopforge/`）——GitHub 规范流
+  重构（特性分支→PR→评审→合并收尾），真机 GPU 测试一律经 gpu-run.sh 排队（flock+卡
+  令牌，编译任务直跑不占令牌），14 个核心技能装入 LoopForge 并绑定 6 角色；真机地址按
+  §3 参数化（MARS_REAL_HOST 环境变量 + 文档占位符）；设计文档与幂等重建脚本随库入库。
 - **2026-12-26（五）**：sdk-patches 入册（用户定调）——mars-hpcc-sdk-patches 纳入
   profile §3（EXTRA_REPOS + Scientific 外分类 Compilers, Runtimes & Memory）与 README
   Release 表（编译器与 Kernel DSL 层）；§3 清单 66 仓；skills/README 计数修正 80 并补
