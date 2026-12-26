@@ -90,12 +90,17 @@ Conventional Commits，禁直推 main。
 | `agent-mars-asset` | mars-hpcc-audit / mars-hpcc-github |
 | `agent-mars-dev` | dev-overview / dev-apps / dev-runtime / dev-cpp / dev-frameworks / dev-libraries / dev-hccl / dev-profiling |
 
-技能全量安装于中枢项目（2026-12-26）：**82 个 = 14 核心 + 68 项目技能**，均含
-SKILL.md + references/ + scripts/ 全文件树、`shared=true`。项目技能=资产库各仓维护
-技能，`build-loops.py` 自动探测安装（资产库=单一事实源，内置孤儿清理：资产库删除/
-更名的技能重建时自动移除）。当前 LOOP 角色只绑定核心技能；项目技能由 Agent 节点按
-需求书经宿主只读路径读取（`~/.dsh/skills/<技能>/SKILL.md`，仓库专属技能在需求书指定），
-将来建仓库专属角色时可按需绑定。
+技能 82 个全量安装、**按项目归属**（2026-12-26，资产库=单一事实源）：
+- **中枢项目 18 个**：14 核心技能（绑定角色，角色共享级联 `shared=true`）+ 4 个
+  跨仓/方法论技能（docker / torch / metax-vllm / metax-docker-image）；
+- **64 个仓库项目各 1 个**：按仓维护技能（归属=所属项目，`shared=false`，
+  该项目「能力资产」可见）；
+- 归属判定：`build-loops.py` 模式解析 SKILL.md 描述（`维护 X 仓库` /
+  `发布到 mzyuan-metax/X` / `迁移为 X`）对照 `update-org-profile.py` 的
+  REPO_CATEGORY；无匹配留中枢。重建内置**归属纠正**（发现资产技能位于非归属
+  项目自动删除重建）；
+- 当前 LOOP 角色只绑定核心技能；项目技能由 Agent 节点按需求书经宿主只读路径
+  读取（`~/.dsh/skills/<技能>/SKILL.md`），将来建仓库专属角色时可按需绑定。
 技能脚本类引擎（audit.sh/sync-sanitize.sh）脚本节点仍走宿主只读路径
 `~/.dsh/skills/`（可执行、单一事实源）；角色提示词只写铁律+技能索引，技能更新后 LOOP 行为自动跟随。
 

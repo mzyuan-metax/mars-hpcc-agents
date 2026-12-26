@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""LoopForge Mars LOOP suite v2 — GitHub 开发规范重构。
+"""LoopForge Mars LOOP suite v3 — 中枢 + 仓库项目拓扑。
 
-变更（相对 v1）：
-1. LOOP 交付尾改为 GitHub 规范流：特性分支 → PR（附测试报告）→ 审批 → 合并/镜像收尾；
-2. 真机 GPU 测试节点一律经 ~/gpu-run.sh（flock+卡令牌排队，禁止抢卡；编译任务直跑）；
-3. 核心技能（mars-hpcc-agents/skills 镜像）上传为 LoopForge 资产并绑定角色；
-4. 旧 6 条 LOOP 与旧角色删除重建（env-patrol 保留不动）。
+v3 变更（相对 v2）：
+1. 项目拓扑：1 中枢（mars-loopforge，LOOP 套件单一事实源）+ 66 仓库项目全镜像；
+2. 技能归属：核心/跨仓技能→中枢（shared）；项目技能→归属仓库项目（模式解析
+   SKILL.md 描述判定归属；重建内置归属纠正）；
+3. 标记文件机制：Agent 节点写 work/.build-cmd/.test-cmd/.bench-cmd/.verify-cmd，
+   脚本节点优先执行标记命令、约定探测降级回退；
+4. 删除阶段含 unshare（角色共享级联技能共享，迁移重建须先释放 ID）。
 
-用法: printf 'PASSWORD' > /tmp/.lfpass && python3 build-loops.py
+用法: printf 'PASSWORD' > /tmp/.lfpass && MARS_REAL_HOST=user@host python3 build-loops.py
 """
-import json, os, sys, uuid, urllib.request, urllib.error, http.cookiejar
+import ast, json, os, re, sys, uuid, urllib.request, urllib.error, http.cookiejar
 
 BASE = "http://localhost:8090"
 PASS_FILE = "/tmp/.lfpass"
@@ -24,6 +26,44 @@ CORE_SKILLS = [
     "mars-hpcc-dev-runtime", "mars-hpcc-dev-cpp", "mars-hpcc-dev-frameworks",
     "mars-hpcc-dev-libraries", "mars-hpcc-dev-hccl", "mars-hpcc-dev-profiling",
 ]
+
+# ---------- 技能归属判定（v3：项目技能归仓库项目，核心/跨仓技能归中枢） ----------
+def _repo_keys():
+    """权威仓库清单：scripts/update-org-profile.py 的 REPO_CATEGORY 键（§12 规则源）。"""
+    try:
+        tree = ast.parse(open(os.path.join(ASSETS, "scripts/update-org-profile.py"), encoding="utf-8").read())
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for t in node.targets:
+                    if isinstance(t, ast.Name) and t.id == "REPO_CATEGORY":
+                        return list(ast.literal_eval(node.value).keys())
+    except Exception:
+        pass
+    return []
+
+_KEYMAP = {k.lower(): k for k in _repo_keys()}
+
+def owner_of(skill_id):
+    """SKILL.md 描述按固定句式模式解析 → 归属项目；无匹配（跨仓/方法论/MetaX 侧）留中枢。"""
+    try:
+        src = open(os.path.join(SKILLS_SRC, skill_id, "SKILL.md"), encoding="utf-8").read()
+    except OSError:
+        return PROJECT_ID
+    m = re.search(r"description:\s*(.+)", src)
+    desc = m.group(1) if m else src[:300]
+    cands = []
+    for pat in (r"维护\s+([A-Za-z0-9._-]+?)\s+仓库",
+                r"发布到\s+mzyuan-metax/([A-Za-z0-9._-]+)",
+                r"迁移为\s+([A-Za-z0-9._-]+?)[\s，。（(]"):
+        m = re.search(pat, desc)
+        if m:
+            cands.append(m.group(1))
+    for c in cands:
+        if c.lower() in _KEYMAP:
+            return _KEYMAP[c.lower()]
+        if (c + "-mars").lower() in _KEYMAP:
+            return _KEYMAP[(c + "-mars").lower()]
+    return PROJECT_ID
 
 cj = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
@@ -66,13 +106,14 @@ print(f"project: {s}")
 if s not in (200, 201): errors.append(("project", s, r))
 
 # ---------- 技能上传函数 ----------
-def upload_skill(skill_id):
+def upload_skill(skill_id, project_id=None):
+    project_id = project_id or PROJECT_ID
     root = os.path.join(SKILLS_SRC, skill_id)
     if not os.path.isdir(root):
         return f"src-missing"
     skill_md = os.path.join(root, "SKILL.md")
     content = open(skill_md, encoding="utf-8").read() if os.path.exists(skill_md) else ""
-    s, r = api("PUT", "/api/skills", {"id": skill_id, "name": skill_id, "projectId": PROJECT_ID,
+    s, r = api("PUT", "/api/skills", {"id": skill_id, "name": skill_id, "projectId": project_id,
         "description": f"Mars HTHPCC 技能（资产库 {skill_id} 镜像）", "content": content})
     if s not in (200, 201):
         return f"put:{s}:{str(r)[:120]}"
@@ -129,28 +170,29 @@ for sk in CORE_SKILLS:
     print(f"  del skill {sk}: {s}")
     if s not in (200, 204, 404): errors.append((f"del-skill:{sk}", s, r))
 
-# ---------- 2. 技能上传（核心 14 + 项目技能自动探测；资产库=单一事实源） ----------
-PROJECT_SKILLS = sorted(
+# ---------- 2. 技能上传（v3：核心→中枢；项目技能→归属项目；资产库=单一事实源） ----------
+ASSET_SKILLS = sorted(
     d for d in os.listdir(SKILLS_SRC)
     if os.path.isdir(os.path.join(SKILLS_SRC, d))
     and os.path.exists(os.path.join(SKILLS_SRC, d, "SKILL.md"))
-    and d not in CORE_SKILLS
 )
-print(f"\n== 技能上传（核心 {len(CORE_SKILLS)} + 项目 {len(PROJECT_SKILLS)}）==")
-for sk in CORE_SKILLS + PROJECT_SKILLS:
-    res = upload_skill(sk)
-    print(f"  {sk}: {res}")
-    if not res.startswith("ok"): errors.append((f"skill:{sk}", res))
-print("== 孤儿项目技能清理（资产库已删除/更名的）==")
-s_all, all_sk = api("GET", f"/api/skills?projectId={PROJECT_ID}")
+SKILL_OWNERS = {sid: (PROJECT_ID if sid in CORE_SKILLS else owner_of(sid)) for sid in ASSET_SKILLS}
+print("\n== 技能归属纠正（资产技能只允许存在于归属项目）==")
+s_all, all_sk = api("GET", "/api/skills")
 if isinstance(all_sk, list):
-    want = set(CORE_SKILLS) | set(PROJECT_SKILLS)
     for x in all_sk:
         sid = x.get("id") if isinstance(x, dict) else None
-        if sid and sid not in want:
-            api("PUT", "/api/skills", {"id": sid, "name": sid, "projectId": PROJECT_ID, "shared": False})
-            s_o, r_o = api("DELETE", f"/api/skills?id={sid}")
-            print(f"  orphan del {sid}: {s_o}")
+        cur = x.get("projectId") if isinstance(x, dict) else None
+        if sid in SKILL_OWNERS and cur and cur != SKILL_OWNERS[sid]:
+            api("PUT", "/api/skills", {"id": sid, "name": sid, "projectId": cur, "shared": False})
+            s_m, r_m = api("DELETE", f"/api/skills?id={sid}")
+            print(f"  misplaced {sid}: {cur} -> del {s_m}（将重建到 {SKILL_OWNERS[sid]}）")
+n_proj = sum(1 for v in SKILL_OWNERS.values() if v != PROJECT_ID)
+print(f"\n== 技能上传（核心 {len(CORE_SKILLS)}→中枢；项目技能 {n_proj}→归属项目）==")
+for sk in ASSET_SKILLS:
+    res = upload_skill(sk, SKILL_OWNERS[sk])
+    print(f"  {sk} -> {SKILL_OWNERS[sk]}: {res}")
+    if not res.startswith("ok"): errors.append((f"skill:{sk}", res))
 
 # ---------- 3. roles v2 ----------
 GITHUB_DISCIPLINE = """

@@ -1,9 +1,9 @@
 ---
 name: mars-hpcc-spargeattention
-description: 维护 spargeattention-mars 仓库（SpargeAttention 2.0.1 块稀疏量化注意力 → Mars HTHPCC）：hcTriton 融合量化器（厂商代码逐行保留）+ htcore 原生重写内核、均值池化/余弦相似度/top-cdf 块选择管线、厂商 .so 仅 Arch1000 符号、NHD-only 断言与 head_dim padding 契约；功能测试闭环（mars/tests 六步一键 runner + 块选择管线逐环节对拍 + 尾块未定义面 KI-SP08）。触发词：spargeattention-mars 维护、SpargeAttn Mars、块稀疏量化注意力、spargeattn_qk_int8_pv_fp16、top-cdf 块选择。
+description: 维护 spargeattn-mars 仓库（SpargeAttention 2.0.1 块稀疏量化注意力 → Mars HTHPCC）：hcTriton 融合量化器（厂商代码逐行保留）+ htcore 原生重写内核、均值池化/余弦相似度/top-cdf 块选择管线、厂商 .so 仅 Arch1000 符号、NHD-only 断言与 head_dim padding 契约；功能测试闭环（mars/tests 六步一键 runner + 块选择管线逐环节对拍 + 尾块未定义面 KI-SP08）。触发词：spargeattention-mars 维护、SpargeAttn Mars、块稀疏量化注意力、spargeattn_qk_int8_pv_fp16、top-cdf 块选择。
 ---
 
-# mars-hpcc-spargeattention —— spargeattention-mars 仓库维护
+# mars-hpcc-spargeattention —— spargeattn-mars 仓库维护
 
 > 维护 `mzyuan-metax/spargeattn-mars`（tag/Release v2.0.1）——SpargeAttention
 > （块稀疏量化注意力：均值池化/余弦相似度/top-cdf 块选择 + INT8-QK + FP16-PV；
