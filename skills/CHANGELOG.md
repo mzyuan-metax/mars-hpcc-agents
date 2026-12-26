@@ -17,6 +17,7 @@
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
+| 2026-12-26 | ① | `mars-hpcc-apex` | 性能优化轮 #19：apex PERF.md（FusedAdam 0.49x 融合兑现 / FLN 1.72x 反慢选型结论）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-sglang` | 性能优化轮 #17：sglang serve 面首闭环（median 182.5 ms / 冷启动 98 s）+ bring-up env 四件 + triton 换装口径 + pynvml 契约面入档 + 技能反哺 | 真机 GPU0 实跑（2026-12-26，1.0.1 分支已推 origin） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-causal-conv1d`/`mars-hpcc-mamba-ssm`/`mars-hpcc-bitsandbytes` | 性能优化轮 #15：三仓 PERF.md（cc1d 0.073 ms / mamba selective_scan 2.608 ms / bnb INT8 305.6 TFLOPS）+ 技能反哺×3 | 真机 GPU0 实跑（2026-12-26，三仓 main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-transformer-engine` | 性能优化轮 #14：TE PERF.md BF16 契约层开销比（Linear 0.87x / LN 1.00x / RMSNorm 3.16x fp32 累加契约成本）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |

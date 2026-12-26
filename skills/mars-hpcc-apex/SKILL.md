@@ -77,6 +77,13 @@ FusedRMSNorm fp16 1.9e-3；FusedAdam vs torch.optim.Adam（20 步）4.8e-7；Fus
 
 换 SDK 复核：GCC 版本约束、cu-bridge 对 apex 内核的 flag 翻译、重跑 test_apex_mars.py 全 6 项。
 
+## 性能优化波次（2026-12-26 轮 #19 闭环）
+
+- **mars/PERF.md 在位**：FusedAdam step **0.49x** AdamW（融合收益兑现）；FusedLayerNorm
+  **1.72x** 慢于 torch 原生 LN（移植核非栈内最优 LN 路径——选型结论：优化器用
+  FusedAdam、LN 走栈内 torch 路径）；两核亚毫秒非瓶颈面。
+- 复现：`CUDA_VISIBLE_DEVICES=<gpu> python mars/benchmarks/mars_perf.py`。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
