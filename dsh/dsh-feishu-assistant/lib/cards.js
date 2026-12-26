@@ -43,8 +43,9 @@ function button(text, type, value, confirm, width) {
 }
 
 /** 飞书卡片正文禁大标题（官方样式规范：大标题显丑，正文一律加粗）：
- *  #~###### 标题行降级为 **加粗**；代码围栏（```/~~~）内的 # 注释不动。 */
-function demoteHeadings(text) {
+ *  #~###### 标题行降级为 **加粗**；代码围栏（```/~~~）内的 # 注释不动。
+ *  卡片与 markdown 消息（助手回复）共用。 */
+export function demoteHeadings(text) {
   const lines = String(text ?? '').split('\n')
   let inFence = false
   return lines.map((l) => {

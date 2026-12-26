@@ -22,7 +22,7 @@ import {
   stripMentionText,
 } from './inbound.js'
 import { resolveCliPath, sendChat, runLarkCommand, EventConsumer, parseLarkJson } from './lark.js'
-import { approvalCard, questionCard, testCard, completionCard, patrolTreeCard, replyGuideCard, statusCard } from './cards.js'
+import { approvalCard, questionCard, testCard, completionCard, patrolTreeCard, replyGuideCard, statusCard, demoteHeadings } from './cards.js'
 import { isListCommand, parseCodeCommand, listLiveSessions, findByCode, renderSessionList, promptSession, sessionCode } from './commands.js'
 import { Assistant, loadState, saveState } from './assistant.js'
 
@@ -383,7 +383,7 @@ export class Monitor {
         meta.lastText = null
         return
       }
-      const text = meta.lastText
+      const text = demoteHeadings(meta.lastText)
       if (text && text.trim()) {
         void this.send(this.assistantSourceChat || null, { markdown: truncate(text, 4000) })
         this.appendMemory({ t: new Date().toISOString(), user: meta.lastUserText || null, assistant: truncate(text, 2000) })

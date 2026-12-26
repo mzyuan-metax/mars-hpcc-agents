@@ -388,5 +388,12 @@ await monitorCmd.onMenuEvent({ event: { event_key: 'dsh_status', operator_open_i
 await new Promise((r) => setTimeout(r, 30))
 ok('menu non-whitelisted falls back to master', sentTo.length === 2 && sentCmd[sentCmd.length - 1].card.header.title.content.includes('真机状态'))
 
+// ---- 助手回复标题降级（markdown 消息与卡片同规范）----
+monitorCmd.assistant.sessionId = 's-asst'
+monitorCmd.onSessionEvent({ id: 's-asst', header: { cwd: '/home/u/ws' } }, { type: 'assistant/message', data: { message: { role: 'assistant', content: [{ type: 'text', text: '# 大标题\n## 小标题\n正文' }] } } })
+monitorCmd.onSessionEvent({ id: 's-asst', header: { cwd: '/home/u/ws' } }, { type: 'turn/end', data: { reason: { kind: 'completed' } } })
+const asstSent = sentCmd[sentCmd.length - 1]
+ok('assistant reply headings demoted', asstSent.markdown.includes('**大标题**') && asstSent.markdown.includes('**小标题**') && !asstSent.markdown.includes('# 大标题'))
+
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail === 0 ? 0 : 1)
