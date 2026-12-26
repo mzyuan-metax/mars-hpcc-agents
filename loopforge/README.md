@@ -90,8 +90,12 @@ Conventional Commits，禁直推 main。
 | `agent-mars-asset` | mars-hpcc-audit / mars-hpcc-github |
 | `agent-mars-dev` | dev-overview / dev-apps / dev-runtime / dev-cpp / dev-frameworks / dev-libraries / dev-hccl / dev-profiling |
 
-已上传 14 个核心技能（含 SKILL.md + references/ + scripts/ 全文件树）。
-项目专属技能（60+，按仓库）不预装——移植具体仓库时按需追加上传并绑定。
+技能全量安装于中枢项目（2026-12-26）：**82 个 = 14 核心 + 68 项目技能**，均含
+SKILL.md + references/ + scripts/ 全文件树、`shared=true`。项目技能=资产库各仓维护
+技能，`build-loops.py` 自动探测安装（资产库=单一事实源，内置孤儿清理：资产库删除/
+更名的技能重建时自动移除）。当前 LOOP 角色只绑定核心技能；项目技能由 Agent 节点按
+需求书经宿主只读路径读取（`~/.dsh/skills/<技能>/SKILL.md`，仓库专属技能在需求书指定），
+将来建仓库专属角色时可按需绑定。
 技能脚本类引擎（audit.sh/sync-sanitize.sh）脚本节点仍走宿主只读路径
 `~/.dsh/skills/`（可执行、单一事实源）；角色提示词只写铁律+技能索引，技能更新后 LOOP 行为自动跟随。
 

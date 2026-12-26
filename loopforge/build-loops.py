@@ -129,12 +129,28 @@ for sk in CORE_SKILLS:
     print(f"  del skill {sk}: {s}")
     if s not in (200, 204, 404): errors.append((f"del-skill:{sk}", s, r))
 
-# ---------- 2. 技能上传 ----------
-print("\n== 技能上传 ==")
-for sk in CORE_SKILLS:
+# ---------- 2. 技能上传（核心 14 + 项目技能自动探测；资产库=单一事实源） ----------
+PROJECT_SKILLS = sorted(
+    d for d in os.listdir(SKILLS_SRC)
+    if os.path.isdir(os.path.join(SKILLS_SRC, d))
+    and os.path.exists(os.path.join(SKILLS_SRC, d, "SKILL.md"))
+    and d not in CORE_SKILLS
+)
+print(f"\n== 技能上传（核心 {len(CORE_SKILLS)} + 项目 {len(PROJECT_SKILLS)}）==")
+for sk in CORE_SKILLS + PROJECT_SKILLS:
     res = upload_skill(sk)
     print(f"  {sk}: {res}")
     if not res.startswith("ok"): errors.append((f"skill:{sk}", res))
+print("== 孤儿项目技能清理（资产库已删除/更名的）==")
+s_all, all_sk = api("GET", f"/api/skills?projectId={PROJECT_ID}")
+if isinstance(all_sk, list):
+    want = set(CORE_SKILLS) | set(PROJECT_SKILLS)
+    for x in all_sk:
+        sid = x.get("id") if isinstance(x, dict) else None
+        if sid and sid not in want:
+            api("PUT", "/api/skills", {"id": sid, "name": sid, "projectId": PROJECT_ID, "shared": False})
+            s_o, r_o = api("DELETE", f"/api/skills?id={sid}")
+            print(f"  orphan del {sid}: {s_o}")
 
 # ---------- 3. roles v2 ----------
 GITHUB_DISCIPLINE = """
