@@ -111,6 +111,13 @@ ollama serve 进程会占用显存并导致后续任务（编译、其他会话�
 ssh 自身命令行含同样字符串会被匹配，导致会话被杀（exit 255）。用 `ss -ltnp` 找
 PID 或 `ht-smi` 的 Process 段取 PID，再逐个 kill。
 
+## 性能优化波次（2026-12-26 轮 #24 闭环）
+
+- **mars/PERF.md 在位**：serve 面基线（Qwen3.5-2B IQ4_NL）——serve 就绪 **2 s**；
+  /api/generate 中位 **508.6 ms/64 tok**（p95 6156 ms 首请求冷载离群）；引擎上报
+  eval **134.3 tok/s**；稳态推得 ≈126 tok/s vs 引擎面 llama-bench 139.6 tok/s →
+  Go 服务层开销 ≈10% 量级。引擎复用口径入档（ollama 无自有 GPU 内核）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
