@@ -106,6 +106,14 @@ hpcc_kernellib.bc）。
 - 复现：`mars/benchmarks/mars_perf.py`（TRITON_CACHE_DIR 新鲜目录测冷编译）。
 - 队列位置：#3 已闭环（队列见 `.norm-work/PERF-OPT-BACKLOG.md`）。
 
+## tl.dot int8/fp8 定界（2026-12-26 探针）
+
+- **int8/fp8 tl.dot = codegen 缺口（已知限制定界）**：3 参累加器形态
+  `tl.dot(a, b, acc)` → Python 级 AssertionError；2 参带 constexpr out_dtype →
+  MLIR 断言 `FMA.cpp:28 aElem.getType() == tgtTy`（TritonGPUToLLVM/DotOpToLLVM
+  FMA 路径）；fp8e4m3 同破。裸 2 参 int8 形态单跑过但矩阵不可靠 → ops 覆盖清单
+  fp8/int8 dot 由 ⏳ 转**已知限制**（FMA  lowering 类型映射缺口，codegen 工作项）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
