@@ -242,3 +242,24 @@ description: <一句话定位：做什么 + 管线概要 + 关键产出>。触�
 2. 长会话观察：超阈值后自动出现压缩事件（报告浓缩条数与释放 token 数）；
 3. 任意会话输入 `/compact` 手动压缩，低于阈值也生效；
 4. 压缩摘要只保留返回文本（reasoning/工具调用不进 checkpoint）。
+
+### 7.7 更正：cordis.patch.yml 配置变更可热生效（2026-12-26 实证）
+
+此前 §6.2/§7.4 「patch 文件只在启动时解析」的结论**不完整**。实证：
+
+- `@deepseek-ai/dsh-hmr` 用 chokidar **监听 profile 的 `cordis.patch.yml`**
+  （及 home 级 patch、overlay、profile `package.json`）；
+- 文件变更 → `reconcileProfile()` → `recomposeProfile()` **实时重配运行中的
+  loader**：配置变更即时注入（插件按新配置重挂载），**无需重启进程、不中断
+  在执行会话**；只有**模块代码**变更才可能报 `restartReason`（旧代码继续跑到
+  重启为止）；
+- 验证手段：`cordis_inspect` Host `Service.listService`（service=compaction
+  存在即插件挂载成功）+ `Config.listConfigs`（entry 的投影 schema）；
+  配置非法会 fail-fast（插件加载失败、服务消失），服务在 = 配置被接受；
+- 实例：给 compaction-basic 写入 thresholdRatio 0.7 / retainRatio 0.1 /
+  summarizationProvider qwen4-3 / modelPolicies（qwen4-3+qwen4-4 双路由）后，
+  保存即热生效，`ctx.compaction` 服务存活确认。
+
+结论修正：`additionalWritableRoots` 等 sandbox-policy 配置同样可经此路径热生效；
+「必须重启」仅适用于模块代码级变更（如插件 lib 文件），且即便那种情况，
+HMR 也会让旧代码继续运行直到下次重启，不会崩溃。
