@@ -75,6 +75,17 @@ setuptools≥69.5.1,<80、setuptools-scm≥8、wheel≥0.45.1、packaging≥24.2
 - **skip 不污染 RC_ALL** runner 缺陷修复入档。
 - 并发重写处置：main 线重放推送；版本分支 tip 持续变动时镜像暂缓（不硬推）。
 
+## 数值对拍/lmdeploy 定界（2026-12-26 探针）
+
+- **rms_norm 数值对拍 PASS**：in-place 7 参形态（out, x, w, eps, None, None, False）
+  vs torch 参考 rel=2.30e-4（fp16 舍入类）——「数值对拍 ⏳」实证闭环。
+- **lmdeploy 模块契约面钉死**：reshape_and_cache_new 8 参签名
+  （k, v, kv_cache, slot_mapping, Tensor, str, float, float）入档；执行语义待上游
+  调用样例（sglang/lmdeploy 侧接线时实证）；lmdeploy_rotary_embedding /
+  paged_attention_v1 在位未执行（同待接线样例）。
+- CV 面：hcoplib 无独立 CV 扩展模块（op/_C/_moe_C/sgl_kernel/sgl_grouped_gemm_cuda/
+  lmdeploy 六模块）——「CV ⏳」口径修正为六模块面全覆盖探针（op 族已 runner 实证）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
