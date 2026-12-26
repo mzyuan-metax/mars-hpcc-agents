@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-sglang
-description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0/1.0.1，main 跟上游 main）：0.5.x 边界感知命名转换（mcoplib→hcoplib 等）+ 1.0.x 官方源码直移 + hpcc 适配集（JIT asm/PTX 软件回退、-lruntime_cu 链接、64KB-smem attention tile、Qwen4 PLE host-table pin_memory 路由）、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证、并发×长度性能矩阵基准。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装、sglang 1.0.1 移植、AWQ Marlin 缺口、sglang 性能矩阵。
+description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0/1.0.1，main 跟上游 main）：0.5.x 边界感知命名转换（mcoplib→hcoplib 等）+ 1.0.x 官方源码直移 + hpcc 适配集（JIT asm/PTX 软件回退、-lruntime_cu 链接、64KB-smem attention tile、Qwen4 PLE host-table pin_memory 路由、moe_align 64-lane warp 扫描修复）、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证、并发×长度性能矩阵基准。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装、sglang 1.0.1 移植、AWQ Marlin 缺口、sglang 性能矩阵、moe_align warp 扫描、Qwen4 fused_moe 崩溃。
 ---
 
 # mars-hpcc-sglang —— sglang-mars 仓库维护
@@ -134,7 +134,18 @@ pip install --no-index --find-links <wheelhouse> \
 - **Qwen4 PLE host-table**（`srt/layers/ple_host_table.py`）：`pinned` 后端在 CUDA 构建走
   `CudaRTLibrary` 断言 `libcudart is not loaded`（hpcc 无 libcudart，是 libruntime_cu）→
   hpcc 路由到 `torch.empty(..., pin_memory=True)`（经 torch 自身 CUDA 兼容运行时，得到同样的
-  page-locked host 指针）。**待真机验证**（Qwen4-35B-A3B tp=2）。
+  page-locked host 指针）。**真机已验证**（Qwen4-35B-A3B tp=2 模型加载通过 PLE，forward 推进
+  到 fused_moe 层）。
+- **单 CTA `moe_align` JIT 内核 64-lane warp 扫描缺陷**（`kernels/jit/csrc/moe/
+  moe_align_kernel.cu`，1.0.1/main 已修）：内核用硬件 `warpSize`（本目标 64）算 lane/warp，
+  但 warp shuffle 是 width 32（`kWarpThreads`=32，把每个硬件 warp 切成两个独立 32-lane 段）→
+  上半段 lane 丢失下半段贡献 → 块前缀和/padded 总数/expert map 偏移全错 →
+  `expert_ids`/`sorted_token_ids` 写错位置（留未初始化空洞）→ fused_moe 读到垃圾 expert id
+  → OOB 权重读 → 首个 MoE forward `cudaErrorIllegalAddress`（任何 MoE 模型；dense 模型不走
+  此路径故 Qwen3.5-4B 无恙）。修复：lane/warp 改用 `WARP_SIZE`(32) 派生 + 默认掩码 width-32
+  inclusive scan（与同文件 multi-block 内核约定一致）。**教训：64-lane 目标上，凡
+  `warpSize` 与 width-32 shuffle 混用的 JIT 内核都可疑；定界方法 = 隔离 harness 对拍
+  CPU 参考（align 输出逐字段），修复后跑崩溃矩阵 + fp32 数值对拍。**
 
 ## 性能矩阵基准设施与结果（2026-12-26）
 
@@ -158,7 +169,10 @@ pip install --no-index --find-links <wheelhouse> \
   模型不受影响。
 - **Qwen3.8-27B tp=1 OOM**：27B hybrid mamba，51.75GiB 权重 on 64GiB
   （`total_rest_memory=-5.28GB`）→ tp=2 必需。
-- **Qwen4-35B-A3B tp=2 必需**（~70GB bf16）。
+- **Qwen4-35B-A3B tp=2 必需**（~70GB bf16）。1.0.1 线曾阻塞于两缺陷（PLE host table +
+  单 CTA moe_align warp 扫描，均已修——见上）；修复后内核级验证通过（align 对拍 CPU 参考
+  全 PASS；隔离 fused_moe 矩阵 4/9 崩溃 → 0/9，数值 rel ≤ 0.6% vs fp32 参考）；服务端 e2e
+  复验排队（GPU 被外部服务占用时按纪律排队）。
 
 ## 待验证 / 已知缺口
 
