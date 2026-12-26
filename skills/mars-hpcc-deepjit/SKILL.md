@@ -149,6 +149,17 @@ SDPA 90.1 / hcTriton 31.3 / fa2·fa3-DeepJIT 15.8–16.0 / TileLang 7.2 TFLOPS�
 以 hpcc SDK 3.10.2.6 校准；kernel 依赖 htcore1000 能力面（warp 64 / 无内联 PTX /
 smem 64KiB），换架构世代须重验 async copy 与对齐约束。
 
+## cooperative ⏳ 定界（2026-12-26 探针：双缺口环境/接口定界）
+
+- **host 侧选项在位**（options.hpp cooperative optional + kernel.hpp
+  CU_LAUNCH_ATTRIBUTE_COOPERATIVE 属性路径）；**设备侧 cooperative-groups 未实证**。
+- **C++ 轨构建阻塞**：deep_jit/backend/hpcc/stable_torch_utils.h 需
+  torch/csrc/stable/accelerator.h——机器全部 venv（fa/omni030/sglang）torch 均无
+  stable ABI 头 → C++ harness 不可构建（环境缺口，非移植缺陷）。
+- **Python 轨未透出**：python_api.hpp 无 cooperative 暴露 → Python 集成面不可探。
+- 定界结论：KI-9 cooperative = **环境/接口双缺口**（torch-stable 头缺失 + Python API
+  未透出），待 torch-stable 头提供或 Python API 扩展后真机实证；不硬做。
+
 ## 待验证 / 已知缺口
 
 - [ ] cooperative 启动设备侧支持面（KI-9）：构造最小 cooperative-groups 探针验证
