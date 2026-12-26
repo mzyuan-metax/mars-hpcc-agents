@@ -118,6 +118,13 @@ head_dim 64/128/256 × GQA 分组 1–16 × decode/prefill × 边界行）；函
 纯 Python+Triton 随 hcTriton 走；换 SDK 重跑双对照验证。关联 vLLM-mars qsa_indexer
 工作（Goal-2 系）——Qwen4 模型线演进时同步评估。
 
+## 性能优化波次（2026-12-26 轮 #27 续闭环）
+
+- **mars/PERF.md 在位**：QSA 稀疏分页核基线 **0.097 ms**（s_q=1 Lsel=256 bf16
+  finite 自测）——split-K 稀疏 GQA 分页核健康。
+- **wheel 完整性坑入档**：docker wheelhouse cp312 wheel 缺 qsa_kernels.py（引用即
+  崩）——完整包 = worktree dist py3-none-any wheel。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
