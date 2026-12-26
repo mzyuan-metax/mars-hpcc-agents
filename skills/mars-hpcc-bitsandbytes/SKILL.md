@@ -118,6 +118,17 @@ cu-bridge flag 翻译与 hcBLASLt IMMA 路径随 SDK 升级复核；`CUCC_TARGET
 
 - **mars/PERF.md 在位**：INT8 GEMM 4096³ = **0.450 ms = 305.6 TFLOPS(int8)**（hcBLASLt IMMA 路径）；小形状面待补。
 
+## gemv_4bit 取证闭环（2026-12-26）
+
+- **缺陷定性**：`kgemm_4bit_inference_naive` fused 内核 = **htcc 工具链级误编译**
+  （kernels.cu 与上游 0.45.2 逐字节一致；fp16+bf16 同错 rel≈0.72–0.74、确定性、
+  配对别名模式；厂商工具链同源码正确）——非源码适配缺陷。
+- **修复**：mars 门控 fallback（`_is_hpcc_runtime()` → dequantize_4bit + torch
+  matmul；stride 规则遵上游契约布局）；附带修复 1-D 输出形状别名。
+- **验证**：test_gemv_4bit **192 passed / 0 failed**（修复前 192 failed）；4bit 回归
+  **243 passed / 0 failed**；直探针 rel 1.7e-4~1.9e-3。
+- 工具链误编译族登记 SDK 迭代清单（与 sglang 激活核 libdevice 符号族同族）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
