@@ -118,6 +118,15 @@ PID 或 `ht-smi` 的 Process 段取 PID，再逐个 kill。
   eval **134.3 tok/s**；稳态推得 ≈126 tok/s vs 引擎面 llama-bench 139.6 tok/s →
   Go 服务层开销 ≈10% 量级。引擎复用口径入档（ollama 无自有 GPU 内核）。
 
+## CLI 面实证定界（2026-12-26 探针，Qwen3.5-2B-BF16 主权重）
+
+- **PASS 实证**：create / show / run（生成含 "Hi" 输出）/ ps / stop / cp 全 rc=0。
+- **embed**：v0.40.23 CLI 无 embed 命令（unknown command）→ 嵌入走 API /api/embed，
+  CLI 面此项 = 命令不存在（非缺陷）。
+- **runner 缺陷**：`ollama runner` → `Error: MLX not available: failed to load`——
+  runner 子命令在 Linux/Mars 被路由到 MLX 加载器（平台错路由缺陷，入档待修）。
+- 探针纪律：serve 按 PID kill + ht-smi 复核 no process found（残留 serve 计数清零）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
