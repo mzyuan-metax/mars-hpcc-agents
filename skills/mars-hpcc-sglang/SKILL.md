@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-sglang
-description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0）：边界感知命名转换（mcoplib→hcoplib 等）、厂商专有 import try/except 守护、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装。
+description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0/1.0.1，main 跟上游 main）：0.5.x 边界感知命名转换（mcoplib→hcoplib 等）+ 1.0.x 官方源码直移 + hpcc 适配集（JIT asm/PTX 软件回退、-lruntime_cu 链接、64KB-smem attention tile、Qwen4 PLE host-table pin_memory 路由）、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证、并发×长度性能矩阵基准。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装、sglang 1.0.1 移植、AWQ Marlin 缺口、sglang 性能矩阵。
 ---
 
 # mars-hpcc-sglang —— sglang-mars 仓库维护
@@ -12,8 +12,8 @@ description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，�
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | mzyuan-metax/sglang-mars（分支 0.5.14 + main） |
-| 发布 | tags：v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0（12-20 核实；v0.5.14 当时仅 tag 无 Release 对象——后续版本按规范补齐） |
+| 仓库 | mzyuan-metax/sglang-mars（版本分支 0.5.14 / 0.5.21 / 0.5.23 / 1.0.0 / 1.0.1 + main 跟上游 main） |
+| 发布 | tags：v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0（12-20 核实）；v1.0.1 分支已建（12-26，tag 待发布规范补齐）。main 12-26 同步至上游 main（孤儿提交，适配基线沿用 1.0.1） |
 | wheel 版本 | `<上游版本>+mars<SDK版本>.torch<torch版本>`（后缀由 python/tools/get_version_tag.py 从 torch 构建后缀派生） |
 
 ## 依赖关系
@@ -51,6 +51,16 @@ IPython 闭包、dill、setuptools-scm<9 等 + torch 运行依赖。
    （真机实证 fused_add_rmsnorm/gelu_and_mul/silu_and_mul/concat_mla_k/
    rms_norm_dynamic_per_token_quant_custom 等在位）；sgl-kernel/ 目录按**纯 Python wheel**
    打包（setuptools 后端；不用上游 scikit-build-core CMake 流程）。
+8. **1.0.x 路线 = 官方源码直移 + hpcc 适配集**（区别于 0.5.x 的厂商版命名转换）：
+   上游 serving 栈设备无关，经 hpcc torch 的 CUDA 兼容面运行；适配集中在
+   JIT-CUDA/htcc 兼容 + 低共享内存 attention + 离线依赖版本。**Qwen4-MoE
+   （`qwen4_moe`/`Qwen4MoeForConditionalGeneration`）自上游 v1.0.1 起原生解析**
+   （`configs/qwen4_exp.py` + `hf_transformers/common.py` 注册）——1.0.0 时代的
+   `_Qwen4MoeConfig` 重映射 hack 在 1.0.1 **不再需要**（仅 1.0.0 分支携带）。
+   CLI 变更：`--disable-cuda-graph` → `--disable-decode-cuda-graph
+   --disable-prefill-cuda-graph`；`--disable-fast-image-processor` →
+   `--image-processor-backend pil`。新硬依赖 `meteorjson>=3.13.0`（替代 orjson，
+   上游 #57401 RCE）。
 
 ## 编译与安装（离线真卡机）
 
@@ -76,8 +86,10 @@ pip install --no-index --find-links <wheelhouse> \
 
 ## 更新说明与缺口
 
-- 版本线（12-20 核实远端 tags）：**v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0**——新版本按同管线推进
-  （0.5.21/0.5.23 勘察树曾在工作区，现已成正式 tag）。
+- 版本线（远端 tags 核实）：**v0.5.14 / v0.5.21 / v0.5.23 / v1.0.0**；**1.0.1 分支已建**
+  （12-26，官方 v1.0.1 tag + hpcc 适配集 + bring-up JIT 修复，tag/Release 待按规范补齐）。
+  **main 12-26 同步至上游 main**（孤儿提交 `Port SGLang to Mars HTHPCC`，适配基线沿用 1.0.1；
+  fork=0 下 force-push，旧 main 内容存于 1.0.0 分支）。新版本按同管线推进。
 - 历史遗留：v0.5.14 当时仅 tag 无 Release 对象——后续版本按 mars-hpcc-github 规范补齐 Release+wheel 附件。
 
 ## SDK 兼容
@@ -95,6 +107,58 @@ pip install --no-index --find-links <wheelhouse> \
 - **triton 换装口径入档**：sglang-venv 内"上游 triton + 就地 mars 补丁"构建为
   `load_binary(None)` 根因 → 换装规范 triton-mars wheel（docker wheelhouse 在位）。
 - pynvml 契约面（8 函数/7 常量/结构体/子类）wheel 线安装口径在案。
+
+## 1.0.1 bring-up 与 JIT 兼容修复（2026-12-26）
+
+1.0.1 真机 bring-up 需以下 JIT/htcc 兼容修复（均 `__HPCC__`/`is_hpcc_runtime()` 门控软件回退，
+1.0.1 分支已验证通过并推送）：
+
+- **asm 输出约束**：htcc 不支持 64 位/FP `=f`/`=h`/`l` 约束。
+  `kernels/jit/include/sgl_kernel/activation.cuh`（ex2/rcp/tanh/sqrt approx_ftz）、
+  `csrc/moe/route_warp.cuh`（ex2_approx_ftz/div_full）、`csrc/sampling/softmax.cuh`
+  （ex2_approx）、`csrc/attention/qsa_indexer.cuh`（eager_round bf16/fp16）改软件实现。
+- **`include/sgl_kernel/math.cuh` `rcp_nr_ftz`** + **`csrc/sampling/verify_penalties.cuh`
+  `verify_penalties_div`**：同类（64 位 `l`/FP 约束 → 软件除法/倒数）。
+- **`include/sgl_kernel/utils.cuh` `get_lane_id()`**：读 `%%laneid` PTX 特殊寄存器（本栈不可用，
+  且目标 64-lane warp）→ hpcc 走 HIP 式 `threadIdx.x % kNumThreads`。缺此修复 JIT KV-cache/
+  sampling 内核编译失败、sglang 回退（非致命但慢）。
+- **`libdevice::` helper**（activation.cuh exp/log1p/tanh/erf → `__nv_*f` 符号，htcc 运行时不
+  导出，链接期 `lld: undefined protected symbol`）→ `__HPCC__` 门控回退标准设备数学函数
+  （expf/log1pf/tanhf/erff）。解锁 JIT activation 模块，Qwen4-35B-A3B 全生成由此打通。
+- **编译/链接面**：`kernels/jit/utils/common.py` 增 `is_hpcc_runtime()`；`arch.py`
+  `get_default_target_flags` 注入 `-D__grid_constant__=`；`compile/toolchain.py`
+  `base_link_flags` 从 `$HPCC_PATH/lib` 链接 `-lruntime_cu`（替代 libcudart）。
+- **低共享内存 attention（64KB/block，目标报 sm80 但仅 64KB）**：`extend_attention.py`/
+  `decode_attention.py`/`qsa/sparse_attn.py` hpcc 分支缩 tile / num_stages=1；GDN 用
+  `SGLANG_GDN_CHUNK_H_NUM_STAGES=1`。
+- **Qwen4 PLE host-table**（`srt/layers/ple_host_table.py`）：`pinned` 后端在 CUDA 构建走
+  `CudaRTLibrary` 断言 `libcudart is not loaded`（hpcc 无 libcudart，是 libruntime_cu）→
+  hpcc 路由到 `torch.empty(..., pin_memory=True)`（经 torch 自身 CUDA 兼容运行时，得到同样的
+  page-locked host 指针）。**待真机验证**（Qwen4-35B-A3B tp=2）。
+
+## 性能矩阵基准设施与结果（2026-12-26）
+
+- **`mars/benchmarks/bench_matrix.py`**（1.0.1 分支入库）：一服务跑完整个并发×长度矩阵
+  （text 走 `/generate` input_ids + min_new_tokens；VLM 走 `/v1/chat/completions`
+  stream_options.include_usage）；自动注入 env（HPCC_PATH/CUDA_HOME/CPATH/PATH）；按 PID
+  精确 teardown。配套 `summarize_bench.py` / `merge_bench.py` + `data/*.json`。
+- **并发测量口径**：prompts ≥ 并发数（`n = max(8, min(C*2, 256))`）保证真实并发；否则低并发
+  单元格退化为串行。高并发单元格需 n≥C 重跑合并。
+- **Qwen3.5-4B tp=1 实测**（并发 1-128 × 3072/1024、1024/1024、256/256 + VLM 224×224）：
+  3072×1024 峰值 ~880 tok/s（C=128，prefill-bound）；256×256 ~1884；VLM ~2100 tok/s；
+  单请求 decode ~38 tok/s。完整曲线见 `mars/PERF.md`。
+- **真机资源纪律**：GPU 被外部服务占用必须排队等待（抢卡致 `htkwCreateQueueBlock ioctl
+  timeout` 无限挂起）；按 PID 精确 kill（`pkill -f` 会匹配 ssh 会话自身 → exit 255）。
+
+## 已知限制（1.0.1 真机定界）
+
+- **AWQ Marlin 缺口**：Qwen3-30B-A3B-AWQ 不可服务——JIT Marlin 内核（marlin.cuh cp_async4
+  repack + marlin_template.h GEMM）深度依赖 64 位 `l` asm 约束，htcc 不支持；部分 cp_async
+  修复已回退（不完整内核重写不入发布树）。完整支持需 Marlin 内核移植（独立工程）。bf16
+  模型不受影响。
+- **Qwen3.8-27B tp=1 OOM**：27B hybrid mamba，51.75GiB 权重 on 64GiB
+  （`total_rest_memory=-5.28GB`）→ tp=2 必需。
+- **Qwen4-35B-A3B tp=2 必需**（~70GB bf16）。
 
 ## 待验证 / 已知缺口
 
