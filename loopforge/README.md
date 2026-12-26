@@ -87,9 +87,29 @@ Conventional Commits，禁直推 main。
 
 ## 6. 前置条件与已知边界
 
-已就绪：✅ GitHub 凭据（个人配置）✅ 真机 SSH ✅ wsl-mars Runner ✅ wsl-native 沙箱 ✅ 14 技能。
+已就绪：✅ GitHub 凭据（个人配置）✅ 真机 SSH ✅ wsl-mars Runner ✅ wsl-native 沙箱
+✅ 14 技能 ✅ 机器共享到项目 + 项目级默认机器（mars-hpcc 与
+fast-hadamard-transform-mars 两项目均已配置）。
 
-边界（演进队列）：
+### 6.1 LOOP 调度门槛坑（2026-12-26 实证，四要素）
+
+- **现象**：env-patrol 首跑失败，节点报 `bwrap sandbox unavailable: executable file
+  not found in $PATH`；Runner 心跳/轮询正常但从未领到任务。
+- **根因**（两层门槛叠加）：① 平台管理员经 API 创建项目时 `OwnerID` 不自动填充
+  （=0）→ `HasWritableMember` 全员 false → 机器共享被拒、自动分配候选为空；
+  ② LOOP 调度的 `CanUseInProject` **只认显式共享**（对话工作区认 owned 机器，
+  LOOP 不认）；两者都不满足时 run 落回**平台本地执行**——Compose 容器内无 bwrap，
+  native 沙箱创建必然失败。
+- **处置**（三步 API，均为一次性配置）：
+  1. `PUT /api/projects` 显式 `ownerId`（修管理员建项目无主缺陷）；
+  2. `PUT /api/runners/<id>/shared-projects {"projectIds":[...]}` 共享机器到项目；
+  3. `PUT /api/runners/default?projectId=<pid> {"runnerId":"<id>"}` 设**项目级**
+     默认执行机器（不用个人级默认，避免把体验项目的 generic-docker LOOP 也拽上
+     Runner——WSL 上 Docker 跨内核共享 socket 不可靠）。
+- **实证**：修复后重跑 env-patrol 四节点全绿，`executionMode=runner`，summary
+  产物含真机 ht-smi 实时输出（2×GPU，SDK 3.10.2.6）。
+
+### 6.2 其他边界（演进队列）
 1. gitee 镜像推送在 merge 节点是宿主侧清单（LoopForge 原生只跟踪 GitHub）；
 2. 资产库/补丁仓的 PR 目标分支与 tag 规范（sdk-<版本>、孤儿单提交等仓库特有约定）
    写在 merge 收尾清单里，合并动作本身走标准 GitHub 流；
