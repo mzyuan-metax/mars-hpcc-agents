@@ -90,6 +90,10 @@ dweight 时需关 TF32 或放宽容差至 ~5e-3。forward/dx/dbias 不受影响�
 `HPCC_PATH` 门槛、重跑 pytest 双口径（默认 + TF32 关闭）对比失败集；
 TF32 关闭口径应恒为 0 failed，若出现新失败即为真回归。
 
+## 性能优化波次（2026-12-26 轮 #15 闭环）
+
+- **mars/PERF.md 在位**：causal_conv1d_fn 前向时延中位 **0.073 ms**（B1/D2048/L4096/W4 bf16）；vs torch conv1d(groups=D) fp32 参考 diff 6.12e-02 = bf16 舍入类。轻核访存 bound 非瓶颈面。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

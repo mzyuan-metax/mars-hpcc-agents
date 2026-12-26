@@ -114,6 +114,10 @@ export CUCC_TARGETS=htcore1000         # 目标架构（多架构逗号分隔）
 cu-bridge flag 翻译与 hcBLASLt IMMA 路径随 SDK 升级复核；`CUCC_TARGETS` 按目标 GPU 世代
 （htcore1000/1500）调整；换 SDK 重跑 verify_mars.py + `mars/tests/run_all.sh` 全套。
 
+## 性能优化波次（2026-12-26 轮 #15 闭环）
+
+- **mars/PERF.md 在位**：INT8 GEMM 4096³ = **0.450 ms = 305.6 TFLOPS(int8)**（hcBLASLt IMMA 路径）；小形状面待补。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）

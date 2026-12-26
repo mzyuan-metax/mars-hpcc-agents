@@ -133,6 +133,10 @@ Known limitations 同步维护）：`test_mamba_inner_fn`（hcBLAS GEMM 调用�
 换 SDK：MAMBA_LOCAL_VERSION 随新 SDK 更新；重跑 `mars/tests/run_all.sh` 全量
 门禁；cu-bridge flag 翻译复核。
 
+## 性能优化波次（2026-12-26 轮 #15 闭环）
+
+- **mars/PERF.md 在位**：selective_scan_cuda.fwd 直载入口时延中位 **2.608 ms**（b1/dim2048/dstate128/l2048 bf16，A 负/delta 正语义）；直载口径入档（包 __init__ transformers 链为离线负担）。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
