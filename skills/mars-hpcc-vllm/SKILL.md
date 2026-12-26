@@ -203,6 +203,21 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
     serve 用 `setsid` 独立进程组启动（`set +m` 保证 setsid 原地 exec、`$!` 即真实 PID/PGID），
     停止 = `kill -- -PGID` 整组删除，`ht-smi` Process 段复核显存归零后再起下一块。
     （跨项目可泛化：GPU 卫生口径晋升候选，见「待验证」。）
+18. **移植丢失条件赋值块的 `= None` 初始化 → 上游新调用路径 UnboundLocalError**：移植/合并含
+    「条件赋值 + 无条件读取」模式的代码块（`if cond: x = ...` 后接无条件 `if x is None` /
+    `x ...` 读取）时，若初始化行（`x = None`）丢失，cond 为假的上游新调用路径即崩。实证：
+    vllm_mars/models/qwen3_vl.py get_dummy_mm_data 缺 `capped_max_pixels = None`（上游同文件有），
+    上游 0.36 新 multimodal profiling 路径（get_dummy_encoder_profile_inputs）走到假分支 →
+    UnboundLocalError（旧调用路径不触发，移植期不可见）。教训：合并/移植条件赋值块必须核对
+    变量全部读取点；上游新调用路径会暴露潜在移植遗漏——版本升级后首跑新模型/新路径时优先排查。
+19. **mars 代码直接调用宿主 `forward_cuda` 绕过平台分发 → empty 宿主构建 ImportError**：
+    CustomOp 分发在 mars 选 `forward_oot`（`is_out_of_tree()`）；宿主 `forward_cuda` 会懒加载
+    `vllm.vllm_flash_attn`（empty 宿主构建无编译扩展 `_vllm_fa2_C/_vllm_fa3_C` → 包级门控
+    ImportError）。实证：vllm_mars/models/qwen4_exp/mars/qsa_indexer.py（indexer_qsa.py 同）
+    apply_qsa_rope 直接 `rotary_emb.apply_rotary_emb.forward_cuda(...)` → 崩；正常 attention
+    rope 走 CustomOp 入口分发 → HpccApplyRotaryEmb.forward_oot（flash_attn wheel）→ 正常。
+    教训：mars 代码一律经 CustomOp 入口（实例调用）走分发，不直接调用宿主 forward_* 平台实现；
+    宿主侧懒加载门控模块（vllm_flash_attn 等）在 empty 构建下对直接调用者不可用。
 
 
 ## 验证清单（真机）
@@ -248,7 +263,7 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
 
 - [ ] main 线真机 e2e：main 分支同步官方 main 基线后，main 线 venv 构建 + 生成 e2e 未跑（验证条件：main 线 host wheel + vllm_mars wheel 同代安装；涉及版本：main）
 - [ ] MXFP4 MoE mars TRITON 路由 main 线重适配：main 线采用上游后端集，测试 MXFP4 MoE 模型前需重适配（验证条件：真卡 MXFP4 checkpoint；涉及版本：main）
-- [ ] Qwen4-35B-A3B 0.36 性能：算子注册冲突与权重加载已修复，性能矩阵数据待收（验证条件：真机 serve + bench；涉及版本：v0.36.0-dev）
+- [ ] Qwen4-35B-A3B 0.36 性能：完整 serve 已打通——三缺陷修复链（算子注册 坑15 / 权重加载 坑16 / `capped_max_pixels` 初始化 坑18 / QSA 分发现路 坑19），MTP 投机解码工作（接受长度 ~2.6），性能矩阵数据采集进行中（验证条件：bench 数据收齐 + 报告；涉及版本：v0.36.0-dev）
 - [ ] Qwen3.5-4B TP2 预热 OOM 结论：0.80 + expandable_segments 补充跑数据待回填（涉及版本：v0.36.0-dev）
 - [ ] 已知坑 17（进程组 kill）跨项目晋升候选：vllm-mars 已实证，≥2 项目复现后晋升平台技能（mars-hpcc-offline-build / gpu-specs）
 
