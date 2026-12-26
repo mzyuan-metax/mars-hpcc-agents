@@ -397,12 +397,13 @@ AUDIT_SCRIPT = SSH_PRE + '''
 ENGINE=/home/yuanmingzhuo/.dsh/skills/mars-hpcc-github/scripts/audit.sh
 [ -f "$ENGINE" ] || { echo "FATAL: 审计引擎不可读: $ENGINE"; exit 1; }
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
+ROOT="$PWD"
 cd "$PWD/work"
 echo "== 红线审计（全树模式，FAIL 即门禁失败）=="
-if bash "$ENGINE" > "$PWD/artifacts/audit.log" 2>&1; then
-  echo "AUDIT PASS"; tail -5 "$PWD/artifacts/audit.log"
+if bash "$ENGINE" > "$ROOT/artifacts/audit.log" 2>&1; then
+  echo "AUDIT PASS"; tail -5 "$ROOT/artifacts/audit.log"
 else
-  echo "AUDIT FAIL（详见 artifacts/audit.log）"; tail -25 "$PWD/artifacts/audit.log"; exit 1
+  echo "AUDIT FAIL（详见 artifacts/audit.log）"; tail -25 "$ROOT/artifacts/audit.log"; exit 1
 fi
 '''
 
