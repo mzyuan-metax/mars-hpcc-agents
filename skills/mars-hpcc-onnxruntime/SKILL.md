@@ -91,6 +91,13 @@ cu-bridge 编译面随 SDK 升级复核；契约面（HPCC 名注册/导出符�
   matmul 面必须走 HPCC EP 或消费方软件 GEMM 路径；HPCC EP 面待驱动态恢复补录。
 - 复现：`source ort-port/env.sh && python mars/benchmarks/mars_perf.py`。
 
+## bf16 面定界（2026-12-26 探针）
+
+- **bf16 MatMul 双 EP 均不支持（已知限制定界）**：CPU EP = NOT_IMPLEMENTED
+  （MatMul bf16 kernel 缺失）；HPCC EP = `Numpy_type 256 can't be converted to
+  MLDataType`（ORT 1.12 numpy-IO 路径不识别 ml_dtypes bf16）。torch-IOBinding
+  路径未探（venv-ort 无 torch）= 后续候选；ORt 升级候选。BF16 ⏳ 转已知限制。
+
 ## 待验证 / 已知缺口
 
 - [x] **功能测试闭环（2026-12-25）**：runner 六步 61/61 ALL PASS；契约面
