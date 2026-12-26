@@ -92,6 +92,18 @@ valkey connector 66 / internal_api_server 104 / mp_coordinator。5 个 collect �
 torch 基线钉在 2.13.1（H2D 修复版）——torch 升级需先确认 H2D 修复是否上游化；
 cu-bridge PTX 守护面（§5 两处）随 SDK 升级复核。
 
+## 7 项 KNOWN-ISSUES 深挖定界（2026-12-26 探针）
+
+- **环境缺口实证**：venv-lmcache 无 vllm/sglang（集成层 + CLI describe/ping/query/
+  kvcache-clear 真实服务路径同缺口）；redis-server/valkey-server 二进制无（真服务器
+  路径缺口；连接器 mock 面已支持）。
+- **serde 压缩 codec 级 round-trip 实证**：asym_k16_v8 fp8 路径
+  quantize_v_fp8/dequantize_v_fp8（ScaleScope.PER_TENSOR + scales (1,1,1)）
+  **rel=0.0266**（fp8 e4m3 量化误差类）；turboquant Serializer/Deserializer 类在位
+  （config 驱动）。分布式路径本身仍范畴外，codec 面已实证。
+- **hcTriton 面**：compute/attention/utils 导入在位（vllm 函数 lazy）；kernel 执行面
+  受 hcTriton 后端缺口约束（口径不变）。
+
 ## 待验证 / 已知缺口
 
 - [ ] cli 退出时段错误（EXIT=139）根因：faulthandler 单次未复现；复现条件=
