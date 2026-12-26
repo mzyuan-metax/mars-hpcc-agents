@@ -89,6 +89,13 @@ deviceCount 自动分布）；单卡多进程亦可（CUDA_VISIBLE_DEVICES 门�
 - **性能实测**（诚实记录本平台绝对值，上游论文基线为 RTX 30 系无直接对照）：makeDB
   0.07s / cluster mode0 16.25s / mode1 11.10s / -n2 12.6s / protein 0.16s。
 
+## 性能优化波次（2026-12-26 轮 #29 闭环）
+
+- **mars/PERF.md 在位**：管线墙钟基线（protein.fasta 样本）——makeDB **6.4 ms** /
+  cluster mode0 **488.7 ms** / mode1 **484.8 ms**（GPU 聚类段亚秒级；mode 差异不在
+  计算主路径）；规模扫描面待补。
+- 复现：`NGIA_TEST_GPU=<gpu> bash mars/benchmarks/mars_perf.sh`。
+
 ## 已知限制 / 边界
 
 - 领域定位：niche 生信工具（序列去冗余聚类），价值取决于用户需求面；
