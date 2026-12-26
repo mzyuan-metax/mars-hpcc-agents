@@ -109,6 +109,11 @@ mars/reports/；一键复现 verify_cuml.py。
 - 2026-12-24：v26.12.00 发布（main + 26.12.00 双分支）；维护技能建立。双轨 55/55 为
   run10 终态。
 
+## 性能优化波次（2026-12-26 轮 #21 闭环）
+
+- **mars/PERF.md 在位**：估计器 fit 时延基线（20000×32 f32）——PCA **5.8 ms** / LinearRegression **4.7 ms**（中位 n=3）。
+- 子集边界入档：KMeans/树簇 = 依赖链未移植（COVERAGE.md unsupported 面）不覆盖不硬做；cupy CUPY_HPCC_INCLUDE_PATH 门槛入档。
+
 ## SDK 兼容
 
 以 hpcc SDK 3.10.2.6 校准（htcore1000 + cu-bridge + CCCL 3.6 staged 口径）；W-C1/W-C6

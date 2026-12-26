@@ -114,6 +114,11 @@ cu-bridge 标准口径（CUDA_HOME=fa-cudir、CUCC_TARGETS=htcore1000、HTCC_TOO
 
 - 2026-12-24：v26.12.00 发布（孤儿单提交 + tag + Release，单 wheel 自足）；维护技能建立。
 
+## 性能优化波次（2026-12-26 轮 #21 闭环）
+
+- **mars/PERF.md 在位**：图算法时延基线（V=20k/E=200k）——pagerank **1.9 ms** / hits **2.6 ms** / bfs **4.7 ms**（中位 n=3）。
+- API 口径入档：from_edgelist 需 cupy int32 设备数组；pagerank/hits = max_iterations/epsilon；bfs = (G, source, depth_limit)；cupy hpcc build 需 CUPY_HPCC_INCLUDE_PATH（cu-bridge 头）。
+
 ## SDK 兼容
 
 以 hpcc SDK 3.10.2.6 校准（htcore1000 + cu-bridge + CCCL 3.6 声明级口径）；hcThrust 代际
