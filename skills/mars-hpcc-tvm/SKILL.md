@@ -89,7 +89,7 @@ cd python && pip install .        # 或 python -m build 出 wheel
 - **host wrapper fp16 codegen 缺陷修复**：codegen_c_host.cc fp16 发射 `half`（gcc 无）→
   `_Float16`（gcc 原生 binary16）；修复前 wmma 套件 1 败（host C compile error），
   修复后 13/14 过、第 14 测（`test_hpcc_bf16_wmma_group_names[True-..._b_trans_shared-..._trans]`）
-  挂起复现（600s 超时）= 内核执行面挂起遗留项（与 host compile 缺陷无关，独立定界）。
+  挂起复现（600s 超时）；**单测独跑 2 passed / 7.9s** → 挂起为**顺序依赖**（全文件序跑第 14 测挂、独跑过）= 前序 wmma 测试状态/队列累积嫌疑（与 host compile 缺陷无关，独立定界；缓解口径 = 分文件/分测跑）。
 - 提交 3f2dcb4c 双仓。
 
 ## 待验证 / 已知缺口
