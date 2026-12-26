@@ -90,6 +90,14 @@ MAX_QUERY_LEN=256 bash mars/scripts/build.sh
   ~7.7 G cells/s）；local+CIGAR 77.9ms；global 43.6ms；semi_global 54.4ms；512 持平
   （局部数组 2× 不构成瓶颈）；≥1024 launch 失败（诚实记录边界 768/1024 之间）。
 
+## 性能优化波次（2026-12-26 轮 #32 闭环）
+
+- **mars/PERF.md 在位**：test_prog 墙钟基线——global **16.545 s 墙 / 60.638 ms 内部
+  align**、local **0.179 s**；墙钟主导项 = 初始化/GPU 上下文/批构建（非 align 核面）。
+- **构建配方双树冲突定界入档**：build.sh（cu-bridge wrapper 全单元）须钉单代 bridge
+  根（wrapper CUDA_PATH 默认 fa-cudir 旧代 × cucc 默认根 vllm-build 新代 = wcuda*
+  redefinition）；fix = CUDA_PATH 钉 vllm-build/cuda-toolkit。
+
 ## 已知限制 / 边界
 
 - MAX_QUERY_LEN ≤ 768（编译期常量）；WITH_START 的 target_batch_start 不可靠（用
