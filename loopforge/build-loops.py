@@ -406,10 +406,9 @@ else
 fi
 '''
 
-BUILD_REMOTE = '''BCMD=""; if [ -f "$PWD/work/.build-cmd" ]; then BCMD=$(head -1 "$PWD/work/.build-cmd"); fi
-if [ -n "$BCMD" ]; then
-  echo "== 使用 work/.build-cmd 指定的构建命令 =="
-  rsh "cd ~/loopforge-build && $BCMD"
+BUILD_REMOTE = '''if [ -f "$PWD/work/.build-cmd" ]; then
+  echo "== 使用 work/.build-cmd 指定的构建脚本（bash 整体执行，多行/引号安全）=="
+  rsh 'cd ~/loopforge-build && bash .build-cmd'
 else
   rsh 'cd ~/loopforge-build && if [ -f build.sh ]; then bash build.sh; elif [ -f mars/build.sh ]; then bash mars/build.sh; elif [ -f build_mars.sh ]; then bash build_mars.sh; elif [ -f Makefile ]; then make; elif [ -f setup.py ]; then echo "NO-ENTRY: setup.py 型仓库请在 work/.build-cmd 写明完整构建命令（含必需环境变量，如 FORCE_BUILD 系）"; exit 2; else echo "NO-ENTRY: 未找到常规构建入口，请在 work/.build-cmd 写明构建命令"; exit 2; fi'
 fi'''
@@ -441,7 +440,7 @@ pwd; ls -la | head -10
 echo "PREFLIGHT OK"
 ''', 60),
   anode("adapt", "分支适配开发", "agent-mars-porter",
-   "读取需求说明完成移植适配：① 源码进 work/（git clone 或宿主只读路径复制，保留 .git）；② 建特性分支 loopforge/<需求短名>，按 Conventional Commits 提交；③ 按技能规范适配并逐条记录到 work/ADAPT-NOTES.md；④ 平台级不适配按补丁仓规范标注归属；⑤ 写标记文件（下游脚本节点优先执行）：work/.build-cmd=完整构建命令（含必需环境变量，如 FORCE_BUILD 系，从仓库 mars/PROMPT.md 或技能取口径）、work/.test-cmd=完整测试命令；双卡独占写 work/.gpu-need=2、长测写 work/.gpu-timeout=<秒>。确保 work/ 自洽可构建。", 280),
+   "读取需求说明完成移植适配：① 源码进 work/（git clone 或宿主只读路径复制，保留 .git）；② 建特性分支 loopforge/<需求短名>，按 Conventional Commits 提交；③ 按技能规范适配并逐条记录到 work/ADAPT-NOTES.md；④ 平台级不适配按补丁仓规范标注归属；⑤ 写标记文件（下游脚本节点以 bash 整体执行、多行安全）：work/.build-cmd=完整构建脚本（含必需环境变量，口径取仓库 mars/PROMPT.md 或技能；构建产物须让下游测试可用，如 pip install wheel）、work/.test-cmd=完整测试脚本；仓库在 work/ 子目录时脚本内先 cd 进入（节点在 work/ 根执行）；双卡独占写 work/.gpu-need=2、长测写 work/.gpu-timeout=<秒>。确保 work/ 自洽可构建。", 280),
   snode("build", "真机构建（编译直跑）", SSH_PRE + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
 echo "== 同步到真机 ~/loopforge-build（编译任务不走 gpu-run.sh，直接并行）=="
@@ -451,10 +450,9 @@ rs "$PWD/work/" "$REAL:loopforge-build/"
   snode("ftest", "功能测试（gpu-run 排队）", SSH_PRE + GPU_NEED + '''
 echo "== GPU 排队参数: -g $NEED -t ${TMO}s（work/.gpu-need / .gpu-timeout 可覆盖）=="
 rsh 'ht-smi 2>/dev/null | head -10 || true' > artifacts/gpu-before.log
-TCMD=""; if [ -f "$PWD/work/.test-cmd" ]; then TCMD=$(head -1 "$PWD/work/.test-cmd"); fi
-if [ -n "$TCMD" ]; then
-  echo "== 使用 work/.test-cmd 指定的测试命令 =="
-  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-build && ~/gpu-run.sh -g $NEED -t $TMO $TCMD"
+if [ -f "$PWD/work/.test-cmd" ]; then
+  echo "== 使用 work/.test-cmd 指定的测试脚本（gpu-run 整脚本包裹）=="
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }; cd ~/loopforge-build && ~/gpu-run.sh -g $NEED -t $TMO bash .test-cmd"
 else
   rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失（preflight 应已部署）'; exit 2; }
 cd ~/loopforge-build
@@ -478,9 +476,8 @@ WF.append({"id": "mars-perf", "name": "Mars 性能优化（GitHub 流）",
   snode("baseline", "基线测量（gpu-run）", SSH_PRE + GPU_NEED + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在（先置入待优化代码并建分支）"; exit 1; }
 rs "$PWD/work/" "$REAL:loopforge-perf/"
-BCMD=""; if [ -f "$PWD/work/.bench-cmd" ]; then BCMD=$(head -1 "$PWD/work/.bench-cmd"); fi
-if [ -n "$BCMD" ]; then
-  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO $BCMD"
+if [ -f "$PWD/work/.bench-cmd" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }; cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO bash .bench-cmd"
 else
   rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
 cd ~/loopforge-perf
@@ -490,14 +487,12 @@ else echo "NO-ENTRY: 未找到 mars/benchmarks，请在 work/.bench-cmd 写明�
 fi > artifacts/baseline.log 2>&1 && { echo "BASELINE OK"; tail -8 artifacts/baseline.log; } || { echo "BASELINE FAILED"; tail -20 artifacts/baseline.log; exit 1; }
 ''', 60),
   anode("optimize", "优化实现（分支）", "agent-mars-perf",
-   "基于 artifacts/baseline.log 对 work/ 做性能优化：定位热点→实现（保持数值语义与 API 契约）→在特性分支按 Conventional Commits 提交→产出 work/OPT-NOTES.md（优化点/预期收益/风险/一致性说明）。基线不是上限：收益不及预期继续评估优化空间。写标记文件：work/.bench-cmd=完整基准命令（rebench 节点优先执行）；构建方式有变则同步更新 work/.build-cmd。双卡任务写 work/.gpu-need=2。", 280),
+   "基于 artifacts/baseline.log 对 work/ 做性能优化：定位热点→实现（保持数值语义与 API 契约）→在特性分支按 Conventional Commits 提交→产出 work/OPT-NOTES.md（优化点/预期收益/风险/一致性说明）。基线不是上限：收益不及预期继续评估优化空间。写标记文件（bash 整体执行；仓库在子目录时脚本内先 cd）：work/.bench-cmd=完整基准脚本（rebench 节点经 gpu-run 执行）；构建方式有变则同步更新 work/.build-cmd。双卡任务写 work/.gpu-need=2。", 280),
   snode("rebench", "重编译重测 A/B（gpu-run）", SSH_PRE + GPU_NEED + '''
 rs "$PWD/work/" "$REAL:loopforge-perf/"
-BCMD=""; if [ -f "$PWD/work/.build-cmd" ]; then BCMD=$(head -1 "$PWD/work/.build-cmd"); fi
-if [ -n "$BCMD" ]; then rsh "cd ~/loopforge-perf && $BCMD"; else rsh 'cd ~/loopforge-perf && if [ -f build.sh ]; then bash build.sh; elif [ -f Makefile ]; then make; elif [ -f mars/build.sh ]; then bash mars/build.sh; else echo "NO-ENTRY: 未找到构建入口，请在 work/.build-cmd 写明构建命令"; exit 2; fi'; fi > artifacts/rebuild.log 2>&1 && { echo "REBUILD OK"; } || { echo "REBUILD FAILED"; tail -20 artifacts/rebuild.log; exit 1; }
-KCMD=""; if [ -f "$PWD/work/.bench-cmd" ]; then KCMD=$(head -1 "$PWD/work/.bench-cmd"); fi
-if [ -n "$KCMD" ]; then
-  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO $KCMD"
+if [ -f "$PWD/work/.build-cmd" ]; then rsh 'cd ~/loopforge-perf && bash .build-cmd'; else rsh 'cd ~/loopforge-perf && if [ -f build.sh ]; then bash build.sh; elif [ -f Makefile ]; then make; elif [ -f mars/build.sh ]; then bash mars/build.sh; else echo "NO-ENTRY: 未找到构建入口，请在 work/.build-cmd 写明构建命令"; exit 2; fi'; fi > artifacts/rebuild.log 2>&1 && { echo "REBUILD OK"; } || { echo "REBUILD FAILED"; tail -20 artifacts/rebuild.log; exit 1; }
+if [ -f "$PWD/work/.bench-cmd" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }; cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO bash .bench-cmd"
 else
   rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }
 cd ~/loopforge-perf
@@ -541,13 +536,12 @@ WF.append({"id": "mars-sdk-patch", "name": "Mars SDK 补丁（GitHub 流）",
   anode("scope", "缺口定界", "agent-mars-sdk",
    "针对需求所述 SDK 问题做缺口定界：读补丁仓（宿主只读 /home/yuanmingzhuo/dsh-space/sdk-patches-work/mars-hpcc-sdk-patches/，重点 GAPS.md/probes/recipes）；设计探针经 SSH 在真机执行（ssh -F /dev/null -i 私钥约定见脚本节点）；缺口三分类（头文件级可修/自研源码线可修/死路诚实门控）；产出 work/SCOPE.md（证据/分类/补丁族设计/幂等 marker 方案），并建特性分支。", 60),
   anode("develop", "补丁族开发", "agent-mars-sdk",
-   "按 work/SCOPE.md 在特性分支实现补丁族：work/patches/（补丁文件+应用说明+幂等 marker）与 work/probes/（验证探针，供下游节点执行）；遵循补丁族组织规范与 sdk-<版本> 分支约定；Conventional Commits 提交。不直接改只读补丁仓。写标记文件 work/.verify-cmd=完整验证命令（运行类经 gpu-run.sh 调度器，编译类可直跑）。", 280),
+   "按 work/SCOPE.md 在特性分支实现补丁族：work/patches/（补丁文件+应用说明+幂等 marker）与 work/probes/（验证探针，供下游节点执行）；遵循补丁族组织规范与 sdk-<版本> 分支约定；Conventional Commits 提交。不直接改只读补丁仓。写标记文件 work/.verify-cmd=完整验证脚本（bash 整体执行、运行类经 gpu-run.sh 调度；仓库在子目录时脚本内先 cd）。", 280),
   snode("verify", "真机验证（gpu-run）", SSH_PRE + GPU_NEED + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
 rs "$PWD/work/" "$REAL:loopforge-sdk/"
-VCMD=""; if [ -f "$PWD/work/.verify-cmd" ]; then VCMD=$(head -1 "$PWD/work/.verify-cmd"); fi
-if [ -n "$VCMD" ]; then
-  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-sdk && ~/gpu-run.sh -g $NEED -t $TMO $VCMD"
+if [ -f "$PWD/work/.verify-cmd" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }; cd ~/loopforge-sdk && ~/gpu-run.sh -g $NEED -t $TMO bash .verify-cmd"
 else
   rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失'; exit 2; }
 cd ~/loopforge-sdk
@@ -657,15 +651,14 @@ WF.append({"id": "platform-dev", "name": "Mars 平台开发（GitHub 流）",
   anode("clarify", "需求澄清", "agent-mars-dev",
    "分析平台开发需求：按需求选读 dev-* 技能；产出 work/CLARIFY.md（需求边界/涉及 API 与工具/验收标准/真机验证计划/卡数需求）并建特性分支。需求不明确处列出假设供评审确认。", 60),
   anode("implement", "开发实现（分支）", "agent-mars-dev",
-   "按 work/CLARIFY.md 实现：代码与 Demo 放 work/，Conventional Commits 提交；遵守 dev-cpp/dev-runtime/dev-apps 规范；SDK 版本约束用 HTHPCC SDK ≥ X.Y.Z，README 不写具体版本号；性能结论注明真机校准版本。写标记文件：work/.build-cmd=WSL 侧构建命令、work/.verify-cmd=真机验证命令（可选，build/verify 节点优先执行）。双卡任务写 work/.gpu-need=2。", 280),
+   "按 work/CLARIFY.md 实现：代码与 Demo 放 work/，Conventional Commits 提交；遵守 dev-cpp/dev-runtime/dev-apps 规范；SDK 版本约束用 HTHPCC SDK ≥ X.Y.Z，README 不写具体版本号；性能结论注明真机校准版本。写标记文件（bash 整体执行；仓库在子目录时脚本内先 cd）：work/.build-cmd=WSL 侧构建脚本、work/.verify-cmd=真机验证脚本（可选）。双卡任务写 work/.gpu-need=2。", 280),
   snode("build", "WSL 侧构建", '''set -eu
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
 mkdir -p "$PWD/artifacts"
 echo "== WSL 侧构建（编译直跑，不经 gpu-run）=="
 if [ -f "$PWD/work/.build-cmd" ]; then
-  BCMD=$(head -1 "$PWD/work/.build-cmd")
-  echo "== 使用 work/.build-cmd 指定的构建命令 =="
-  ( cd "$PWD/work" && eval "$BCMD" ) > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
+  echo "== 使用 work/.build-cmd 指定的构建脚本 =="
+  ( cd "$PWD/work" && bash .build-cmd ) > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
 else
   cd "$PWD/work"
   if [ -f Makefile ]; then
@@ -681,9 +674,8 @@ fi
 ''', 500),
   snode("verify", "真机验证（gpu-run）", SSH_PRE + GPU_NEED + '''
 rs "$PWD/work/" "$REAL:loopforge-dev/" 2>/dev/null || { echo "WARN: work/ 为空或 rsync 失败，跳过真机验证"; exit 0; }
-VCMD=""; if [ -f "$PWD/work/.verify-cmd" ]; then VCMD=$(head -1 "$PWD/work/.verify-cmd"); fi
-if [ -n "$VCMD" ]; then
-  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-dev && ~/gpu-run.sh -g $NEED -t $TMO $VCMD"
+if [ -f "$PWD/work/.verify-cmd" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }; cd ~/loopforge-dev && ~/gpu-run.sh -g $NEED -t $TMO bash .verify-cmd"
 else
   rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
 cd ~/loopforge-dev
