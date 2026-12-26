@@ -117,7 +117,8 @@ main 与 `0.7.0-beta` 树等价，测试由 main 覆盖）：
   uint8 特征全正常（含缓存/直接两条分发路径）。定位点缓存分发路径的 float32 形态
   （PointT<float,NB> load/operator[] 重解释嫌疑未闭环）；套件 2/472 用例失败即此；
   修复属后续迭代（初判不支持 ⏳，待深挖）；
-- **KI-CVCUDA-02 rotate 非零角度内容待核（2026-12-25 登记，初判不支持 ⏳）**：
+- **KI-CVCUDA-02 rotate 非零角度（2026-12-26 闭环：vendor 同行为定界）**：内容对拍（提取路 = `out.cuda()` → nvcv.ExternalBuffer → `torch.as_tensor`）ours 90/180/270° 与 vendor **逐位一致**（含「仅首行有值」模式）→ 非移植缺陷 = vendor 同行为（rotate 内容语义含平移出框效应，非内容缺陷）；初判⏳ 转 parity 确认。套件契约层 9/9 双 venv 过。探针：
+- **KI-CVCUDA-02 原登记（2026-12-25，已被上条闭环取代）**：
   探针 90/180/270° 输出仅首行有值（4×4 ramp：row0=[0,4,8,12] 其余全零）；0° 恒等
   已实证；厂商 parity 定界中（cross_vendor 含 rotate_0/90/180 dump）；上游套件
   rotate 为 API 契约测试无内容 oracle；
