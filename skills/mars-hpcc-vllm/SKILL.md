@@ -186,6 +186,25 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
     ioctl timeout` 使所有 vllm CLI/引擎挂起。**对照实验**（用已知正常的旧栈 venv 跑同一命令）区分
     "栈缺陷" vs "外部争用"，勿误判。
 
+15. **上游 ≥0.36 原生 Qwen4Exp 与 mars 实现算子注册冲突**：上游 vLLM ≥0.36 原生自带 Qwen4Exp
+    实现（仅 CUDA/ROCm）并映射生产名 `Qwen4MoeForConditionalGeneration`。mars 注册表缺该生产名
+    条目时，主模型落入上游 nvidia 实现（导入即注册 `qwen4_exp_low_latency_gemm`），MTP 草稿模型
+    走 mars 实现（注册同名算子）→ 同一进程重复注册（`Tried to register an operator ... multiple
+    times` + `Model architectures [...] failed to be inspected`，worker 初始化失败）。修复 =
+    补 mars 注册表条目（生产名 → mars 实现）；全部 qwen4_moe* 解析到 mars 后上游模块不再被导入，
+    冲突面消失。适用条件：上游原生自带与 mars 同名的模型实现时；排查此报错先看 mars 注册表条目。
+16. **MergedColumnParallelLinear 显式 padding 段破坏权重加载**：把 padding 写成显式第三输出尺寸段
+    （`[a, b] + [pad]`）会使权重 loader 期待该段的 checkpoint 张量（`.weight.2` →
+    `Following weights were not initialized from checkpoint`）。正确形式 = `padding_size=` 参数：
+    物理布局相同（真实输出后追加置零行），loader 语义正确（padding 行不从 checkpoint 读取）。
+    合并上游变更时勿把「显式 padding 段」写法带入 mars 模型文件。
+17. **vllm serve 普通 kill 孤儿 worker 占卡**：只 kill 前端 PID 会遗留 EngineCore/Worker 进程
+    （继续占用显存，~60GB/卡量级），下一 TP 块 serve 同卡 OOM（易误判为外部争用）。正确做法：
+    serve 用 `setsid` 独立进程组启动（`set +m` 保证 setsid 原地 exec、`$!` 即真实 PID/PGID），
+    停止 = `kill -- -PGID` 整组删除，`ht-smi` Process 段复核显存归零后再起下一块。
+    （跨项目可泛化：GPU 卫生口径晋升候选，见「待验证」。）
+
+
 ## 验证清单（真机）
 
 - [ ] import 探针（S0-S11）+ 平台探测 True
@@ -201,7 +220,37 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
 - `scripts/convert.py` —— 边界感知转换器（替换 + 改名 + verify/dry-run）
 - `mars-metax-vllm` skill —— 上游适配方法；`mars-hpcc-convert` skill —— 通用替换 CLI
 
+## 上游 main 同步与性能矩阵口径（2026-12-26 实证）
+
+**main 同步（迭代三方合并）**：base = 上一上游 tag 树（如 v0.36.0），ours = 版本分支当前树
+（含全部已解决冲突），theirs = 官方 main 工作树。解决原则（75 文件 / 48 冲突实证）：
+- 薄重定向 / OOT 注册 / patch 式模块（ours 远小于上游：单行 import 重定向、`register_oot`
+  子类、patch 文件）：保留 ours——上游增量由 host 包吸收，逐行合并反破坏重定向结构；
+- 与上游结构性不同的 mars-only 模块：保留 ours（同理）；
+- 上游「被干净区调用」的重构（提取的方法、新函数签名）：采用 theirs——否则调用点悬空；
+  新旧调用点混合时用混合签名（可选参数 + 平台门控）；
+- OURS-EMPTY hunk（mars 有意删除的区域）一律保留 ours。
+验证门禁：全树 compileall + **import-parity 零回归**（分支树与合并树跑同一 import 闭包核查，
+差异必须为空）+ 禁串扫描。main 分支形态 = 孤儿单提交（`vllm master`）+ 后续增量提交。
+
+**性能矩阵 v2 口径**（用户确立，对齐 test-non.py 基准脚本）：
+- `num_prompts = 并发数`（非 4×并发）：低并发 cell 从分钟级降到秒级，全矩阵时长约减半；
+- 单模型（model × TP）直接跑完：serve 一次 → 全部 IO × 并发 cell → 停止；块排序 = 缺口/失败块优先；
+- VLM 双组：文本组（`/v1/completions`）+ 多模态组（`/v1/chat/completions` + `random-mm` 224×224 bucket）；
+- GPU 卫生：serve 前空闲检查（busy 排队、禁抢卡）、进程组 kill 清理（已知坑 17）、
+  每 cell JSON + marker 可续跑；
+- 模型级配置坑：hybrid Mamba 模型单卡受 Mamba cache block 预算约束（`max_num_seqs` 须 ≤ block 数，
+  否则 CUDA graph 捕获失败；27B 级单卡 ~30 blocks → `--max-num-seqs 24`）；小模型 TP2 的 KV 池
+  填满 90% 预算后预热 `logits.sort` 临时 ~2GiB 确定性 OOM → 降 `--gpu-memory-utilization 0.80` +
+  `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`（吞吐结论不受影响：工作集远小于池容量）。
+
 ## 待验证 / 已知缺口
+
+- [ ] main 线真机 e2e：main 分支同步官方 main 基线后，main 线 venv 构建 + 生成 e2e 未跑（验证条件：main 线 host wheel + vllm_mars wheel 同代安装；涉及版本：main）
+- [ ] MXFP4 MoE mars TRITON 路由 main 线重适配：main 线采用上游后端集，测试 MXFP4 MoE 模型前需重适配（验证条件：真卡 MXFP4 checkpoint；涉及版本：main）
+- [ ] Qwen4-35B-A3B 0.36 性能：算子注册冲突与权重加载已修复，性能矩阵数据待收（验证条件：真机 serve + bench；涉及版本：v0.36.0-dev）
+- [ ] Qwen3.5-4B TP2 预热 OOM 结论：0.80 + expandable_segments 补充跑数据待回填（涉及版本：v0.36.0-dev）
+- [ ] 已知坑 17（进程组 kill）跨项目晋升候选：vllm-mars 已实证，≥2 项目复现后晋升平台技能（mars-hpcc-offline-build / gpu-specs）
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
