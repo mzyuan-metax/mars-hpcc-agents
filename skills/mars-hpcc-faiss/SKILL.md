@@ -1,15 +1,18 @@
 ---
 name: mars-hpcc-faiss
-description: 维护 faiss-mars 仓库（facebookresearch/faiss 相似度搜索库 1.16.1 → Mars HTHPCC，CPU 路线）：零源码语义改动（唯一适配=dd 块 -mavx512fp16 能力探测剥离）、FAISS_ENABLE_GPU=OFF + dd 运行时 SIMD dispatch + OpenBLAS 捆绑自足 wheel、官方 oracle 对拍 labels 100% 全等距离逐位一致、API 覆盖 100%（751/751）、索引 108/108；mars/tests/ 一键功能测试闭环（六步 runner + dd dispatch 专项）。触发词：faiss-mars 维护、Faiss Mars、相似度搜索 Mars、向量检索 Mars、faiss oracle 对拍、faiss dd dispatch。
+description: 维护 faiss-mars 仓库（facebookresearch/faiss 相似度搜索库 1.16.1/1.10.0 → Mars HTHPCC，CPU + GPU 源码自建双路线）：CPU 路线零源码语义改动（唯一适配=dd 块 -mavx512fp16 能力探测剥离）、FAISS_ENABLE_GPU=OFF + dd 运行时 SIMD dispatch + OpenBLAS 捆绑自足 wheel、官方 oracle 对拍 labels 100% 全等距离逐位一致、API 覆盖 100%（751/751）、索引 108/108；GPU 路线 warp-64 + cooperative_groups 源码自建（GpuIndexFlatL2/IVFFlat 真机对拍 PASS，v1.16.1-gpu/v1.10.0 双 Release）；mars/tests/ 一键功能测试闭环（六步 runner + dd dispatch 专项）。触发词：faiss-mars 维护、Faiss Mars、相似度搜索 Mars、向量检索 Mars、faiss oracle 对拍、faiss dd dispatch、faiss GPU 源码自建、GpuIndex Mars、warp-64 faiss。
 ---
 
 # mars-hpcc-faiss —— faiss-mars 仓库维护
 
-> 维护 `mzyuan-metax/faiss-mars`（tag/Release v1.16.1）——facebookresearch/faiss
-> （高效相似度搜索与稠密向量聚类库，C++ 核心 + SWIG Python 绑定）→ Mars HTHPCC。
+> 维护 `mzyuan-metax/faiss-mars`（tag/Release v1.16.1 + GPU 线 v1.16.1-gpu / v1.10.0）
+> ——facebookresearch/faiss（高效相似度搜索与稠密向量聚类库，C++ 核心 + SWIG Python
+> 绑定）→ Mars HTHPCC。
 > **CPU 路线**（g++ 直编，无 CUDA 依赖面）；**零源码语义改动**——唯一树内适配 =
 > `faiss/CMakeLists.txt` dd 块 `-mavx512fp16` 编译器能力探测剥离（GCC<12 无此 flag；
 > SPR SQ kernel 实证仅用 VNNI+BF16 内禀、零 FP16 内禀）。
+> **GPU 源码自建路线**（warp-64 + cooperative_groups，版本分支 `1.16.1-gpu` / `1.10.0`，
+> GpuIndexFlatL2 + IVFFlat 真机对拍 PASS——移植经验第 11 条与仓内 `mars/GPU.md`）。
 
 ## 仓库与发布约定
 
@@ -78,7 +81,8 @@ faiss find_package(BLAS REQUIRED) 硬依赖）；g++ 11.4（C++20 + `<bit>` 支�
     `mars/benchmarks/results/`；基线不是上限——OpenBLAS TARGET 本机调优为候选项
     （广谱分发约束下暂缓）。
 
-11. **faiss 1.10.0 GPU 源码自建（warp-64 + cooperative_groups，2026-12-25 真机突破）**：
+11. **faiss GPU 源码自建（warp-64 + cooperative_groups，2026-12-25 真机突破；
+    1.10.0 / 1.16.1 双版本线）**：
     Mars htcore warp=64 lane，上游 faiss/gpu 按 32-lane warp 写死 lane 索引/归约/掩码。
     破解四件套——① `DeviceDefs.cuh` 置 `kWarpSize=64`（激活 faiss 自带 64-lane merge
     network 分支）；② **warp shuffle 必须改走 cooperative_groups**：原始
@@ -88,11 +92,18 @@ faiss find_package(BLAS REQUIRED) 硬依赖）；g++ 11.4（C++20 + `<bit>` 支�
     路径（`LoadStoreOperators`/`PQCodeLoad` 的 `USE_AMD_ROCM` 分支：
     `__builtin_nontemporal_load`+`ext_vector_type` htcc 支持）+ `PtxUtils.cuh` 位运算/
     lane 原语 C++ 化（htcc 内联汇编仅 `r` 约束，GAPS #6）；④ `StandardGpuResources`
-    warpSize 断言放行 64。验证：GpuIndexFlatL2 真机对拍 CPU 逐位一致（5.7e-6 / 0 不匹配）。
+    warpSize 断言放行 64。验证：GpuIndexFlatL2 真机对拍 CPU 逐位一致（5.7e-6 / 0 不匹配）
+    + **IVFFlat 对拍 PASS（2026-12-26）**；双 Release 已发布（`v1.16.1-gpu` / `v1.10.0`，
+    wheel 本地版本段 `+faiss<版本>.hpcc<SDK>`）；遗留 = IVFPQ/IVFSQ 族对拍（待 GPU 空闲
+    窗口）+ 性能调优。
     **坑**：`FAISS_ENABLE_ROCM=ON` 强制 `find_package(HIP)`（Mars 无 ROCm）→ 只能
     `-DUSE_AMD_ROCM` 走预处理器宏、勿启用 CMake ROCm 选项；`tiled_partition<64>` 要求
     block 为 64 倍数。RAPIDS/cuGraph 等 warp kernel 移植同理（sdk-patches recipe
     `htcc-warp64-cooperative-groups.md`）。
+    **1.16.1 线补遗**：optimal_kmeans 模块 `cp.async` PTX（sm_80、`l` 约束）经
+    `FAISS_MARS_NO_CP_ASYNC` 构建宏走源码自带可移植拷贝分支；`__vimin3_u32`（CUDA SIMD
+    内禀，htcc 无）→ 可移植标量 3-way min；.cu 翻译单元需 C++17（htcc 默认 C++14 →
+    `CMAKE_CUDA_FLAGS=-std=c++17`）。
 
 ## 编译
 
