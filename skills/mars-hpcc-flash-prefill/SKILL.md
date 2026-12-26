@@ -125,6 +125,13 @@ fp32 直入路径未验证（上游定位 fp16/bf16；fp32 tl.dot 精度语义�
 HCR `private memory` 告警 → 先疑 autotune 大 tile 配置（单配置 sweep 排查）。
 换 SDK：版本后缀随 SDK；重跑 `mars/tests/run_all.sh` 复核 tl.sum 与 autotune 限制是否变化。
 
+## 性能优化波次（2026-12-26 轮 #25 闭环）
+
+- **mars/PERF.md 在位**：块稀疏 prefill 核基线（b1h8s4096d128 bf16）——**3.921 ms =
+  17.5 TFLOPS eff ≈ FA4 级上限带**（与 flash-attn-4-mars 21.16 TFLOPS 同族）；vs
+  SDPA 稠密参照 187.2 TFLOPS = **核类别差 10.7×** 入档防误读（flash_prefill 价值面
+  = 块稀疏/budget 语义非裸速）；budget 扫描面待补。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
