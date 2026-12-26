@@ -176,3 +176,69 @@ description: <一句话定位：做什么 + 管线概要 + 关键产出>。触�
 ① `mars-hpcc-agents/skills/<技能>/`（权威源）→ ② `~/.dsh/skills/<技能>/`（环境生效）
 → ③ `sync-sanitize.sh --check` 门禁 → ④ 记 CHANGELOG、提交推送双仓库。
 只写一处不算完成。
+
+## 7. DSH 上下文自动压缩（compaction）配置实证（2026-12-26）
+
+### 7.1 插件族与分工
+
+| 插件 | 作用 |
+| --- | --- |
+| `@deepseek-ai/dsh-compaction-basic` | 核心：token 压力增大时自动把最老历史浓缩为摘要 |
+| `@deepseek-ai/dsh-command-compact` | `/compact` 手动即时压缩命令 |
+| `@deepseek-ai/dsh-compaction-tool-result-pruner` | 先无模型调用裁剪超长工具输出，裁够就跳过摘要 |
+| `@deepseek-ai/dsh-image-offload` | 图片外置 |
+| `@deepseek-ai/dsh-token-meter` | token 计量（触发阈值依据，前置依赖） |
+
+### 7.2 机制：oldest-first，与「久远的压狠、recent 不动」需求天然吻合
+
+- 触发：压力超过 `min(W×thresholdRatio, W−O−headroomTokens)`（默认 0.8 / 预留输出 / 65536）；
+- 压缩：最老的「平衡区间」（工具调用/结果成对完整、不含首条 system）整体替换为
+  一条 `<compacted-summary>` 摘要消息；**最近尾部逐字保留**（`retainRatio` 默认 0.16×(W−O)）；
+- 渐进多档：压完仍超阈值按 `compactionRetries` 再压；超长会话反复压缩时旧摘要被再次
+  摘要——越久远的历史压得越厉害，等效梯度压缩；
+- 溢出兜底：provider 确认 `CONTEXT_WINDOW_EXCEEDED` 时绕过阈值做最大化压缩并重试
+  （`maxOverflowRetries` 默认 1）；
+- 摘要模型：默认用「产出最新助手消息的模型」；可 `summarizationProvider`+`summarizationModel`
+  指定便宜模型。
+
+### 7.3 前置条件：适配器必须声明 contextWindow
+
+- 自定义 openai-completions 端点不会自报窗口，**不声明则无法计算阈值**
+  （`TargetPressureConfigError`）；
+- 实测法：`curl <baseURL>/models` 读 sglang 的 `max_model_len`
+  （本机 qwen4-3/qwen4-4 端点均 1048576）；
+- 写入 `cordis.patch.yml` 的 provider `models[].contextWindow`（正整数）。
+
+### 7.4 生效方式（两类配置区别对待）
+
+- **provider 的 `contextWindow`**：providers 文档明确「适配器下一次请求重读，无需重启」；
+- **插件启停**：`plugin_manager set_plugin`（`include:compaction-basic` /
+  `include:command-compact`）即时 `application: applied`；
+- **sandbox-policy 类配置**（`additionalWritableRoots` 等）：启动时冻结，必须重启
+  （见 §6.2）——同一份 `cordis.patch.yml`，不同插件的生效语义不同，勿一概而论。
+
+### 7.5 全部可调参数（默认值）
+
+`thresholdRatio 0.8` / `headroomTokens 65536` / `retainRatio 0.16`（与 `retainTokens`
+互斥）/ `maxTokens`（摘要输出上限，默认随 headroom）/ `compactionRetries 1` /
+`maxOverflowRetries 1` / `modelPolicies[]`（按 provider+model 精确覆盖）/
+`summarizationProvider`+`summarizationModel` / `auto true`。
+
+调优示例（更早触发、保留更少原文、摘要走便宜模型）：
+
+```yaml
+- id: compaction-basic
+  name: "@deepseek-ai/dsh-compaction-basic"
+  config:
+    thresholdRatio: 0.7
+    retainRatio: 0.1
+    summarizationProvider: qwen4-3
+    summarizationModel: /models/Qwen4-35B-A3B
+```
+
+### 7.6 验证方法
+
+1. `plugin_manager list_plugins` 确认两插件 `enabled: true`；
+2. 长会话观察：超阈值后自动出现压缩事件（报告浓缩条数与释放 token 数）；
+3. 任意会话输入 `/compact` 手动压缩，低于阈值也生效；
+4. 压缩摘要只保留返回文本（reasoning/工具调用不进 checkpoint）。
