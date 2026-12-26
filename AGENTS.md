@@ -116,6 +116,12 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-26（五，晚）**：LoopForge LOOP 套件 v3 迁移——单工坊项目改「1 中枢
+  （mars-loopforge）+ 66 仓库项目」全镜像拓扑（权威清单=update-org-profile.py
+  `REPO_CATEGORY`）；v2.1 标记文件机制（`.build-cmd`/`.test-cmd`/`.bench-cmd`/
+  `.verify-cmd`，脚本节点优先执行标记命令、约定探测降级回退）根治构建口径失配类
+  失败；迁移实证两项平台行为并内置进 build-loops.py：管理员建项目无主（须显式
+  ownerId）、角色共享级联技能共享（删除须先取消共享）。
 - **2026-12-26（五，晚）**：每日盘点批次——faiss-mars GPU 源码自建路线登记（v1.16.1-gpu /
   v1.10.0 双 Release，README/skills-README 双路线表述）；hcoplib 0.4.18 与 sdk-patches
   v0.3.0 新版本线登记；README 目录结构补 loopforge/ 行；frameworks-status 追加 §11。

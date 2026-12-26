@@ -15,7 +15,7 @@ BASE = "http://localhost:8090"
 PASS_FILE = "/tmp/.lfpass"
 ASSETS = "/home/yuanmingzhuo/dsh-space-mars/mars-hpcc-agents"
 SKILLS_SRC = os.path.join(ASSETS, "skills")
-PROJECT_ID = "mars-hpcc"
+PROJECT_ID = os.environ.get("LF_PROJECT_ID", "mars-loopforge")
 MODEL = "/models/Qwen4-35B-A3B"
 
 CORE_SKILLS = [
@@ -50,20 +50,22 @@ REAL_HOST = os.environ.get("MARS_REAL_HOST", "").strip()
 if "@" not in REAL_HOST:
     print("FATAL: 请设置环境变量 MARS_REAL_HOST=user@host（真机 SSH 地址；§3 占位符规范，不入库。见 loopforge/README.md §7）")
     sys.exit(1)
-s, _ = api("POST", "/api/auth/password", {"login": "mzyuan", "password": password})
-if s != 200:
+s, login = api("POST", "/api/auth/password", {"login": "mzyuan", "password": password})
+OWNER_ID = (login or {}).get("user", {}).get("id", 0) if isinstance(login, dict) else 0
+if s != 200 or not OWNER_ID:
     print(f"FATAL login {s}"); sys.exit(1)
-print("login ok")
+print(f"login ok (ownerId={OWNER_ID})")
 
 errors = []
 
 # ---------- 0. project ----------
-s, r = api("POST", "/api/projects", {"id": PROJECT_ID, "name": "Mars HTHPCC 移植工坊",
-    "description": "Mars HTHPCC 生态 LOOP 流程套件（v2，GitHub 开发规范）：执行机器 wsl-mars（native bwrap），真机经 SSH + gpu-run.sh 排队调度。"})
+s, r = api("POST", "/api/projects", {"id": PROJECT_ID, "name": "Mars LOOP 中枢（移植工坊）",
+    "description": "Mars HTHPCC LOOP 套件单一事实源：7 流程 + 6 角色 + 14 技能，共享给全部仓库项目；运行/审批/PR 跟踪在各仓库项目发生。真机经 wsl-mars native 沙箱 + SSH + gpu-run.sh 排队。",
+    "ownerId": OWNER_ID})
 print(f"project: {s}")
 if s not in (200, 201): errors.append(("project", s, r))
 
-# ---------- 1. skills ----------
+# ---------- 技能上传函数 ----------
 def upload_skill(skill_id):
     root = os.path.join(SKILLS_SRC, skill_id)
     if not os.path.isdir(root):
@@ -95,25 +97,44 @@ def upload_skill(skill_id):
                  ctype=f"multipart/form-data; boundary={B}")
     return "ok" if s2 in (200, 201) else f"files:{s2}:{str(r2)[:120]}"
 
+# ---------- 1. 删除旧资产（workflow → 角色 → 技能；ID 全局唯一，迁移重建前必须释放旧 ID） ----------
+OLD_WFS = ["mars-port", "mars-perf", "mars-sdk-patch", "skill-rsi", "agents-asset", "platform-dev", "env-patrol"]
+OLD_AGENTS = ["agent-mars-porter", "agent-mars-perf", "agent-mars-sdk", "agent-mars-rsi", "agent-mars-asset", "agent-mars-dev"]
+print("\n== 删除旧 LOOP（容忍 404）==")
+for wf in OLD_WFS:
+    s, r = api("DELETE", f"/api/workflows/{wf}")
+    print(f"  del {wf}: {s}")
+    if s not in (200, 204, 404): errors.append((f"del-wf:{wf}", s, r))
+print("== 删除旧角色（先取消共享再删）==")
+for ag in OLD_AGENTS:
+    s, a = api("GET", f"/api/agents/{ag}")
+    if s == 200 and isinstance(a, dict) and a.get("shared"):
+        a["shared"] = False
+        su, ru = api("PUT", "/api/agents", a)
+        if su != 200: print(f"  unshare {ag}: {su} {str(ru)[:100]}")
+    s, r = api("DELETE", f"/api/agents/{ag}")
+    print(f"  del {ag}: {s}")
+    if s not in (200, 204, 404): errors.append((f"del-agent:{ag}", s, r))
+print("== 删除旧技能（角色共享会级联技能共享——先取消共享再删）==")
+s_all, all_skills = api("GET", "/api/skills")
+skill_proj = {}
+if isinstance(all_skills, list):
+    for x in all_skills:
+        if isinstance(x, dict) and x.get("id"):
+            skill_proj[x["id"]] = x.get("projectId")
+for sk in CORE_SKILLS:
+    old_proj = skill_proj.get(sk) or PROJECT_ID
+    api("PUT", "/api/skills", {"id": sk, "name": sk, "projectId": old_proj, "shared": False})
+    s, r = api("DELETE", f"/api/skills?id={sk}")
+    print(f"  del skill {sk}: {s}")
+    if s not in (200, 204, 404): errors.append((f"del-skill:{sk}", s, r))
+
+# ---------- 2. 技能上传 ----------
 print("\n== 技能上传 ==")
 for sk in CORE_SKILLS:
     res = upload_skill(sk)
     print(f"  {sk}: {res}")
     if not res.startswith("ok"): errors.append((f"skill:{sk}", res))
-
-# ---------- 2. delete old workflows & agents ----------
-OLD_WFS = ["mars-port", "mars-perf", "mars-sdk-patch", "skill-rsi", "agents-asset", "platform-dev"]
-OLD_AGENTS = ["agent-mars-porter", "agent-mars-perf", "agent-mars-sdk", "agent-mars-rsi", "agent-mars-asset", "agent-mars-dev"]
-print("\n== 删除旧 LOOP（env-patrol 保留）==")
-for wf in OLD_WFS:
-    s, r = api("DELETE", f"/api/workflows/{wf}")
-    print(f"  del {wf}: {s}")
-    if s not in (200, 204): errors.append((f"del-wf:{wf}", s, r))
-print("== 删除旧角色 ==")
-for ag in OLD_AGENTS:
-    s, r = api("DELETE", f"/api/agents/{ag}")
-    print(f"  del {ag}: {s}")
-    if s not in (200, 204): errors.append((f"del-agent:{ag}", s, r))
 
 # ---------- 3. roles v2 ----------
 GITHUB_DISCIPLINE = """
@@ -131,7 +152,7 @@ def role(rid, name, desc, prompt_core, skills):
     return {"id": rid, "name": name, "version": 1, "projectId": PROJECT_ID,
             "description": desc, "prompt": prompt_core + GITHUB_DISCIPLINE,
             "rules": [], "skills": skills, "mcpServers": [],
-            "executorId": "dsh", "model": MODEL, "effort": "high"}
+            "executorId": "dsh", "model": MODEL, "effort": "high", "shared": True}
 
 SKILL_HOST_NOTE = "技能脚本类引擎（audit.sh/sync-sanitize.sh 等）用宿主只读路径 /home/yuanmingzhuo/.dsh/skills/ 下的版本。"
 
@@ -327,7 +348,13 @@ else
 fi
 '''
 
-BUILD_REMOTE = '''rsh 'cd ~/loopforge-build && if [ -f build.sh ]; then bash build.sh; elif [ -f mars/build.sh ]; then bash mars/build.sh; elif [ -f build_mars.sh ]; then bash build_mars.sh; elif [ -f Makefile ]; then make; else echo "NO-ENTRY: 未找到常规构建入口，请在需求中指明构建命令后重跑本节点"; exit 2; fi' '''
+BUILD_REMOTE = '''BCMD=""; if [ -f "$PWD/work/.build-cmd" ]; then BCMD=$(head -1 "$PWD/work/.build-cmd"); fi
+if [ -n "$BCMD" ]; then
+  echo "== 使用 work/.build-cmd 指定的构建命令 =="
+  rsh "cd ~/loopforge-build && $BCMD"
+else
+  rsh 'cd ~/loopforge-build && if [ -f build.sh ]; then bash build.sh; elif [ -f mars/build.sh ]; then bash mars/build.sh; elif [ -f build_mars.sh ]; then bash build_mars.sh; elif [ -f Makefile ]; then make; elif [ -f setup.py ]; then echo "NO-ENTRY: setup.py 型仓库请在 work/.build-cmd 写明完整构建命令（含必需环境变量，如 FORCE_BUILD 系）"; exit 2; else echo "NO-ENTRY: 未找到常规构建入口，请在 work/.build-cmd 写明构建命令"; exit 2; fi'
+fi'''
 
 # ---------- 5. workflows v2 ----------
 WF = []
@@ -356,7 +383,7 @@ pwd; ls -la | head -10
 echo "PREFLIGHT OK"
 ''', 60),
   anode("adapt", "分支适配开发", "agent-mars-porter",
-   "读取需求说明完成移植适配：① 源码进 work/（git clone 或宿主只读路径复制，保留 .git）；② 建特性分支 loopforge/<需求短名>，按 Conventional Commits 提交；③ 按技能规范适配并逐条记录到 work/ADAPT-NOTES.md；④ 平台级不适配按补丁仓规范标注归属；⑤ 如需双卡独占测试，写 work/.gpu-need=2。确保 work/ 自洽可构建。", 280),
+   "读取需求说明完成移植适配：① 源码进 work/（git clone 或宿主只读路径复制，保留 .git）；② 建特性分支 loopforge/<需求短名>，按 Conventional Commits 提交；③ 按技能规范适配并逐条记录到 work/ADAPT-NOTES.md；④ 平台级不适配按补丁仓规范标注归属；⑤ 写标记文件（下游脚本节点优先执行）：work/.build-cmd=完整构建命令（含必需环境变量，如 FORCE_BUILD 系，从仓库 mars/PROMPT.md 或技能取口径）、work/.test-cmd=完整测试命令；双卡独占写 work/.gpu-need=2、长测写 work/.gpu-timeout=<秒>。确保 work/ 自洽可构建。", 280),
   snode("build", "真机构建（编译直跑）", SSH_PRE + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
 echo "== 同步到真机 ~/loopforge-build（编译任务不走 gpu-run.sh，直接并行）=="
@@ -366,11 +393,17 @@ rs "$PWD/work/" "$REAL:loopforge-build/"
   snode("ftest", "功能测试（gpu-run 排队）", SSH_PRE + GPU_NEED + '''
 echo "== GPU 排队参数: -g $NEED -t ${TMO}s（work/.gpu-need / .gpu-timeout 可覆盖）=="
 rsh 'ht-smi 2>/dev/null | head -10 || true' > artifacts/gpu-before.log
-rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失（preflight 应已部署）'; exit 2; }
+TCMD=""; if [ -f "$PWD/work/.test-cmd" ]; then TCMD=$(head -1 "$PWD/work/.test-cmd"); fi
+if [ -n "$TCMD" ]; then
+  echo "== 使用 work/.test-cmd 指定的测试命令 =="
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-build && ~/gpu-run.sh -g $NEED -t $TMO $TCMD"
+else
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失（preflight 应已部署）'; exit 2; }
 cd ~/loopforge-build
 if [ -f mars/tests/run_all.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash mars/tests/run_all.sh;
 elif [ -f mars/tests/run.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash mars/tests/run.sh;
-else echo 'NO-ENTRY: 未找到 mars/tests 常规入口，请在需求中指明测试命令'; exit 2; fi" > artifacts/ftest.log 2>&1 && { echo "FTEST DONE"; tail -8 artifacts/ftest.log; } || { echo "FTEST FAILED/未跑通"; tail -25 artifacts/ftest.log; rsh 'ht-smi 2>/dev/null | head -8' > artifacts/gpu-after.log; exit 1; }
+else echo 'NO-ENTRY: 未找到 mars/tests 常规入口，请在 work/.test-cmd 写明测试命令'; exit 2; fi"
+fi > artifacts/ftest.log 2>&1 && { echo "FTEST DONE"; tail -8 artifacts/ftest.log; } || { echo "FTEST FAILED/未跑通"; tail -25 artifacts/ftest.log; rsh 'ht-smi 2>/dev/null | head -8' > artifacts/gpu-after.log; exit 1; }
 rsh 'ht-smi 2>/dev/null | head -10 || true' > artifacts/gpu-after.log
 echo "FTEST OK"
 ''', 720),
@@ -387,22 +420,33 @@ WF.append({"id": "mars-perf", "name": "Mars 性能优化（GitHub 流）",
   snode("baseline", "基线测量（gpu-run）", SSH_PRE + GPU_NEED + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在（先置入待优化代码并建分支）"; exit 1; }
 rs "$PWD/work/" "$REAL:loopforge-perf/"
-rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
+BCMD=""; if [ -f "$PWD/work/.bench-cmd" ]; then BCMD=$(head -1 "$PWD/work/.bench-cmd"); fi
+if [ -n "$BCMD" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO $BCMD"
+else
+  rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
 cd ~/loopforge-perf
 if [ -f mars/benchmarks/run_all.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash mars/benchmarks/run_all.sh;
 elif [ -d mars/benchmarks ]; then for b in mars/benchmarks/*.sh; do [ -f "$b" ] && ~/gpu-run.sh -g $NEED -t $TMO bash "$b"; done;
-else echo "NO-ENTRY: 未找到 mars/benchmarks，请在需求中指明基准命令"; exit 2; fi' > artifacts/baseline.log 2>&1 && { echo "BASELINE OK"; tail -8 artifacts/baseline.log; } || { echo "BASELINE FAILED"; tail -20 artifacts/baseline.log; exit 1; }
+else echo "NO-ENTRY: 未找到 mars/benchmarks，请在 work/.bench-cmd 写明基准命令"; exit 2; fi'
+fi > artifacts/baseline.log 2>&1 && { echo "BASELINE OK"; tail -8 artifacts/baseline.log; } || { echo "BASELINE FAILED"; tail -20 artifacts/baseline.log; exit 1; }
 ''', 60),
   anode("optimize", "优化实现（分支）", "agent-mars-perf",
-   "基于 artifacts/baseline.log 对 work/ 做性能优化：定位热点→实现（保持数值语义与 API 契约）→在特性分支按 Conventional Commits 提交→产出 work/OPT-NOTES.md（优化点/预期收益/风险/一致性说明）。基线不是上限：收益不及预期继续评估优化空间。双卡任务写 work/.gpu-need=2。", 280),
+   "基于 artifacts/baseline.log 对 work/ 做性能优化：定位热点→实现（保持数值语义与 API 契约）→在特性分支按 Conventional Commits 提交→产出 work/OPT-NOTES.md（优化点/预期收益/风险/一致性说明）。基线不是上限：收益不及预期继续评估优化空间。写标记文件：work/.bench-cmd=完整基准命令（rebench 节点优先执行）；构建方式有变则同步更新 work/.build-cmd。双卡任务写 work/.gpu-need=2。", 280),
   snode("rebench", "重编译重测 A/B（gpu-run）", SSH_PRE + GPU_NEED + '''
 rs "$PWD/work/" "$REAL:loopforge-perf/"
-rsh 'cd ~/loopforge-perf && if [ -f build.sh ]; then bash build.sh; elif [ -f Makefile ]; then make; elif [ -f mars/build.sh ]; then bash mars/build.sh; else echo "NO-ENTRY: 未找到构建入口"; exit 2; fi' > artifacts/rebuild.log 2>&1 && { echo "REBUILD OK"; } || { echo "REBUILD FAILED"; tail -20 artifacts/rebuild.log; exit 1; }
-rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }
+BCMD=""; if [ -f "$PWD/work/.build-cmd" ]; then BCMD=$(head -1 "$PWD/work/.build-cmd"); fi
+if [ -n "$BCMD" ]; then rsh "cd ~/loopforge-perf && $BCMD"; else rsh 'cd ~/loopforge-perf && if [ -f build.sh ]; then bash build.sh; elif [ -f Makefile ]; then make; elif [ -f mars/build.sh ]; then bash mars/build.sh; else echo "NO-ENTRY: 未找到构建入口，请在 work/.build-cmd 写明构建命令"; exit 2; fi'; fi > artifacts/rebuild.log 2>&1 && { echo "REBUILD OK"; } || { echo "REBUILD FAILED"; tail -20 artifacts/rebuild.log; exit 1; }
+KCMD=""; if [ -f "$PWD/work/.bench-cmd" ]; then KCMD=$(head -1 "$PWD/work/.bench-cmd"); fi
+if [ -n "$KCMD" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-perf && ~/gpu-run.sh -g $NEED -t $TMO $KCMD"
+else
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; }
 cd ~/loopforge-perf
 if [ -f mars/benchmarks/run_all.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash mars/benchmarks/run_all.sh;
 elif [ -d mars/benchmarks ]; then for b in mars/benchmarks/*.sh; do [ -f \"$b\" ] && ~/gpu-run.sh -g $NEED -t $TMO bash \"$b\"; done;
-else echo NO-ENTRY; exit 2; fi" > artifacts/after.log 2>&1 && { echo "REBENCH OK"; } || { echo "REBENCH FAILED"; tail -20 artifacts/after.log; exit 1; }
+else echo NO-ENTRY; exit 2; fi"
+fi > artifacts/after.log 2>&1 && { echo "REBENCH OK"; } || { echo "REBENCH FAILED"; tail -20 artifacts/after.log; exit 1; }
 {
   echo "# A/B 对比报告（v2：并列摘录，审批节点人工核对提速与数值一致性）"
   echo; echo "## 基线（tail）"; echo '```'; tail -25 artifacts/baseline.log; echo '```'
@@ -439,15 +483,20 @@ WF.append({"id": "mars-sdk-patch", "name": "Mars SDK 补丁（GitHub 流）",
   anode("scope", "缺口定界", "agent-mars-sdk",
    "针对需求所述 SDK 问题做缺口定界：读补丁仓（宿主只读 /home/yuanmingzhuo/dsh-space/sdk-patches-work/mars-hpcc-sdk-patches/，重点 GAPS.md/probes/recipes）；设计探针经 SSH 在真机执行（ssh -F /dev/null -i 私钥约定见脚本节点）；缺口三分类（头文件级可修/自研源码线可修/死路诚实门控）；产出 work/SCOPE.md（证据/分类/补丁族设计/幂等 marker 方案），并建特性分支。", 60),
   anode("develop", "补丁族开发", "agent-mars-sdk",
-   "按 work/SCOPE.md 在特性分支实现补丁族：work/patches/（补丁文件+应用说明+幂等 marker）与 work/probes/（验证探针，供下游节点执行）；遵循补丁族组织规范与 sdk-<版本> 分支约定；Conventional Commits 提交。不直接改只读补丁仓。", 280),
+   "按 work/SCOPE.md 在特性分支实现补丁族：work/patches/（补丁文件+应用说明+幂等 marker）与 work/probes/（验证探针，供下游节点执行）；遵循补丁族组织规范与 sdk-<版本> 分支约定；Conventional Commits 提交。不直接改只读补丁仓。写标记文件 work/.verify-cmd=完整验证命令（运行类经 gpu-run.sh 调度器，编译类可直跑）。", 280),
   snode("verify", "真机验证（gpu-run）", SSH_PRE + GPU_NEED + '''
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
 rs "$PWD/work/" "$REAL:loopforge-sdk/"
-rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失'; exit 2; }
+VCMD=""; if [ -f "$PWD/work/.verify-cmd" ]; then VCMD=$(head -1 "$PWD/work/.verify-cmd"); fi
+if [ -n "$VCMD" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-sdk && ~/gpu-run.sh -g $NEED -t $TMO $VCMD"
+else
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER: ~/gpu-run.sh 缺失'; exit 2; }
 cd ~/loopforge-sdk
 if [ -f probes/run_all.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash probes/run_all.sh;
 elif [ -d probes ]; then for p in probes/*.sh; do [ -f \"$p\" ] && ~/gpu-run.sh -g $NEED -t $TMO bash \"$p\"; done;
-else echo 'NO-ENTRY: 未找到 probes，请在需求中指明验证命令（编译类直跑，运行类经 gpu-run）'; exit 2; fi" > artifacts/verify.log 2>&1 && { echo "VERIFY OK"; tail -8 artifacts/verify.log; } || { echo "VERIFY FAILED"; tail -25 artifacts/verify.log; exit 1; }
+else echo 'NO-ENTRY: 未找到 probes，请在 work/.verify-cmd 写明验证命令（编译类直跑，运行类经 gpu-run）'; exit 2; fi"
+fi > artifacts/verify.log 2>&1 && { echo "VERIFY OK"; tail -8 artifacts/verify.log; } || { echo "VERIFY FAILED"; tail -25 artifacts/verify.log; exit 1; }
 ''', 500),
   snode("probe", "探针报告（转支持告警）", SSH_PRE + '''
 {
@@ -550,28 +599,40 @@ WF.append({"id": "platform-dev", "name": "Mars 平台开发（GitHub 流）",
   anode("clarify", "需求澄清", "agent-mars-dev",
    "分析平台开发需求：按需求选读 dev-* 技能；产出 work/CLARIFY.md（需求边界/涉及 API 与工具/验收标准/真机验证计划/卡数需求）并建特性分支。需求不明确处列出假设供评审确认。", 60),
   anode("implement", "开发实现（分支）", "agent-mars-dev",
-   "按 work/CLARIFY.md 实现：代码与 Demo 放 work/，Conventional Commits 提交；遵守 dev-cpp/dev-runtime/dev-apps 规范；SDK 版本约束用 HTHPCC SDK ≥ X.Y.Z，README 不写具体版本号；性能结论注明真机校准版本。双卡任务写 work/.gpu-need=2。", 280),
+   "按 work/CLARIFY.md 实现：代码与 Demo 放 work/，Conventional Commits 提交；遵守 dev-cpp/dev-runtime/dev-apps 规范；SDK 版本约束用 HTHPCC SDK ≥ X.Y.Z，README 不写具体版本号；性能结论注明真机校准版本。写标记文件：work/.build-cmd=WSL 侧构建命令、work/.verify-cmd=真机验证命令（可选，build/verify 节点优先执行）。双卡任务写 work/.gpu-need=2。", 280),
   snode("build", "WSL 侧构建", '''set -eu
 [ -d "$PWD/work" ] || { echo "FATAL: work/ 不存在"; exit 1; }
-mkdir -p "$PWD/artifacts"; cd "$PWD/work"
+mkdir -p "$PWD/artifacts"
 echo "== WSL 侧构建（编译直跑，不经 gpu-run）=="
-if [ -f Makefile ]; then
-  make > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
-elif [ -f CMakeLists.txt ]; then
-  cmake -B build . > "$PWD/artifacts/build.log" 2>&1 && cmake --build build >> "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
-elif [ -f build.sh ]; then
-  bash build.sh > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
+if [ -f "$PWD/work/.build-cmd" ]; then
+  BCMD=$(head -1 "$PWD/work/.build-cmd")
+  echo "== 使用 work/.build-cmd 指定的构建命令 =="
+  ( cd "$PWD/work" && eval "$BCMD" ) > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
 else
-  echo "无构建入口：文档/方案类需求可继续（评审节点说明交付物形态）"
+  cd "$PWD/work"
+  if [ -f Makefile ]; then
+    make > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
+  elif [ -f CMakeLists.txt ]; then
+    cmake -B build . > "$PWD/artifacts/build.log" 2>&1 && cmake --build build >> "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
+  elif [ -f build.sh ]; then
+    bash build.sh > "$PWD/artifacts/build.log" 2>&1 && { echo "BUILD OK"; tail -5 "$PWD/artifacts/build.log"; } || { echo "BUILD FAILED"; tail -20 "$PWD/artifacts/build.log"; exit 1; }
+  else
+    echo "无构建入口：文档/方案类需求可继续（评审节点说明交付物形态）"
+  fi
 fi
 ''', 500),
   snode("verify", "真机验证（gpu-run）", SSH_PRE + GPU_NEED + '''
 rs "$PWD/work/" "$REAL:loopforge-dev/" 2>/dev/null || { echo "WARN: work/ 为空或 rsync 失败，跳过真机验证"; exit 0; }
-rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
+VCMD=""; if [ -f "$PWD/work/.verify-cmd" ]; then VCMD=$(head -1 "$PWD/work/.verify-cmd"); fi
+if [ -n "$VCMD" ]; then
+  rsh "[ -x ~/gpu-run.sh ] || { echo 'NO-SCHEDULER'; exit 2; } cd ~/loopforge-dev && ~/gpu-run.sh -g $NEED -t $TMO $VCMD"
+else
+  rsh '[ -x ~/gpu-run.sh ] || { echo "NO-SCHEDULER: ~/gpu-run.sh 缺失"; exit 2; }
 cd ~/loopforge-dev
 if [ -f verify.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash verify.sh;
 elif [ -f mars/tests/run_all.sh ]; then ~/gpu-run.sh -g $NEED -t $TMO bash mars/tests/run_all.sh;
-else echo "NO-ENTRY: 无 verify.sh/tests 入口；文档类需求可跳过"; fi' > artifacts/verify.log 2>&1 || { echo "VERIFY FAILED"; tail -20 artifacts/verify.log; exit 1; }
+else echo "NO-ENTRY: 无 verify.sh/tests 入口；文档类需求可跳过，或在 work/.verify-cmd 写明验证命令"; fi'
+fi > artifacts/verify.log 2>&1 || { echo "VERIFY FAILED"; tail -20 artifacts/verify.log; exit 1; }
 tail -8 artifacts/verify.log
 echo "VERIFY DONE"
 ''', 720),
@@ -593,11 +654,63 @@ cat artifacts/deliver/deliver.md
  ],
  "edges": [E(1,"clarify","implement"),E(2,"implement","build"),E(3,"build","verify"),E(4,"verify","pr"),E(5,"pr","review"),E(6,"review","merge")]})
 
+WF.append({"id": "env-patrol", "name": "共享执行环境巡检",
+ "description": "wsl-mars ↔ Mars 真机链路健康巡检（SSH/GPU/SDK/磁盘/工具链），纯脚本节点，可挂定时任务每日跑；异常时人工介入。",
+ "nodes": [
+  snode("ssh-check", "链路巡检", SSH_PRE + '''
+echo "== 平台 → WSL → 真机链路 =="
+echo "WSL: $(hostname), 时间: $(date -u +%FT%TZ)"
+rsh 'echo "真机 OK: $(hostname)"' || { echo "FATAL: 真机 SSH 不可达"; exit 1; }
+rsh 'df -h ~ | tail -1'
+echo "SSH-CHECK PASS"
+''', 60),
+  snode("gpu-check", "GPU 状态", SSH_PRE + '''
+echo "== GPU 状态与共享机占用 =="
+if rsh 'ht-smi 2>/dev/null | head -20' > artifacts/gpu.log; then
+  echo "GPU 查询 OK:"; tail -8 artifacts/gpu.log
+else
+  echo "WARN: ht-smi 查询失败（检查真机驱动/PATH）"
+fi
+echo "GPU-CHECK DONE"
+''', 280),
+  snode("disk-tools", "磁盘与工具链", SSH_PRE + '''
+echo "== 真机 SDK/工具链 =="
+rsh 'ls -d /opt/hpcc* 2>/dev/null | head -2; command -v gcc python3 rsync 2>/dev/null; gcc --version 2>/dev/null | head -1; python3 --version 2>/dev/null' > artifacts/remote-tools.log 2>&1 || true
+cat artifacts/remote-tools.log
+echo "== WSL 侧 =="
+{ df -h "$PWD" | tail -1
+  if command -v dsh >/dev/null 2>&1; then echo "dsh: $(command -v dsh)"; dsh --version 2>/dev/null | head -1; else echo "dsh 不在 PATH"; fi
+  if [ -x /home/yuanmingzhuo/.local/bin/agentflow-runner ]; then echo "runner 二进制: 在位"; else echo "WARN: runner 二进制缺失"; fi
+} > artifacts/wsl-tools.log
+cat artifacts/wsl-tools.log
+echo "TOOLS-CHECK DONE"
+''', 500),
+  snode("summary", "汇总报告", '''set -eu
+mkdir -p artifacts
+{
+  echo "# 共享执行环境巡检报告"
+  echo
+  echo "巡检时间: $(date -u +%FT%TZ)"
+  echo
+  for f in artifacts/gpu.log artifacts/remote-tools.log artifacts/wsl-tools.log; do
+    echo "## $f"; echo '```'
+    if [ -f "$f" ]; then tail -30 "$f"; else echo "(未生成)"; fi
+    echo '```'; echo
+  done
+  echo "结论：以上各项正常即共享执行环境（wsl-mars ↔ 真机）可承接移植任务；出现 WARN/FATAL 项时人工介入。"
+} > artifacts/patrol-report.md
+cat artifacts/patrol-report.md
+echo "PATROL DONE"
+''', 720),
+ ],
+ "edges": [E(1,"ssh-check","gpu-check"),E(2,"gpu-check","disk-tools"),E(3,"disk-tools","summary")]})
+
 print("\n== LOOP v2 ==")
 for wf in WF:
     payload = {"id": wf["id"], "name": wf["name"], "description": wf["description"],
                "projectId": PROJECT_ID, "version": 1, "status": "draft",
-               "sandboxProfileId": "wsl-native", "nodes": wf["nodes"], "edges": wf["edges"]}
+               "sandboxProfileId": "wsl-native", "shared": True,
+               "nodes": wf["nodes"], "edges": wf["edges"]}
     s, r = api("PUT", "/api/workflows", payload)
     ok = s == 200
     print(f"  {wf['id']}: {s} nodes={len(wf['nodes'])}" + ("" if ok else f" <- {json.dumps(r, ensure_ascii=False)[:300]}"))

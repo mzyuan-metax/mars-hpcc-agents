@@ -1,9 +1,12 @@
-# LoopForge × Mars HTHPCC LOOP 流程套件（v2 · GitHub 开发规范）
+# LoopForge × Mars HTHPCC LOOP 流程套件（v3 · GitHub 开发规范）
 
-> 2026-12-26 建立，同日 v2 重构。平台：`http://localhost:8090`（WSL Docker Compose）。
-> 项目：`mars-hpcc`（Mars HTHPCC 移植工坊）。重建脚本：本目录 `build-loops.py`。
+> 2026-12-26 建立，同日 v2 重构、**v3 迁移**。平台：`http://localhost:8090`（WSL Docker Compose）。
+> 中枢项目：`mars-loopforge`（LOOP 套件单一事实源）+ 66 仓库项目全镜像（§1.1）。
+> 重建脚本：本目录 `build-loops.py`。
 > v2 变更：① 交付尾改 GitHub 规范流（特性分支→PR→评审→合并收尾）；② 真机 GPU 测试
 > 一律经 `gpu-run.sh` 排队（不抢卡）；③ 14 个核心技能装入 LoopForge 并绑定角色。
+> v3 变更：① 项目拓扑改「1 中枢 + 66 仓库项目」全镜像（§1.1）；② v2.1 标记文件机制
+> （`.build-cmd` 等，脚本节点优先执行，§6.2）；③ 迁移排坑两项（§6.1/§6.2）。
 
 ## 1. 执行架构
 
@@ -22,6 +25,21 @@ LoopForge 平台（WSL Docker，:8090）
 - CLI HOME 隔离：SSH 必须 `-F /dev/null -i <私钥> -o UserKnownHostsFile=$PWD/.known_hosts`；
 - git 凭据：LoopForge 个人配置已连接 GitHub（2026-12-26 确认）——clone/push/PR 原生可用；
   凭据缺失时 pr 节点 fail-fast 并产出宿主侧 runbook（不会静默假成功）。
+
+### 1.1 项目拓扑（v3 迁移，2026-12-26）
+
+- **中枢项目 `mars-loopforge`**：LOOP 套件单一事实源——7 流程 + 6 角色 + 14 技能
+  （全部 `shared=true`），由 `build-loops.py` 维护/重建；LOOP 定义在该项目 UI 可见可编辑；
+- **66 仓库项目**：全镜像资产库 `scripts/update-org-profile.py` 权威清单（`REPO_CATEGORY`），
+  id=仓库名、描述=分类+简介；需求/运行/审批/PR 跟踪发生在对应仓库项目；
+- **跨项目复用（模式 A）**：LOOP/角色/技能从中枢共享，引擎跨项目派发已实证可行；
+  运行记录与审批在各仓库项目 UI 发生（LOOP 列表页需共享可见性参数，派发经 API/中枢）；
+- **执行配置统一**：wsl-mars 共享给全部 67 项目 + 项目级默认机器（一次性脚本配置，
+  新项目需补跑 `PUT /api/runners/<id>/shared-projects` + `PUT /api/runners/default?projectId=`）；
+- **标记文件机制（v2.1）**：Agent 节点写 `work/.build-cmd` / `.test-cmd` / `.bench-cmd` /
+  `.verify-cmd`（+ `.gpu-need` / `.gpu-timeout`），脚本节点**优先执行标记命令**，
+  无标记回退约定探测（build.sh / mars/tests/run_all.sh / probes 等）——
+  根治「仓库构建口径各异」类失败（fast-hadamard 首案实证，§6.2）。
 
 ## 2. GPU 共享不抢占机制（三层）
 
@@ -88,8 +106,7 @@ Conventional Commits，禁直推 main。
 ## 6. 前置条件与已知边界
 
 已就绪：✅ GitHub 凭据（个人配置）✅ 真机 SSH ✅ wsl-mars Runner ✅ wsl-native 沙箱
-✅ 14 技能 ✅ 机器共享到项目 + 项目级默认机器（mars-hpcc 与
-fast-hadamard-transform-mars 两项目均已配置）。
+✅ 14 技能 ✅ 67 项目（1 中枢 + 66 仓库）全部机器共享 + 项目级默认机器。
 
 ### 6.1 LOOP 调度门槛坑（2026-12-26 实证，四要素）
 
@@ -109,22 +126,40 @@ fast-hadamard-transform-mars 两项目均已配置）。
 - **实证**：修复后重跑 env-patrol 四节点全绿，`executionMode=runner`，summary
   产物含真机 ht-smi 实时输出（2×GPU，SDK 3.10.2.6）。
 
-### 6.2 其他边界（演进队列）
+### 6.2 构建口径失配与技能共享级联（2026-12-26 迁移实证）
+
+- **现象 1**：fast-hadamard 移植首案 build 节点 `NO-ENTRY`——该仓走
+  setup.py + `FAST_HADAMARD_TRANSFORM_FORCE_BUILD=TRUE` 口径，约定探测
+  （build.sh/mars/build.sh/build_mars.sh/Makefile）不覆盖；
+- **根因 1**：脚本节点只认固定约定入口，而各仓构建口径不一（FORCE_BUILD 系
+  环境变量 / cmake_hpcc / conda venv / setup.py 等）；
+- **处置 1**：v2.1 标记文件机制（§1.1）——adapt/develop/optimize/implement 节点
+  写 `.build-cmd`/`.test-cmd`/`.bench-cmd`/`.verify-cmd`（口径取仓库 mars/PROMPT.md
+  与项目技能），脚本节点优先执行标记、约定探测降级为回退；
+- **现象 2**：迁移重建时 4 个旧技能删除 409「共享状态的技能不能删除」；
+- **根因 2**：**角色共享会级联其引用技能 `shared=true`**（平台行为实证：手动共享
+  agent-mars-porter 后其 4 个技能随之不可删）；
+- **处置 2**：build-loops.py 删除阶段对技能「查旧属主项目 → PUT shared:false →
+  DELETE」（与角色删除同模式），重建全幂等（v2.1 实测 errors=0）。
+
+### 6.3 其他边界（演进队列）
 1. gitee 镜像推送在 merge 节点是宿主侧清单（LoopForge 原生只跟踪 GitHub）；
 2. 资产库/补丁仓的 PR 目标分支与 tag 规范（sdk-<版本>、孤儿单提交等仓库特有约定）
    写在 merge 收尾清单里，合并动作本身走标准 GitHub 流；
 3. 项目未登记仓库——源码经宿主只读路径复制或 clone（凭据已通）；登记仓库后可用平台检出+缓存；
 4. `work/.gpu-need` / `.gpu-timeout` 由 Agent 节点按需求写入（双卡任务=2）；
 5. dsh effort 档位只有 none/low/high/max（无 medium），当前用 high；
-6. build-loops.py 幂等性：LOOP/角色已存在时重跑会 409（revision conflict）——
-   先 DELETE 再 PUT（脚本内置了删除步骤，可直接重跑）。
+6. build-loops.py 幂等性：重跑先 DELETE 旧资产（流程→角色→技能，含取消共享）
+   再重建（v2.1 实测 errors=0）；`LF_PROJECT_ID` 环境变量可切中枢项目；
+7. 新建仓库项目后需补跑两步执行配置（机器共享 + 项目默认机器，见 §1.1）。
 
 ## 7. 重建
 
 ```bash
 export MARS_REAL_HOST=test@<REAL_MACHINE_HOST>  # 真机 SSH 地址（§3 占位符规范，不入库）
+export LF_PROJECT_ID=mars-loopforge             # 中枢项目 id（默认即此值）
 printf '<平台密码>' > /tmp/.lfpass               # umask 077，用完即删
-python3 build-loops.py                          # 上传技能→删旧→建角色→建 LOOP→发布→验证
+python3 build-loops.py                          # 删旧(流程/角色/技能,含取消共享)→传技能→建角色→建 LOOP→发布→验证
 rm -f /tmp/.lfpass
 ```
 
