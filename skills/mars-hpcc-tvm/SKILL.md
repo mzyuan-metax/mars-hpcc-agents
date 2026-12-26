@@ -84,6 +84,14 @@ cd python && pip install .        # 或 python -m build 出 wheel
 - **tvm_ffi 遮蔽坑入档**：venv 内旧 apache-tvm-ffi 的 device.pxi 无 hpcc 映射 →
   Unknown device 假象；修复 = 装匹配代际 tvm_ffi 或覆写 core.so。
 
+## wmma 门禁状态更新（2026-12-26）
+
+- **host wrapper fp16 codegen 缺陷修复**：codegen_c_host.cc fp16 发射 `half`（gcc 无）→
+  `_Float16`（gcc 原生 binary16）；修复前 wmma 套件 1 败（host C compile error），
+  修复后 13/14 过、第 14 测（`test_hpcc_bf16_wmma_group_names[True-..._b_trans_shared-..._trans]`）
+  挂起复现（600s 超时）= 内核执行面挂起遗留项（与 host compile 缺陷无关，独立定界）。
+- 提交 3f2dcb4c 双仓。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
