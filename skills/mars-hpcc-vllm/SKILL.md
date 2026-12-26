@@ -263,8 +263,8 @@ e2e 迭代中反复踩到的坑，按"核实盲区 → 运行时崩溃 → 部�
 
 - [ ] main 线真机 e2e：main 分支同步官方 main 基线后，main 线 venv 构建 + 生成 e2e 未跑（验证条件：main 线 host wheel + vllm_mars wheel 同代安装；涉及版本：main）
 - [ ] MXFP4 MoE mars TRITON 路由 main 线重适配：main 线采用上游后端集，测试 MXFP4 MoE 模型前需重适配（验证条件：真卡 MXFP4 checkpoint；涉及版本：main）
-- [ ] Qwen4-35B-A3B 0.36 性能：完整 serve 已打通——三缺陷修复链（算子注册 坑15 / 权重加载 坑16 / `capped_max_pixels` 初始化 坑18 / QSA 分发现路 坑19），MTP 投机解码工作（接受长度 ~2.6），性能矩阵数据采集进行中（验证条件：bench 数据收齐 + 报告；涉及版本：v0.36.0-dev）
-- [ ] Qwen3.5-4B TP2 预热 OOM 结论：0.80 + expandable_segments 补充跑数据待回填（涉及版本：v0.36.0-dev）
+- [x] Qwen4-35B-A3B 0.36 性能：结论——完整 serve 打通（三缺陷修复链：算子注册 坑15 / 权重加载 坑16 / `capped_max_pixels` 初始化 坑18 / QSA 分发现路 坑19），MTP 接受长度 ~2.6，矩阵 60/60 cell（文本 + 224×224 多模态双组），v0.36.0 已发布（台账 mars/PERF.md）
+- [x] Qwen3.5-4B TP2 预热 OOM 结论：0.90 下确定性 OOM（KV 池填满预算后 logits.sort 临时 ~2.1GiB，两次复现）；0.80 + expandable_segments 补充跑 60/60 完整，吞吐结论不受影响（工作集远小于池容量）；已回填 mars/PERF.md §4
 - [ ] 已知坑 17（进程组 kill）跨项目晋升候选：vllm-mars 已实证，≥2 项目复现后晋升平台技能（mars-hpcc-offline-build / gpu-specs）
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
