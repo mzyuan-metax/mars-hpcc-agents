@@ -84,6 +84,13 @@ pip install --no-index --no-deps dist/torch_geometric-2.8.1-py3-none-any.whl
 - **轨 C API 面 introspection：736 项 = tier1 独立验证 31 + tier2 可导入 594 + tier3 受限
   111；面支持率 84.9%**（机器可读 mars/reports/data/）。
 
+## 性能优化波次（2026-12-26 轮 #23 闭环）
+
+- **mars/PERF.md 在位**：GNN conv 前向 GPU/CPU 对照（N=20k/E=200k）——GCNConv
+  **133.4×**（221.89→1.66 ms）/ SAGEConv **344.1×**（395.23→1.15 ms）——scatter/
+  aggregate 聚合面加速兑现（纯 Python 移植面下 torch 原语 scatter 路径）。
+- 运行依赖入档：xxhash（fa-venv 中转补装）；PYTHONPATH 源口径（pyg-src tar）。
+
 ## 已知限制 / 边界
 
 - torch.compile/Inductor 不可用（需 hcTriton；eager 全功能）；
