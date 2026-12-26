@@ -121,8 +121,9 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
 
 ## 已知限制 / 边界
 
-- **GPU 路线分代（1.10.0 源码自建已突破，2026-12-25 真机实证）**：1.16.1 主线仍
-  CPU-only（GPU 索引族 GpuIndex* 47 名不构建）；但 **faiss 1.10.0 GPU 源码自建已跑通**——
+- **GPU 源码自建双版本线跑通（1.10.0 + 1.16.1，真机实证）**：**faiss 1.10.0 与 1.16.1
+  GPU 源码自建均跑通**（分支 `1.10.0` + `1.16.1-gpu`，双仓已推；1.16.1 特有 .cu C++17 +
+  optimal_kmeans 可移植化，详见更新说明 2026-12-26）——核心钥匙相同：
   `kWarpSize=64` + warp shuffle 改走 `cooperative_groups::tiled_partition<64>`（原始 CUDA
   `__shfl_*_sync` 32 位掩码在 64-lane warp 失效，双探针实证：原始败 64 / CG 胜 2080）+
   LoadStore/PQCodeLoad 走上游自带 ROCm C++ 路径 + PtxUtils 位运算/lane 原语 C++ 化
@@ -131,6 +132,12 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
   详见 sdk-patches GAPS #23（⬆️ 转支持）+ recipe `htcc-warp64-cooperative-groups.md`；
   适配集真机 `~/faiss-mars-gpu-adaptations/`（6 文件）。厂商包 hcFaiss 仍为即刻可用
   GPU 替代（GAPS #13）；早期「GPU 架构性不兼容/重写=项目级」定界被此突破部分推翻；
+- **optimal_kmeans GPU 硬件级不支持（1.16.x 新增模块）**：其 GPU kernel 需 **~85KB
+  shared memory/block** + compute capability ≥ 8.0（sm_80+ 可配 100–228KB），Mars htcore
+  每 block shared memory < 85KB → `GpuOptimalKMeansCombiner` 构造硬件门禁拒绝（真机实证
+  `gpu_optimal_kmeans_supported` 失败）。模块在 Mars **可完整编译**（min3 标量替代 +
+  cp.async 经构建宏走可移植拷贝），仅运行期受硬件容量门禁；CPU 参照路径（`version="py"`）
+  可用。降 smem 需重写 kernel = 项目级。详见 repo `mars/docs/KNOWN-ISSUES.md` KI-07；
 - cuVS Cagra 族（GPU 侧）未构建；CPU 侧 IndexHNSWCagra 已支持；cuvs 特有索引
   （VAMANA/SCANN/tiered 等）无 faiss 对应；
 - cp312-only wheel；BLAS=OpenBLAS HASWELL 基线（广谱可运行，非本机最优）；
@@ -149,6 +156,14 @@ SKIP_OPENBLAS=1 CLEAN_BUILD=0 taskset -c 0-7 nice -n 10 bash build_mars.sh   # �
   真机对拍 PASS（5.7e-6 / 0 不匹配）**。sdk-patches GAPS #23 ⬆️ 转支持 + recipe
   `htcc-warp64-cooperative-groups.md`；适配集真机 `~/faiss-mars-gpu-adaptations/`（6 文件）。
   IVF 族对拍排队中（GPU 外部负载，排队脚本空闲自动续跑）。移植经验 §11。
+- 2026-12-26（GPU 1.16.1 线打通）：**faiss 1.16.1 GPU 源码自建跑通**（`1.16.1-gpu`
+  分支，双仓已推）——同一 warp-64/CG 钥匙 + 1.16.1 特有适配：① .cu 需 `-std=c++17`
+  （`platform_macros.h` 用 `std::is_floating_point_v`，htcc 对 .cu 默认 C++14）；
+  ② 新增 optimal_kmeans 模块——`cp.async` PTX（sm_80、`l` 约束）经 `FAISS_MARS_NO_CP_ASYNC`
+  构建宏走源码自带 `#else` 可移植拷贝、`__vimin3_u32`（CUDA SIMD 内禀，htcc 无）→ 标量
+  3-way min（与同组 `min2=min(a,b)` 一致）；③ 结构变更 `faiss_gpu_objs`（OBJECT 库）并入
+  `libfaiss.a`（无独立 libfaiss_gpu.a）。**GpuIndexFlatL2 真机对拍 PASS（3.8e-6 / 0
+  不匹配）**。OptimalKMeans 索引数值对拍为后续项（Flat/IVF 不经该模块）。
 
 ## SDK 兼容
 

@@ -16,6 +16,7 @@
 
 | 日期 | 类别 | 目标技能 | 经验摘要 | 验证来源 | 同步状态 |
 |---|---|---|---|---|---|
+| 2026-12-26 | ① | `mars-hpcc-faiss` | GPU 源码自建双版本线（1.10.0 + 1.16.1）：warp-64 + cooperative_groups 重定向 32→64 lane + 1.16.1 特有 .cu C++17/optimal_kmeans 可移植化 + 手工 SWIG 绕 cu-bridge/cmake 工具墙产 GPU wheel；GpuIndexFlatL2 真机对拍 PASS + wheel 端到端 PASS；optimal_kmeans GPU 硬件定界（85KB smem/block 超 Mars）入档 | faiss-mars 真机 GPU 实跑（2026-12-26，main/1.10.0/1.16.1-gpu 已推） | 已脱敏同步 |
 | 2026-12-25 | ① | `mars-hpcc-flashinfer` | 功能测试闭环入库：runner 终验 track1 58/64 rc=0 + track2 25/25 bit-exact；KI-FI-01 加载符号缺口修复（RTLD_GLOBAL 预加载 libruntime_cu + libhpcc_mathlib_host，随机崩指纹）；KI-FI-02 JIT 三件；门控观察项口径（fp8 prefill=htcore1600 世代门控）；晋升候选计数 1/2（cu-bridge 链接面 host 符号预加载） | flashinfer-mars 真机 GPU1 runner 实跑（2026-12-25，main 7b94014） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-ngia` | 性能优化轮 #29：ngia PERF.md（makeDB 6.4 ms / cluster 488.7/484.8 ms 管线墙钟）+ 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
 | 2026-12-26 | ① | `mars-hpcc-qwen-sparse-attn` | 性能优化轮 #27 续：qsa PERF.md（0.097 ms 稀疏分页基线）+ wheel 完整性坑入档 + 技能反哺 | 真机 GPU0 实跑（2026-12-26，main 已推） | 已脱敏同步 |
