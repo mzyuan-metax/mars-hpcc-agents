@@ -262,6 +262,10 @@ VMM 构建 tbo SIGABRT(勿以 build-cmake-vmm 门禁)/单卡 pin 枚举为 HPCC0
   argsort 内核本身无恙（ARGSORT 过）。
 - **workaround 候选**：VMM 下改逐行 1D 拷贝或 contiguous staging（top-k.cu 手术，
   待迭代）；当前口径 = 非 VMM 构建门禁（VMM-off 默认配置不受影响）。
+- **多模态 ⏳ 关闭（2026-12-26 实证）**：llama-server + Qwen3.5-2B-BF16.gguf +
+  mmproj-BF16.gguf（-ngl 99）→ /v1/chat/completions 图像 data-URI 请求 →
+  reasoning 引用图像 + 终答 **"Red"**（8×8 红 PNG 正确）= 多模态面真机实证闭环；
+  测毕按 PID kill + ht-smi 复核 no process found。
 
 ## 待验证 / 已知缺口
 
