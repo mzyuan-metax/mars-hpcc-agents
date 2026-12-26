@@ -134,6 +134,13 @@ fp16/bf16 按 dtype ulp 容差 + finite；Linear 前向/反向双轨对拍；FP8
 纯 Python wheel 无编译期 SDK 耦合；运行期耦合 = 平台栈 torch（hpcc 构建）——torch 版本线
 升级须复验 T3/T4 对拍与 T7 软件 FP8 路径。
 
+## 性能优化波次（2026-12-26 轮 #14 闭环）
+
+- **mars/PERF.md 在位**：BF16 契约层开销比（TE/torch）：Linear **0.87x**（无开销税）、
+  LayerNorm **1.00x**、RMSNorm **3.16x**（fp32 累加契约诚实成本；热点管线降本走融合
+  kernel 或显式声明偏离契约）。FP8 面硬件门控在案不适用。
+- 复现：`CUDA_VISIBLE_DEVICES=0 python mars/benchmarks/mars_perf.py`。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
