@@ -158,6 +158,12 @@ pip install --no-index --find-links <wheelhouse> \
 - **Qwen3.5-4B tp=1 实测**（并发 1-128 × 3072/1024、1024/1024、256/256 + VLM 224×224）：
   3072×1024 峰值 ~880 tok/s（C=128，prefill-bound）；256×256 ~1884；VLM ~2100 tok/s；
   单请求 decode ~38 tok/s。完整曲线见 `mars/PERF.md`。
+- **Qwen3.8-27B tp=2 实测**（2026-12-27，24/24 完整）：单流 decode ~14.3 tok/s；C=1→32
+  近线性（→268 tok/s）；饱和带 C≥64 ~250–320 tok/s，峰值 321.6（C=128 256×256）；
+  3072×1024 饱和更低（~252–254，prefill-bound，与 4B 同模式）；C=128 TTFT 排队极端
+  （3072×1024 median 421 s）。完整曲线见 `mars/PERF.md` §5.1。长矩阵运行用「排队 watcher +
+  强制释放守护」（bench-guard：bench 退出/停滞 50min/5h 硬上限 → 按 PID 释放 + ht-smi 复核，
+  范围限定本模型进程）——多会话等卡场景的闭环口径。
 - **真机资源纪律**：GPU 被外部服务占用必须排队等待（抢卡致 `htkwCreateQueueBlock ioctl
   timeout` 无限挂起）；按 PID 精确 kill（`pkill -f` 会匹配 ssh 会话自身 → exit 255）。
 
@@ -175,7 +181,8 @@ pip install --no-index --find-links <wheelhouse> \
   hpcc 门控）。默认路径注意：ckpt 自动转换 awq_marlin 会在 JIT 编译期失败（marlin.cuh 2×`"l"`
   约束，htcore1000），服务必须走支持路线。bf16 模型不受影响。
 - **Qwen3.8-27B tp=1 OOM**：27B hybrid mamba，51.75GiB 权重 on 64GiB
-  （`total_rest_memory=-5.28GB`）→ tp=2 必需。
+  （`total_rest_memory=-5.28GB`）→ tp=2 必需（物理约束）；tp=2 完整矩阵 24/24 已完成
+  （峰值 ~321 tok/s，见上节）。
 - **Qwen4-35B-A3B tp=2 必需**（~70GB bf16，物理约束非软件缺口）。1.0.1 线曾阻塞于两缺陷
   （PLE host table + 单 CTA moe_align warp 扫描，均已修——见上）；修复后内核级验证通过
   （align 对拍 CPU 参考全 PASS；隔离 fused_moe 矩阵 4/9 崩溃 → 0/9，数值 rel ≤ 0.6% vs
