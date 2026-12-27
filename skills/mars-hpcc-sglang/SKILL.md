@@ -140,6 +140,43 @@ pip install --no-index --find-links <wheelhouse> \
   启动的服务（本轮冷启动服务被上一轮 guard 误杀一次）→ 新一轮启动前确认
   无 stale guard；guard alive-pat 用脚本名（非 run 标签参数）匹配。
 
+### 波次 2（2026-12-27，PR #5 待评审）
+
+- **decode cuda graph 切默认为开**（三面验证全过）：① 45min 混合并发浸泡
+  （15247 请求，0 fallback/0 崩溃/0 NMI，decode 日志 4937/4937 graphed）；
+  ② VLM 面 8/8 格 +27..176%（新峰值 3011 tok/s）；③ tp=2 面（27B，
+  2249/2249 graphed，smoke C=1 3.06×）。单流 decode 38→86 tok/s（4B）。
+  逃生门：`SGLANG_BENCH_NO_GRAPHS=1`（bench，恢复双关口径）/
+  `--disable-decode-cuda-graph`（服务）；波次 1 `SGLANG_BENCH_KEEP_GRAPHS`
+  被替代（drop-both 会触发 prefill 边界，且从未被执行过）。
+- **prefill graph 边界（指令级）**：prefill capture 走 BreakableCUDAGraph，
+  `_check_cuda_bindings` hard-require NVIDIA-only `cuda-python` 包（本栈无）
+  → 启用即 capture 期 ImportError → scheduler SIGQUIT。decode graph
+  （torch.cuda.graph 路径）不经此依赖。**口径：prefill 关、decode 开。**
+- **graph 确定性定界方法**（可复用）：soak 高周转形态的输出哈希偏离 ≠ graph
+  缺陷——受控探针（固定输入 ×N 轮，graph ON vs OFF）逐位一致即证 replay
+  数值等价；变体文本分析（公共前缀/吸引子收敛）区分近 tie 翻转 vs garble。
+  本例：退化随机输入 prompt 首 token 近 tie 翻转（graph OFF 同型先例在案）。
+- **27B tp=2 重测（H1+H2+graph 合并 vs 旧基线）**：24/24 格 +51..204%；
+  单流 ~3×（14.3→43.5 tok/s）；新峰值 591.9 tok/s；3072×1024 饱和
+  252–254→382–396（+51–56%）；TTFT/时延全格下降；矩阵墙钟 113→~55min。
+  前提核对：head_dim=256 → H1 适用；qwen3_5 家族 → H2 适用（128 norm/step）。
+  归因口径：合并收益不逐项拆分（4B 波次 1 数据为 H1+H2 单变量参照）。
+- **flashinfer 解锁定界（符号级，本轮不实施）**：flag=true 启动即死——
+  `compressed_tensors_w4a4_mxint4_moe.py:44` 门内无守护导入
+  `flashinfer.fused_moe.convert_to_block_layout`/`trtllm_mxint4_block_scale_moe`
+  + `fused_moe.core.*`（0.2.6 fused_moe 单模块，无 core 子包/无 MXINT4 Gen API）；
+  第二杀手 `flashinfer_utils.py:6` `comm.mnnvl`（模块缺失）。**与 attention
+  后端无关**；attention 面（wrappers/fast_decode_plan/cascade/rope/norm 基础族）
+  + AOT fatbin（bf16 D=256 全 swa×logits_cap 变体 + gdn_decode/gdn_prefill）
+  就绪。解锁清单 + 对拍口径入 PERF §9.C.3（净收益>0 才切）。波次 1
+  「0.2.6 早于急切导入面」口径成立（精确化，非过时）。
+- **教训升级（guard 竞态复现）**：波次 2 再次踩中——kill run 进程时未连带
+  kill 其 guard，stale guard 的 release sweep 误杀下一轮刚启动的服务。
+  协议强化：**kill run 时连带 kill 其 guard/breaker；新一轮启动前复核零
+  stale guard（ps 检查 + 计数）**；guard release 的 LEFT sweep 范围天然覆盖
+  同模型新进程，竞态窗口 = guard 轮询间隔（60s）。
+
 ## 1.0.1 bring-up 与 JIT 兼容修复（2026-12-26）
 
 1.0.1 真机 bring-up 需以下 JIT/htcc 兼容修复（均 `__HPCC__`/`is_hpcc_runtime()` 门控软件回退，
@@ -255,15 +292,21 @@ mars-hpcc-github §0.11 晋升。
 
 ## 待验证 / 已知缺口
 
-- [ ] decode cuda graph 默认切换前验证：长时（>1h 持续 decode）+ VLM 路径 +
-  tp=2 三形态稳定性（波次 1 已覆盖单模型 C=1–64 decode，8/8 格稳定，
-  38→86 tok/s）；验证条件：三形态回归 + nmi-breaker 伴跑零事件；
-  来源：sglang-mars 波次 1（2026-12-27，PR #4）。
-- [ ] flashinfer attention 主路径解锁评估：0.2.6 API 面逐项验证 + 与缩 tile
-  口径重新对拍（数值+性能）；norm 家族已实证可用（三后端 parity 一致）；
-  来源：sglang-mars 波次 1（PERF §8.2.3）。
+- [x] decode cuda graph 默认切换验证（波次 2 完成，PR #5）：三面全过
+  （45min soak 0 fallback/0 崩溃/0 NMI；VLM 8/8 +27..176%；tp=2 全 graphed）
+  → 切默认为开；prefill graph 保持关（BreakableCUDAGraph 需 NVIDIA-only
+  cuda-python，指令级定界）。残留：>1h 长时与 graph 交互的超长浸泡未做
+  （45min + 8/8 格已覆盖任务口径）；VLM 长时浸泡未单独做（VLM 格全过）。
+- [x] flashinfer attention 主路径解锁评估（波次 2 定界，PR #5）：boot 杀手
+  符号级定界（compressed_tensors_w4a4_mxint4_moe.py:44 + flashinfer_utils.py:6，
+  0.2.6 缺件）；attention 面 + AOT fatbin 就绪；解锁清单 + 对拍口径入
+  PERF §9.C.3——实施留后续波次（净收益>0 才切）。
 - [ ] GEMV 效率 ~50%（decode 全模型线性层 8.7 ms vs 权重带宽理论下限 4.4 ms）
   ——kernel 库级优化候选（hcBLAS GEMV / host dispatch config selector 模式，
   见 mars-hpcc-gpu-specs §14 注意力实测先例）；来源：sglang-mars 波次 1（PERF §8.1）。
+- [ ] prefill graph 平台补丁评估：BreakableCUDAGraph 的 cuda-python 依赖是否
+  可经 sdk-patches/兼容层解（hc_runtime graph API 面）或上游 lazy-import 化；
+  验证条件：补丁后 prefill graph capture 冒烟 + 数值对拍；来源：sglang-mars
+  波次 2（PERF §9.A.4）。
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
