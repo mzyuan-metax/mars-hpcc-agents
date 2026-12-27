@@ -15,7 +15,6 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 | `org-profile/` | 组织门面唯一权威源（README + 二维码），同步至 GitHub `.github` / Gitee（§12） | profile 内容变更时 |
-| `loopforge/` | LoopForge LOOP 流程套件维护产物（设计文档 README + 幂等重建脚本 build-loops.py） | LOOP 套件结构/角色/技能绑定变更时 |
 | `scripts/update-org-profile.py` | 组织 profile §3 清单自动生成与双端同步脚本（§12） | 资产库迭代时 |
 
 ## 2. 技能包规范（skills/）
@@ -116,6 +115,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-27（六）**：LoopForge 整体卸载（用户定调）——平台（Docker Compose 容器/卷/
+  网络/镜像）、wsl-mars Runner（systemd 服务/二进制/配置/工作区）、真机产物
+  （~/loopforge-build 等，~/gpu-run.sh 为通用资产保留）全部清理；本库 `loopforge/`
+  目录随卸（README + build-loops.py 存档于 git 历史，LoopForge 平台机制坑见该历史）。
 - **2026-12-26（五，晚）**：LoopForge LOOP 套件 v3 迁移——单工坊项目改「1 中枢
   （mars-loopforge）+ 66 仓库项目」全镜像拓扑（权威清单=update-org-profile.py
   `REPO_CATEGORY`）；v2.1 标记文件机制（`.build-cmd`/`.test-cmd`/`.bench-cmd`/

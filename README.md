@@ -152,7 +152,6 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [`hpcc-dev/`](hpcc-dev/) | Mars HTHPCC 开发经验（坑 / 决策 / 复盘） |
 | [`hpcc-ai/`](hpcc-ai/) | AI 框架迭代历史（vllm-mars、pytorch-mars） |
 | [`workbuddy/`](workbuddy/) | workbuddy 专家包 |
-| [`loopforge/`](loopforge/) | LoopForge LOOP 流程套件（设计文档 + 幂等重建脚本，见 AGENTS.md §1） |
 | [`org-profile/`](org-profile/) | 组织门面权威源（同步 GitHub / Gitee 组织主页，见 AGENTS.md §12） |
 | [`scripts/`](scripts/) | 维护脚本（技能脱敏同步、发布跟踪、org-profile 同步） |
 | [`AGENTS.md`](AGENTS.md) | 仓库约定与规则 |
