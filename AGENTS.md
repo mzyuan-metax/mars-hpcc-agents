@@ -14,6 +14,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 | `hpcc-dev/` | mars-hpcc 平台开发经验（坑/决策/复盘） | 踩坑、复盘、决策产生时 |
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
 | `AGENTS.md` | 本文件：约定与规则 | 约定变更时 |
+| `KNOWN-DEAD-ENDS.md` | mars-hpcc 跨项目已知死路台账（死路结论唯一权威源，DE 编号制；条目字段/证据等级/状态流转见文内维护规则） | item 关闭的死路结论经 Boss 通知入册时；平台级更新后重定界时 |
 | `README.md` | 介绍、安装提示词、已支持框架清单（更新记录归本文件 §10） | 结构/安装方式变更时 |
 | `org-profile/` | 组织门面唯一权威源（README + 二维码），同步至 GitHub `.github` / Gitee（§12） | profile 内容变更时 |
 | `scripts/update-org-profile.py` | 组织 profile §3 清单自动生成与双端同步脚本（§12） | 资产库迭代时 |
@@ -123,6 +124,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   §3 清单 67 仓；README Release 表算子与内核库层新增行（计数 67）；skills/README
   计数 81；frameworks-status.md §12 盘点批次（含 LoopForge 卸载失效登记修正、
   sglang 1.0.1 无 tag 实况澄清）。
+- **2026-12-27（六）**：`KNOWN-DEAD-ENDS.md` 已知死路台账建立（Boss item 24 指示）——
+  跨项目死路结论唯一台账；首批入册两条：DE-001 nvJitLink LTOIR 输入路径（静态可证
+  死路）、DE-002 libNVVM 全族（探针 C1 判负死路）；DE-P1 nvJitLink PTX/cubin shim 线
+  留待复评占位（探针 B 在途，非死路）。AGENTS.md §1 目录表登记；门禁：sync-sanitize
+  --check 通过、全树审计零命中（新增文件）。
 - **2026-12-27（六）**：`orca/` 目录建立（Boss item 19）——Orca 生态规则与文档化：
   RULES.md（Gitee 推送策略 / 模型分工 / RSI 触发与技能更新链 / 单写者纪律 / 发布红线 /
   评审汇报 / 时间口径 / 真机纪律汇总）、bots.md（bot 名册，以 `orca bot list` 实况为准）、

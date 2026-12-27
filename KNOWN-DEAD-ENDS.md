@@ -1,0 +1,70 @@
+# mars-hpcc 已知死路台账（KNOWN-DEAD-ENDS.md）
+
+> **定位**：mars-hpcc 生态跨项目死路结论的**唯一台账**——sdk-patches 层面解决不了
+> （缺口三分类之「死路诚实门控」）的模块/API 路径在此入册。各 item 关闭时的死路结论
+> 由 Boss 通知入册（执行通道：mars-agents）。建立于 2026-12-27（Boss item 24 指示：
+> 「既然 sdk-patches 都解决不了，就加入 mars-hpcc 已知死路」）。
+> **脱敏**：本文件不含凭据、真机 IP 与内网地址（资产库 AGENTS.md §3 铁律）。
+
+## 维护规则
+
+1. **条目必含字段**：日期 / 对象 / 死路结论 / 证据等级 / 门控配方 / 来源项目与 item /
+   交叉链接（GAPS/技能）/ 状态。
+2. **证据等级**：对齐四级证据分级（[本地实测] / [技能校准] / [静态推断] / [台账实测]），
+   逐条标注「静态可证」或「实证」；**死路也须定界证据**——支持判定纪律的反向适用：
+   无证据不判定，未实测不升级为死路。
+3. **状态流转**：`死路` → 平台级更新（驱动/SDK/厂商包）后按重定界纪律复评；缺口消失
+   按探针协议「初判不支持→转支持」改状态为 `已转支持` 并留证据链接；`待复评` =
+   非死路、终判在途（防误读占位，不入死路计数）。
+4. **交叉链接**：GAPS 条目链 sdk-patches `GAPS.md`；技能条目链对应技能
+   「待验证 / 已知缺口」节。
+5. **与技能的关系**：各技能内既有死路表述保持不动；本台账为死路结论的权威源
+   （逐步收敛为另一单，不在本台账建立单内顺手改技能）。
+
+## 台账
+
+### DE-001 nvJitLink LTOIR 输入路径（jitLto 主线）
+
+- **日期**：2026-12-27
+- **对象**：nvJitLink LTOIR 输入路径（`AddData`/`GetLinkedLTOIR`/`GetLinkedLTOIRSize`
+  等 LTOIR 族 API；cuda-samples jitLto 样例主线）
+- **死路结论**：`hcJitInputType` 无 LTOIR 类型且无 LTOIR 生成面——LTOIR 路径在
+  本平台无实现面。
+- **证据等级**：**静态可证**（nvJitLink 调研 item 16 阶段 0+1；本地 /opt/hpcc
+  3.10.2.6 实测枚举 5 型、无 LTOIR 成员）[本地实测 + 静态推断]
+- **门控配方**：`AddData(LTOIR)` → `NVJITLINK_ERROR_LTO_NOT_ENABLED`（或
+  `INVALID_INPUT`）；`GetLinkedLTOIR`/`GetLinkedLTOIRSize` → `NOT_FOUND`；
+  族 README 记边界 + 互链。
+- **来源项目与 item**：cuda-samples（jitLto 真缺口）；Boss item 16（调研）、
+  item 24（入册指示）
+- **交叉链接**：sdk-patches GAPS #24（nvJitLink 段，双段口径 PR 在评审）；
+  mars-hpcc-cuda-samples 技能「待验证 / 已知缺口」节
+- **状态**：死路
+
+### DE-002 libNVVM 全族（nvvmCompileProgram 等 10 函数）
+
+- **日期**：2026-12-27
+- **对象**：libNVVM 全族（`nvvmCompileProgram`/`nvvmLinkProgram` 等 10 函数；
+  cuda-samples 7_libNVVM 样例族）
+- **死路结论**：htcc 无公开 IR 输入面（`.ll`/`.bc` 默认输入走 host 路径、设备 triple
+  被重写；`-fatbc`/`-device-bc` 对 IR 静默无产物；device-lib 注入槽消费 `.bc` 但
+  NVVM 约定 IR 函数 0 存活）——libNVVM 族在本平台无编译路径。
+- **证据等级**：**实证**（探针 C1 判负，2026-12-27；对照组 `-x hpcc` × `-fatbc`
+  正常出产物）[台账实测（探针实证）]
+- **门控配方**：nvvm shim 全族返回 `NVVM_ERROR_LIBRARY`（或头桩 inline 同族处理）+
+  族 README 记死路边界 + 与 GAPS #24 互链；诚实文档。
+- **消费面评估**：7_libNVVM 样例台账已记不支持；torch/triton/cupy 零 libNVVM 消费。
+- **来源项目与 item**：cuda-samples（7_libNVVM 样例族）；Boss item 16/18（调研）、
+  item 24（入册指示）
+- **交叉链接**：sdk-patches GAPS #24（libNVVM 同族段）；mars-hpcc-cuda-samples
+  （7_libNVVM 样例族）
+- **状态**：死路
+
+## 待复评占位（非死路，防误读）
+
+### DE-P1 nvJitLink PTX/cubin shim 线
+
+- **状态**：待复评（**非死路**，不入死路计数）。
+- **说明**：探针 B 在途——② 条件可行（PTX/cubin 静态映射线，有探针 A 事实基础），
+  待真机终判；证据等级纪律：未实测不写成已证。终判后入上表或关闭本占位。
+- **交叉链接**：sdk-patches GAPS #24 nvJitLink 段 ② 条件可行档。
