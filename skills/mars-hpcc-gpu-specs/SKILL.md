@@ -60,6 +60,15 @@ description: Mars 通用计算 GPU 产品规格与开发优化速查。覆盖 X2
   tile config 与多种 grid 维度映射时，host 侧「config selector + per-shape 表 + grid 维度顺序默认档」
   可在**不重编 device kernel** 的前提下取得显著收益（htcore1000 注意力实测：前向 tile m64n64→m128n64 峰值
   +38%、grid 顺序调优均值 +9%、反向 tile 切换 fwdbwd +12~36%）。详见 `references/x201-optimization-guide.md` §14。
+- **CUDA graph capture/replay 可用（2026-12-27 推理框架实证）**：torch CUDA 兼容面的
+  graph capture + replay 在本栈确定且稳定（hybrid linear-attention 模型 decode 路径，
+  数百 kernel/step，replay 逐位确定；单流吞吐 2.26×，launch 开销主导的小 kernel bound
+  路径为首要受益面）。来源：sglang-mars 波次 1（decode graph 38→86 tok/s，8/8 格
+  无回退无崩溃；长时/VLM/tp=2 形态扩展验证入库前默认保持关）。
+- **受限 smem 下 triton tile 调优须实测 sweep，勿按 smem 算术外推**：64KB/块约束下
+  「按 smem 比例缩 tile」的直觉口径未必最优——head_dim 256 attention 实测窄 N tile
+  （BLOCK_N 32→16，BLOCK_M 不变）比缩半口径快 2.7–2.9×（更大 tile 反而 OOR/更慢，
+  个别 N tile 触发 hcTriton 编译缺口）。来源：sglang-mars 波次 1（H1）。
 - **X203（htcore1500）共用软件栈与优化方法论**；微架构差异以真机探针先行为准
   （clang 头证据显示 i8 16×16×32 MMA 以 `__HPCC_ARCH__ >= 1500` 门控——X203 支持性待真机确认）。
 

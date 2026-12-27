@@ -108,6 +108,38 @@ pip install --no-index --find-links <wheelhouse> \
   `load_binary(None)` 根因 → 换装规范 triton-mars wheel（docker wheelhouse 在位）。
 - pynvml 契约面（8 函数/7 常量/结构体/子类）wheel 线安装口径在案。
 
+### 波次 1（2026-12-27，Qwen3.5-4B tp=1，PR #4 待评审）
+
+- **基线复测**：24/24 格 ±2.7% 内可复现（12-26 基线稳定，A/B 对拍有效）。
+- **H1 extend attention tile 重调**：head_dim 256 档 (64,32)→(64,16)——kernel 级
+  2.7–2.9×（3.47→10.39 TFLOPS causal 调整 @L=3072；64KB smem 预算内；(64,64)/
+  (128,*) OOR、(64,8) hcTriton 编译失败）；D≤128 档实测 (64,32) 已最优不动。
+  e2e 全格 +18–56%（与 H2 合并构建）。
+- **H2 GemmaRMSNorm → hcoplib fused_add_rmsnorm 路由**：hcoplib 无 gemma 变体
+  （gemma_rmsnorm/gemma_fused_add_rmsnorm 实测未注册）；GemmaRMSNorm 的
+  gemma_weight=w+1 预计算 buffer（ROCm/vllm 融合路径同源）+ 标准 fused op =
+  数学等价（13–14×/调用，decode 形状 0.0796→0.0055 ms）。hpcc 门控 +
+  bf16/contiguous 门控 + torch 链回退。20 探针 temp-0 对拍 16/20 逐位一致
+  （4 分歧 = bf16 级口径变化的近 tie 翻转/晚段措辞，两侧均连贯）。
+- **flashinfer norm 家族三后端 parity 一致**（hcoplib/flashinfer/torch 链
+  3.9–5.8e-3）；decode 形状 hcoplib 直连更快（0.0055 vs flashinfer 0.0085 ms）
+  → sgl_kernel wrapper 的 flashinfer-first 派发在 hpcc 非最优，sglang 侧
+  hcoplib 直连是正确路由。attention 主路径（extend/decode backend）解锁
+  本轮不评估（0.2.6 API 面早于 sglang 1.0 急切导入；定界入 PERF §8.2.3）。
+- **H3 冷/热启动**：冷 75.3 s vs 热 34.4 s（−54%）；缓存 = TRITON_CACHE_DIR +
+  SGLANG_JIT_CACHE_DIR（默认 ~/.cache/sglang/jit），落盘持久跨重启；
+  warm-start = 部署侧不清缓存目录（操作建议，无代码变更）。
+- **H4 decode cuda graph（平台级发现）**：hpcc 上 hybrid GDN 模型 decode graph
+  capture/replay 验证可用且稳定（backend=full，8/8 格 rc=0，C=1–64 无回退
+  无崩溃无 NMI）：单请求 decode 38→86 tok/s（2.26×），新峰值 2624 tok/s。
+  **默认保持关**（bring-up stability 口径无在案事故 + 长时/VLM/tp=2 未覆盖）；
+  bench 通道 `SGLANG_BENCH_KEEP_GRAPHS=1` 受控入口；扩展稳定性验证后切默认
+  （后续波次）。
+- **教训（guard 竞态）**：bench-guard 类守护的 release sweep 按模型模式匹配
+  所有同模型进程——多轮运行共用 alive-pat 时，stale guard 会误杀下一轮刚
+  启动的服务（本轮冷启动服务被上一轮 guard 误杀一次）→ 新一轮启动前确认
+  无 stale guard；guard alive-pat 用脚本名（非 run 标签参数）匹配。
+
 ## 1.0.1 bring-up 与 JIT 兼容修复（2026-12-26）
 
 1.0.1 真机 bring-up 需以下 JIT/htcc 兼容修复（均 `__HPCC__`/`is_hpcc_runtime()` 门控软件回退，
@@ -197,5 +229,15 @@ pip install --no-index --find-links <wheelhouse> \
 
 ## 待验证 / 已知缺口
 
+- [ ] decode cuda graph 默认切换前验证：长时（>1h 持续 decode）+ VLM 路径 +
+  tp=2 三形态稳定性（波次 1 已覆盖单模型 C=1–64 decode，8/8 格稳定，
+  38→86 tok/s）；验证条件：三形态回归 + nmi-breaker 伴跑零事件；
+  来源：sglang-mars 波次 1（2026-12-27，PR #4）。
+- [ ] flashinfer attention 主路径解锁评估：0.2.6 API 面逐项验证 + 与缩 tile
+  口径重新对拍（数值+性能）；norm 家族已实证可用（三后端 parity 一致）；
+  来源：sglang-mars 波次 1（PERF §8.2.3）。
+- [ ] GEMV 效率 ~50%（decode 全模型线性层 8.7 ms vs 权重带宽理论下限 4.4 ms）
+  ——kernel 库级优化候选（hcBLAS GEMV / host dispatch config selector 模式，
+  见 mars-hpcc-gpu-specs §14 注意力实测先例）；来源：sglang-mars 波次 1（PERF §8.1）。
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
