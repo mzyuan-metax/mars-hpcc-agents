@@ -88,33 +88,6 @@ tvm-ffi 版本与 hcTlass 面随 SDK 升级复核。
 - prefill wrapper 契约在位（BatchPrefillWithPagedKVCacheWrapper/Ragged 构造面；
   kv_layout 参数契约 KeyError 为调用侧口径，非库缺陷）。
 
-## 下游消费方实测：sglang 1.0.1 attention 后端解锁面（2026-12-27，sglang-mars 波次 2）
-
-真机探针（CPU-only + boot 实证），为「flashinfer attention 后端能否在 sglang
-1.0.1 hpcc 栈解锁」给出符号级定界：
-
-- **attention 面就绪（非阻塞）**：sglang flashinfer backend 核心导入全部在位——
-  BatchDecode/PrefillWithPagedKVCacheWrapper、BatchPrefillWithRaggedKVCacheWrapper、
-  fast_decode_plan、cascade.merge_state、rope、norm 基础族；AOT fatbin
-  （data/aot/ 79 目录）bf16 D=256 decode/prefill 全 swa×logits_cap 变体 +
-  gdn_decode/gdn_prefill 在位（hybrid GDN 模型精确 shape 覆盖）。
-- **flag 翻转的 boot 杀手（量化/通信面代际差，与 attention 无关）**：
-  `SGLANG_IS_FLASHINFER_AVAILABLE=true` 下 sglang 启动即死——
-  ① `compressed_tensors_w4a4_mxint4_moe.py:44`（门内无守护）导入
-  `flashinfer.fused_moe.convert_to_block_layout` / `trtllm_mxint4_block_scale_moe`
-  + `flashinfer.fused_moe.core.*`——本 wheel 的 fused_moe 为**单模块**（无 core
-  子包；导出 trtllm_fp8_block_scale_moe / trtllm_fp8_per_tensor_scale_moe +
-  sm80/sm100 JIT 生成器；无 MXINT4 Gen API）；② `flashinfer_utils.py:6`
-  `flashinfer.comm.mnnvl`（模块缺失）。sglang 1.0.1 量化面期待**新一代
-  flashinfer**（fused_moe 包化 + TRT-LLM Gen MXINT4）；TRT-LLM Gen MoE cubin
-  SM10x-only，本栈本就不跑 → 解锁价值面仅限 attention 后端。
-- **解锁路径（sglang 侧，留后续波次）**：12 处 `if is_flashinfer_available():`
-  门控导入清点 → guarded/lazy 化（comm_fusion/muse_spark 已自带守护；
-  compressed_tensors scheme + mnnvl_utils 为硬缺口）→ boot 冒烟 → div20 对拍
-  → 矩阵 A/B（净收益>0 才切，对照=H1 重调后 triton）。详见 sglang-mars
-  mars/PERF.md §9.C。
-- 波次 1「0.2.6 早于 sglang 1.0 急切导入面」口径经此**实证成立**（符号级精确化）。
-
 ## 待验证 / 已知缺口
 
 - [x] **KI-FI-01 AOT/JIT 产物加载符号缺口（2026-12-25 修复并真机验证）**：ninja link
