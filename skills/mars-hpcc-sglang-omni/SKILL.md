@@ -69,6 +69,20 @@ description: 维护 sglang-omni-mars 仓库（SGLang-Omni 多阶段 omni/语音/
 
 随宿主 sglang 栈版本走；升级 sglang 时同步核对 platforms 包装面与 relay 后端可用性。
 
+## serve 解阻 shim 配方（2026-12-27：非侵入 sitecustomize）
+
+- **缺口链（sglang_omni 0.3.0 × 已装栈）**：① compressed-tensors 0.18 w4a4_mxint4_moe
+  scheme 导入 `flashinfer.fused_moe.convert_to_block_layout` /
+  `trtllm_mxint4_block_scale_moe` + `flashinfer.fused_moe.core`（子模块缺失）——
+  hpcc flashinfer 0.2.6 无；② `sglang.srt.managers.schedule_policy` 模块在 sglang
+  1.0.x 拆分（PrefillAdder/CLIP_MAX_NEW_TOKENS/AddReqResult →
+  scheduler_components.prefill_admission；SchedulePolicy → schedule_policies.policy）。
+- **shim**：/home/test/omni-shim/sitecustomize.py（PYTHONPATH 注入，不改任何已装包）：
+  缺失符号桩（调用即 NotImplementedError；bf16/fp16 模型不触达）+ 合成
+  schedule_policy 别名模块重导出四符号。两缺口已过（smoke3 无导入错实证）。
+- **当前阻塞 = 外部 GPU 占用**（他会话 Qwen3.8-27B tp=2 bench 占双卡 ~49.7GB/卡）→
+  ht kwCreateQueueBlock 超时循环；挂起等待器（空闲自动重跑 smoke，≤3h）在位。
+
 ## 待验证 / 已知缺口
 
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
