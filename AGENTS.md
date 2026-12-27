@@ -9,6 +9,7 @@ Agent 平台消费。AI Agent 在本仓库工作 when 遵守以下约定。
 |---|---|---|
 | `workbuddy/` | workbuddy 专家包 | workbuddy 侧技能/专家包变更 |
 | `dsh/` | DSH 插件包 + DSH 平台经验文档 | DSH 技能机制、插件变更 |
+| `orca/` | Orca 生态规则与文档（RULES / bots / automations / orchestration / migration） | Orca 生态约定、bot/automation/迁移状态变更时 |
 | `skills/` | DSH 技能包权威存档（`~/.dsh/skills/` 的 git 镜像） | 技能新增/迭代后同步 |
 | `hpcc-dev/` | mars-hpcc 平台开发经验（坑/决策/复盘） | 踩坑、复盘、决策产生时 |
 | `hpcc-ai/` | AI 框架迭代历史（vllm-mars、pytorch-mars…） | 每次框架版本迭代后 |
@@ -115,6 +116,12 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-27（六）**：`orca/` 目录建立（Boss item 19）——Orca 生态规则与文档化：
+  RULES.md（Gitee 推送策略 / 模型分工 / RSI 触发与技能更新链 / 单写者纪律 / 发布红线 /
+  评审汇报 / 时间口径 / 真机纪律汇总）、bots.md（bot 名册，以 `orca bot list` 实况为准）、
+  automations.md（三个每日 automation 迁自 DSH 定时任务，DSH 侧已暂停）、orchestration.md
+  （worker 派单生命周期与 item 流转通用模式）、migration.md（P0–P5 迁移状态快照）。
+  端点地址一律引用式；新增文件零门禁命中；skills/ 未动（CHANGELOG 落点待 Boss 定夺）。
 - **2026-12-27（六）**：LoopForge 整体卸载（用户定调）——平台（Docker Compose 容器/卷/
   网络/镜像）、wsl-mars Runner（systemd 服务/二进制/配置/工作区）、真机产物
   （~/loopforge-build 等，~/gpu-run.sh 为通用资产保留）全部清理；本库 `loopforge/`
