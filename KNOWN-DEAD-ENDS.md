@@ -61,6 +61,27 @@
   （7_libNVVM 样例族）
 - **状态**：死路
 
+### DE-004 NV PTX 文本/CUBIN 输入消费死路
+
+- **日期**：2026-12-27
+- **对象**：NV PTX 文本/CUBIN 输入消费路径（nvJitLink 族 PTX/CUBIN 输入面；
+  cuda-samples jitLto 样例族）
+- **死路结论**：真 NV PTX 文本经内容嗅探拒绝、显式失败（非静默假成功）；
+  NV CUBIN = ISA 级死路（平台运行时无 PTX 解析面）。可行面 = 源码/bitcode
+  容器路径（不入册，走正常支持面）。
+- **证据等级**：**实证 D + 静态 E**——D：D 级探针 B 实证（真 NV PTX 文本 →
+  内容嗅探拒绝、显式失败）；E：libhcruntime 无 PTX 解析器痕迹 + ROCm 同型断层
+  hipJitInputPtx="Cuda only"。[台账实测（探针实证）+ 静态推断]
+- **门控配方**：维持内容嗅探拒绝与显式失败语义（不假成功/不静默回退）；
+  族 README 记边界 + 互链（GAPS #24 与 sdk-patches DO-NOT-EXECUTE 同族）。
+- **复评条件**：平台级更新引入 PTX 前端，或可信 PTX→IR 第三方前端过实证闸。
+- **来源项目与 item**：cuda-samples（jitLto 族）；nvJitLink 调研 item 16（已关）、
+  Boss 遗留#4 裁决定入册。
+- **交叉链接**：sdk-patches DO-NOT-EXECUTE DE-001/002/004 同族（DE-004 入册 PR#9
+  整改中，直链到手后补）；sdk-patches GAPS #24；本台账 DE-001（同族 LTOIR 段）、
+  DE-P1（bitcode 容器可行面）。
+- **状态**：死路
+
 ## 复评项（非死路，防误读）
 
 ### DE-P1 nvJitLink PTX/cubin shim 线

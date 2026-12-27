@@ -117,6 +117,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-27（六）**：死路台账 DE-004 入册——NV PTX 文本/CUBIN 输入消费死路
+  （实证 D + 静态 E：真 NV PTX 文本内容嗅探拒绝显式失败、NV CUBIN ISA 级死路；
+  复评条件 = 平台级更新引入 PTX 前端或可信 PTX→IR 第三方前端过实证闸；可行面 =
+  源码/bitcode 容器路径不入册）。交叉链接 sdk-patches DO-NOT-EXECUTE 同族 +
+  GAPS #24；DE-P1「已转可行」态不动。
 - **2026-12-27（六）**：死路台账 DE-P1 状态翻转——nvJitLink PTX/cubin shim 线探针 B
   真机确证可行（e2e PASS×2、数值对拍 mismatches=0、18 符号全导出、cuSolverDn 回归
   PASS），「待复评」→「已转可行」；关键语义发现：平台 JIT 链接接受面 = 平台 bitcode
