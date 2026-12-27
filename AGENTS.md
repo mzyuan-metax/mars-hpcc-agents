@@ -117,6 +117,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-27（六）**：死路台账 DE-P1 状态翻转——nvJitLink PTX/cubin shim 线探针 B
+  真机确证可行（e2e PASS×2、数值对拍 mismatches=0、18 符号全导出、cuSolverDn 回归
+  PASS），「待复评」→「已转可行」；关键语义发现：平台 JIT 链接接受面 = 平台 bitcode
+  容器（非 PTX 文本/裸 ELF），消费方持真 NV PTX 须先经平台 rtc/AOT 转容器形态。
+  DE-001/DE-002 死路结论不变。后续指向 GAPS #24 ②段终判 + shim 补丁族提案。
 - **2026-12-27（六，晚）**：每日盘点批次——**deepinfer-mars 新仓入册**：维护技能
   `mars-hpcc-deepinfer` 新建（TileLang kernel 集 + DeepSelect TopK，Phase 1 kernel
   提取；资产库权威源 + ~/.dsh/skills 双写，sync-sanitize 门禁过）；
