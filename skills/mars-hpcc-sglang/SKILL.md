@@ -169,10 +169,15 @@ pip install --no-index --find-links <wheelhouse> \
   模型不受影响。
 - **Qwen3.8-27B tp=1 OOM**：27B hybrid mamba，51.75GiB 权重 on 64GiB
   （`total_rest_memory=-5.28GB`）→ tp=2 必需。
-- **Qwen4-35B-A3B tp=2 必需**（~70GB bf16）。1.0.1 线曾阻塞于两缺陷（PLE host table +
-  单 CTA moe_align warp 扫描，均已修——见上）；修复后内核级验证通过（align 对拍 CPU 参考
-  全 PASS；隔离 fused_moe 矩阵 4/9 崩溃 → 0/9，数值 rel ≤ 0.6% vs fp32 参考）；服务端 e2e
-  复验排队（GPU 被外部服务占用时按纪律排队）。
+- **Qwen4-35B-A3B tp=2 必需**（~70GB bf16，物理约束非软件缺口）。1.0.1 线曾阻塞于两缺陷
+  （PLE host table + 单 CTA moe_align warp 扫描，均已修——见上）；修复后内核级验证通过
+  （align 对拍 CPU 参考全 PASS；隔离 fused_moe 矩阵 4/9 崩溃 → 0/9，数值 rel ≤ 0.6% vs
+  fp32 参考）；**服务端 e2e 通过（2026-12-27）**：health ~55s，/generate + /v1/chat/completions
+  连贯（17+25 → "42."）。排队自动化在 GPU 释放后自动完成验收并按 PID 释放。
+- **支持判定纪律**（用户确立）：「不支持」仅授予有明确缺口定界的路径（如 AWQ Marlin）；
+  显存等物理约束记为 tp 需求而非不支持（Qwen3.8-27B/Qwen4 均 tp=2 支持）；未实测的组合
+  不判定（如 bf16 Qwen3-30B-A3B——同架构 MoE 路径已经 Qwen4 验证，但真机无此 ckpt 不实测
+  不下结论）；判定矩阵 + 证据等级入库 `mars/PERF.md` §5。
 
 ## 待验证 / 已知缺口
 
