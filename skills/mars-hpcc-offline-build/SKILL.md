@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-offline-build
-description: 在离线真卡机（air-gapped、无 docker、无外网）上编译运行 HPCC/Mars 栈项目（flash-attention-mars、triton-mars、torchvision-mars 等）：conda-py312+venv 离线装依赖、cu-bridge(nvcc/gnu→cucc→htcc) 编译链、make kernel 全量 GPU kernel + setup.py 出 wheel、ht-smi 查 GPU + 真卡功能测试。触发词：离线机编译、真卡编译运行、离线安装依赖、venv 编译、HPCC 离线编译、mars 真卡、真卡验证、离线编译 flash-attention/triton/torchvision、cu-bridge 编译环境、无 docker 编译、offline build、realcard test、libhtomp 运行解析、torch inductor hpcc 补丁、ffmpeg xcb wrapper、gpu-run 超时。
+description: 在离线真卡机（air-gapped、无 docker、无外网）上编译运行 HPCC/Mars 栈项目（flash-attention-mars、triton-mars、torchvision-mars 等）：conda-py312+venv 离线装依赖、cu-bridge(nvcc/gnu→cucc→htcc) 编译链、make kernel 全量 GPU kernel + setup.py 出 wheel、ht-smi 查 GPU + 真卡功能测试。触发词：离线机编译、真卡编译运行、离线安装依赖、venv 编译、HPCC 离线编译、mars 真卡、真卡验证、离线编译 flash-attention/triton/torchvision、cu-bridge 编译环境、无 docker 编译、offline build、realcard test、libhtomp 运行解析、torch inductor hpcc 补丁、ffmpeg xcb wrapper、gpu-run 超时、find_library、set -u source 坑。
 ---
 
 # mars-hpcc-offline-build —— 离线真卡机 venv 编译运行
@@ -53,6 +53,8 @@ description: 在离线真卡机（air-gapped、无 docker、无外网）上编�
 - **SDK 版本头可能虚高**：HCCL_VERSION_CODE 满足上游阈值门控，但 hcclConfig 结构/API 面滞后（如 config 仍 v21400 少数几字段、弹性/信号 API 缺席）→ API/config 面以 nm 探 libhccl.so 实符号定论（勿信版本头）；缺失逐 API/字段门控或映射 hccl 对应物，保留传统后端路径兜底
 - 厂商 wheel 取证四件套 + A-lite 路线决策树 + htcore 原生重写件套 + GitHub 发布工具链教训（9 包批次方法论）→ 见 `AGENTS.md` §7.2；框架线（pytorch-mars）构建坑平台级通用项 → 见 `AGENTS.md` §7.3
 - 删 tag 重建后旧 release 可能不自动消失——重写式发布后必查 release 数并清理
+- **cmake find_library 关键字坑：单数 `NAME` vs 复数 `NAMES`**（nvjitlink-shim 生产化探针 D-2 真机实测，2026-12-27，cmake 4.5.1）：`find_library(<VAR> NAME <lib>)` 配 prefix 路径（CMAKE_PREFIX_PATH 默认搜索）存在 **NOTFOUND 不命中**情形；`NAMES`（复数）+ prefix / `NAMES`+PATHS / 裸位形式+prefix 均命中；单数 `NAME` + 显式 `PATHS` 可命中（上游 cuda-samples 12.9 jitLto CMakeLists 即此形态——可用）。**新接线一律 `NAMES`（规范关键字）**。证据 = 双载体：最小载体 find_path/find_library 命中 + 编译链接运行闭环；12.9 jitLto 上游 CMakeLists 原样载体 configure 命中 + 链接命令含目标库。详录 sdk-patches `patches/nvjitlink-shim/README.md`「cmake find_library 集成」节。
+- **`set -u` + source 环境文件 unbound 变量坑（探针/脚本实践）**：脚本 `set -u` 下 source 环境文件（env.sh 族），该文件引用未设变量（`LD_LIBRARY_PATH` 等）即崩于未定义变量——**兜底模式 = source 前对可被引用变量给默认值**（`export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"`）**或条件 source**（守卫 + `source ... || true` 容错）；sdk-patches `probes/probe-nvjitlink-gap/scripts/` 探针族全量 `set -u`、以此兜底可复跑。
 
 ## 运行环境坑（torch 音频/媒体链，2026-12-24 whisperx-mars 真机验证）
 
