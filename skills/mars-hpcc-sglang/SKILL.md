@@ -163,10 +163,17 @@ pip install --no-index --find-links <wheelhouse> \
 
 ## 已知限制（1.0.1 真机定界）
 
-- **AWQ Marlin 缺口**：Qwen3-30B-A3B-AWQ 不可服务——JIT Marlin 内核（marlin.cuh cp_async4
-  repack + marlin_template.h GEMM）深度依赖 64 位 `l` asm 约束，htcc 不支持；部分 cp_async
-  修复已回退（不完整内核重写不入发布树）。完整支持需 Marlin 内核移植（独立工程）。bf16
-  模型不受影响。
+- **AWQ Marlin 快速路径缺口（判定已修正，2026-12-27 深入调研）**：初判「AWQ 不支持」过宽——
+  下沉到指令级定界后：**Marlin GEMM 模板**（marlin_template.h，dense/MoE 两份同构）绑定
+  NVIDIA tensor core PTX（`mma.sync.m16n8k16.bf16` + `ldmatrix.m8n8.x1/x2/x4` + 16×`"f"`/
+  3×`"l"` 约束；连 marlin_moe_gemv 也用 mma.sync），htcore1000 自有 16×16×16 MMA 不兼容
+  → Marlin 移植 = MMA 流水线重写（独立工程，维持）。**但 AWQ 格式本身可支持**：hcoplib 0.4.17
+  原生 `sgl_kernel.gemm.awq_dequantize(qweight, scales, qzeros)`（零点 ✓）；sglang 非 Marlin
+  linear = 逐 forward dequantize + matmul（无 Marlin 依赖）；MoE 无现成 triton 路由（普通
+  AWQConfig GPU 不支持 MoE，AWQMarlinConfig 硬编码 MARLIN runner）。支持路线：R1 离线
+  bf16 转换（~61 GB，零 sglang 改动，推荐先行）/ R2 进程内加载期 dequantize scheme（~150 行，
+  hpcc 门控）。默认路径注意：ckpt 自动转换 awq_marlin 会在 JIT 编译期失败（marlin.cuh 2×`"l"`
+  约束，htcore1000），服务必须走支持路线。bf16 模型不受影响。
 - **Qwen3.8-27B tp=1 OOM**：27B hybrid mamba，51.75GiB 权重 on 64GiB
   （`total_rest_memory=-5.28GB`）→ tp=2 必需。
 - **Qwen4-35B-A3B tp=2 必需**（~70GB bf16，物理约束非软件缺口）。1.0.1 线曾阻塞于两缺陷
@@ -174,7 +181,9 @@ pip install --no-index --find-links <wheelhouse> \
   （align 对拍 CPU 参考全 PASS；隔离 fused_moe 矩阵 4/9 崩溃 → 0/9，数值 rel ≤ 0.6% vs
   fp32 参考）；**服务端 e2e 通过（2026-12-27）**：health ~55s，/generate + /v1/chat/completions
   连贯（17+25 → "42."）。排队自动化在 GPU 释放后自动完成验收并按 PID 释放。
-- **支持判定纪律**（用户确立）：「不支持」仅授予有明确缺口定界的路径（如 AWQ Marlin）；
+- **支持判定纪律**（用户确立）：「不支持」仅授予有明确缺口定界的路径，且定界必须下沉到
+  **指令/约束级**而非内核名级（AWQ 案例：初判过宽，下沉后修正——墙在 mma.sync/ldmatrix/
+  `"f"`/`"l"`，格式本身可 dequantize 支持）；
   显存等物理约束记为 tp 需求而非不支持（Qwen3.8-27B/Qwen4 均 tp=2 支持）；未实测的组合
   不判定（如 bf16 Qwen3-30B-A3B——同架构 MoE 路径已经 Qwen4 验证，但真机无此 ckpt 不实测
   不下结论）；判定矩阵 + 证据等级入库 `mars/PERF.md` §5。
