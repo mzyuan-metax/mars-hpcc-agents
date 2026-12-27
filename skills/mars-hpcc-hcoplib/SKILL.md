@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-hcoplib
-description: 维护 hcoplib 仓库（HTHPCC 平台推理算子库，vLLM/SGLang/LMDeploy 自定义算子内核）：6 个扩展模块（op/_C/_moe_C/sgl_kernel/sgl_grouped_gemm_cuda/lmdeploy，abi3+标准 ABI）、env.sh 环境口径、cmake_hpcc 构建、GPTQ Marlin 开关。触发词：hcoplib 维护、hcoplib 编译、sgl_kernel、_moe_C、cmake_hpcc 构建、GPTQ Marlin 算子。
+description: 维护 hcoplib 仓库（HTHPCC 平台推理算子库，vLLM/SGLang/LMDeploy 自定义算子内核）：6 个扩展模块（op/_C/_moe_C/sgl_kernel/sgl_grouped_gemm_cuda/lmdeploy，abi3+标准 ABI）、env.sh 环境口径、cmake_hpcc 构建、GPTQ Marlin 开关、下游融合算子路由先例（sglang GemmaRMSNorm→fused_add_rmsnorm）。触发词：hcoplib 维护、hcoplib 编译、sgl_kernel、_moe_C、cmake_hpcc 构建、GPTQ Marlin 算子、fused_add_rmsnorm、GemmaRMSNorm 路由。
 ---
 
 # mars-hpcc-hcoplib —— hcoplib 仓库维护
@@ -85,6 +85,17 @@ setuptools≥69.5.1,<80、setuptools-scm≥8、wheel≥0.45.1、packaging≥24.2
   paged_attention_v1 在位未执行（同待接线样例）。
 - CV 面：hcoplib 无独立 CV 扩展模块（op/_C/_moe_C/sgl_kernel/sgl_grouped_gemm_cuda/
   lmdeploy 六模块）——「CV ⏳」口径修正为六模块面全覆盖探针（op 族已 runner 实证）。
+
+## 下游路由先例：sglang GemmaRMSNorm → fused_add_rmsnorm（2026-12-27，sglang PR #4 合并）
+
+- **gemma 变体无注册（实测）**：hcoplib 无 gemma_rmsnorm / gemma_fused_add_rmsnorm——
+  sglang 波次 1 以**路由侧预计算**规避新增 kernel：GemmaRMSNorm 残差-add →
+  sgl_kernel `fused_add_rmsnorm` + gemma_weight=w+1 预计算 buffer（与 ROCm/vllm 融合
+  路径数学同源），13–14×/调用（decode 形状 0.0796→0.0055 ms）；sglang 侧
+  hpcc + bf16/contiguous 门控 + torch 链回退。交叉链接：mars-hpcc-sglang 波次 1。
+- **启示（下游融合需求处置顺序）**：模型特有 norm 变体先查「既有 fused op + 权重
+  预计算」能否数学等价达成；不能才新增 kernel。未来若 hcoplib 增 gemma 变体，
+  sglang 路由可直接替换（接口不变）。
 
 ## 待验证 / 已知缺口
 

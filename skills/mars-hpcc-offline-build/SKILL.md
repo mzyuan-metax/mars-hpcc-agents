@@ -103,6 +103,7 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 - 每个 GPU 任务用 `timeout` 包裹（`-t <秒>`），超时 kill 进程组并释放令牌——防止假死占卡（GPU 0% + CPU 100% 自旋是典型症状）。
 - 用 `~/gpu-run.sh`（`scripts/gpu-run.sh` 部署）统一入口，`flock` 保护卡数状态；SSH 断开也可归还令牌。
 - **性能测量必须钉卡 + 复跑验证（2026-12-24 AutoDock-GPU v1.6 实证）**：共享卡上墙时可被外部争用夸大数十倍——同一设备代码的固定预算基准，未钉 `--devnum` 时 180.5s vs 钉到确认空闲卡 3.37s（~53×差；两次独立运行复现 3.374/3.375s；两基线 oracle 级吞吐一致 130–170K eval/s，证明差异源于测量环境而非代码）。纪律：测量前 `ht-smi` Process 段确认目标卡空闲；应用层 `--devnum`/`--device-id` 钉到该卡；至少复跑 2 次确认可重复；发布性能数据注明测量条件（卡号/负载态/gpu-run 模式）。墙时数据入库前先与同口径吞吐交叉核对。
+- **一卡一任务串行（老板 2026-12-27 定，平台纪律）**：GPU 测试任务全机一卡一任务串行（jobs=1），排队不抢卡。**gpu-run 令牌共卡风险（实证，改进未实施）**：令牌只计卡数不钉物理卡（无 CUDA_VISIBLE_DEVICES 分配）→ 两个 `-g 1` 任务可能落同一张卡（争用 + 功率叠加，硬件劣化窗口风险放大）；改进建议 = 按令牌分配 CUDA_VISIBLE_DEVICES（1 卡任务钉 0/1 各半）——落地前串行纪律为硬约束。来源：cuda-samples-mars 12-27 崩溃窗复盘 + sglang-mars 波次 1 同套纪律。
 - DSH 侧配合：长测试用 `nohup setsid ... &` 后台化 + 轮询，或把 shell 工具超时提到 300s+，避免 60s 默认超时触发重试、重复下发任务。
 - 完整规则、调用模板与验证记录：`references/gpu-run-scheduler.md`。
 
@@ -124,7 +125,37 @@ WSL 上的 DSH 多会话远程驱动同一台离线真卡机时，GPU 测试必�
 
 工作区级规则见 `/home/yuanmingzhuo/dsh-space/AGENTS.md`（会话自动加载）。
 
+## 共享真机硬件不稳应对（NMI/GHES，跨项目晋升 2/2，2026-12-27）
+
+共享真机存在慢性硬件不稳实证（GHES/NMI 既有史：12-22 起持续、三天累计数万次、扛住多
+轮全量测试未崩；12-27 重 GPU 负载窗口劣化为两次崩溃；内核证据 = NMI reason 30/20 +
+"strange power saving mode" 提示 + ghes_notify NMI 超时，GHES/APEI firmware-first 源 →
+电源/固件层方向）。**重 GPU 负载用例执行前必须负载量级评估，并熔断伴生或排除**：
+
+1. **负载量级评估**：300s+ 不收敛基准 / 统一内存压力 / 多 GPU 压测 / 大容量排序类 =
+   高危（崩溃窗触发模式实证：UnifiedMemoryPerf 型）。
+2. **nmi-breaker 熔断伴生**（cuda-samples-mars `work/nmi-breaker.sh` 先例）：journalctl -k
+   错误关键字轮询（10s）+ boot 良性行白名单（BENIGN：`APEI firmware first mode` /
+   `NMI watchdog: Enabled`，不误杀）+ 启动基线计数（只判新增）→ 命中即现场存档（NMI 行 +
+   ht-smi Process 段 + 进程树快照）+ 进程组优先 kill（回退 PID+子树，禁 pkill -f）+
+   fired 标记跨段守卫 + 一次性熔断不自动恢复。**检测链验证法（Test A/B）**：真实历史窗口
+   验证（崩溃窗 boot=9 命中 / 干净 boot=0 零误报 / BENIGN 不误触发）+ 动作链自测。
+3. **重负载排除集方法学**：高危用例归 skipped_hw（本机口径不支持，非代码缺陷）；
+   安全排除（非肇事者但指示排除）与高危排除分列；**健康机复测解锁**——机房排查恢复后
+   重跑，经「初判不支持→转支持」机制（mars-hpcc-github 四态口径）解锁非超时项。
+4. **NMI 基线与终态复核**：开工前 NMI 基线 = boot 后 journalctl -k 零硬件错误；每轮测毕
+   按 PID kill + ht-smi 复核（终态 no process found、零 guard/breaker 遗留、零内核错误行）。
+5. **崩溃/失联处置**：停手待裁决（不硬跑；重试/等待由协调器与 Boss 裁决）；**OUTAGE-TIMELINE
+   取证**——时间线（UTC 双标 + 每事件证据列：last reboot / journalctl -b -1 / ht-smi /
+   日志时间戳）+ 关键观察（崩溃窗与负载关系）+ 排查方向（PSU 功率瞬态 / BMC SEL /
+   BIOS C-state/ASPM / 单卡 vs 双卡对照）；文件含内网敏感信息不入库，仅本地存档。
+
+实证来源（2/2 晋升）：cuda-samples-mars（12-27 崩溃窗 + 熔断真实窗口验证 + jobs=1 串行
+重跑闭环）+ sglang-mars 波次 1（nmi-breaker 每轮伴跑零触发 + NMI 基线 + 按 PID 释放 +
+ht-smi 复核，2026-12-27）。校准：HTHPCC SDK 3.10.2.6 线 / Mars X201。
+
 ## 待验证 / 已知缺口
+- [x] 硬件不稳应对/排队纪律跨项目晋升：2/2（cuda-samples-mars + sglang-mars，2026-12-27）→ 已入「共享真机硬件不稳应对」节与排队机制节（一卡一任务串行 + 令牌共卡风险）；gpu-run.sh 按令牌钉物理卡改进待实施
 - [ ] torch 扩展 ninja PATH 坑：ninja 不在 PATH → torch 回退 distutils → 绕过 monkey-patch 的 `_write_ninja_file` → 丢 per-file `--offload-arch` → cute/hctlass 模板编译失败；构建前必检 ninja PATH；验证条件：无 ninja 环境重建复现 + 修复后复验；来源：flash-mla-mars KI-MLA-01（HEAD 重建 wheel 实测复现并修复）
 - [ ] hcTriton 融合算子缺口：`tl.math.pow` 未注册（rope_padded 类 kernel CompilationError）/ gelu 激活融合分支 CompilationError（纯 matmul 可用）；验证条件：对应 kernel 在 hcTriton 编译复验；来源：xformers-mars KI-XF-10/KI-XF-11（初判不支持待深挖）
 - [ ] torio ffmpeg 扩展 libxcb-shm 依赖链：torio 经 libavdevice 依赖 libxcb-shm.so.0（torchaudio/torchcodec/whisperx 同源媒体栈 ≥2 项目复现候选）——LD_LIBRARY_PATH 缺项致历史日志伪失败；xcb 库已固化 fa-offline/xcb-libs；验证条件：媒体栈 venv + libsox/libxcb 缺项对照；来源：torchaudio-mars 环境定界（env_mars.sh 固化）
