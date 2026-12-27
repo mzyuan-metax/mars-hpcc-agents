@@ -64,22 +64,37 @@
 ### DE-004 NV PTX 文本/CUBIN 输入消费死路
 
 - **日期**：2026-12-27
-- **对象**：NV PTX 文本/CUBIN 输入消费路径（nvJitLink 族 PTX/CUBIN 输入面；
-  cuda-samples jitLto 样例族）
-- **死路结论**：真 NV PTX 文本经内容嗅探拒绝、显式失败（非静默假成功）；
-  NV CUBIN = ISA 级死路（平台运行时无 PTX 解析面）。可行面 = 源码/bitcode
-  容器路径（不入册，走正常支持面）。
-- **证据等级**：**实证 D + 静态 E**——D：D 级探针 B 实证（真 NV PTX 文本 →
-  内容嗅探拒绝、显式失败）；E：libhcruntime 无 PTX 解析器痕迹 + ROCm 同型断层
-  hipJitInputPtx="Cuda only"。[台账实测（探针实证）+ 静态推断]
-- **门控配方**：维持内容嗅探拒绝与显式失败语义（不假成功/不静默回退）；
-  族 README 记边界 + 互链（GAPS #24 与 sdk-patches DO-NOT-EXECUTE 同族）。
-- **复评条件**：平台级更新引入 PTX 前端，或可信 PTX→IR 第三方前端过实证闸。
-- **来源项目与 item**：cuda-samples（jitLto 族）；nvJitLink 调研 item 16（已关）、
-  Boss 遗留#4 裁决定入册。
-- **交叉链接**：sdk-patches DO-NOT-EXECUTE DE-001/002/004 同族（DE-004 入册 PR#9
-  整改中，直链到手后补）；sdk-patches GAPS #24；本台账 DE-001（同族 LTOIR 段）、
-  DE-P1（bitcode 容器可行面）。
+- **对象**：nvJitLink shim「NVIDIA PTX 文本作为平台 JIT 链接输入消费」路径
+  （`hcLinkAddData(hcJitInputBitcode, PTX 文本)`）；及相邻「NVIDIA CUBIN 输入
+  执行消费」路径（ISA 级）。
+- **死路结论**：平台链接器无 PTX 前端，PTX 文本不可作为 `hcJitInputBitcode`
+  消费；NV CUBIN 与 htcore 目标 ISA 不同，链接产物不可在 Mars GPU 执行。
+  **可行面 = 源码/bitcode 路径＋诚实拒绝**（可行面本身不入册——GAPS #24 ②段
+  shim 线由在途 PR#8 另案落库，见本台账 DE-P1）。
+- **证据等级**：**实证（D 级）+ 静态（E 级）**——D：探针 B 2026-12-27 真机：
+  NV PTX 文本 → 内容嗅探拒绝（`GetDataType input data type is unknown`）、
+  显式 INTERNAL 失败、无静默假成功；DeviceObject/Object 类型拒绝（hcError
+  200）[实证]。E：libhcruntime.so 无 PTX 解析器痕迹（strings 仅 ptxVersion
+  结构字段）；ROCm 同型断层（`hipJitInputPtx` 标注 "Cuda only"、实际支持面仅
+  LLVM bitcode 族）；仓内先例 `recipes/ptx-rocm-cxx-substitution.md`（htcc/
+  cu-bridge 无 PTX 指令级翻译）。性质 = 指令级（PTX 前端/输入面）＋物理约束
+  （ISA 断层）。[台账实测（探针实证）+ 静态推断]
+- **门控配方**：诚实拒绝（显式失败码，无静默假成功——真 PTX 文本 → INTERNAL
+  实测口径）＋引导消费方走源码/bitcode 路径（平台 rtc/AOT 预转容器形态：
+  专有头 magic＋偏移 16 LLVM bitcode magic）。
+- **复评条件**：① 厂商平台级更新引入 PTX 前端（新 SDK → 探针套件重跑，旧结论
+  不自动外推）；② 出现可信 PTX→LLVM IR 第三方前端并过实证闸（死路收窄为
+  「无前端」而非「不可实现」）。
+- **来源项目与 item**：cuda-samples（jitLto 族；nvJitLink 调研 item 16，已关）；
+  Boss item 27-B（ROCm 参照调研）＋ item 28（DE-004 入册确认＋入册 PR 整改
+  指示，2026-12-27）。
+- **交叉链接**：sdk-patches `DO-NOT-EXECUTE.md` DE-004 入册 PR（定稿、口径
+  权威源）：https://github.com/mzyuan-metax/mars-hpcc-sdk-patches/pull/9 ；
+  sdk-patches `GAPS.md` #24（②段 shim 线确证可行，不入册）；本台账 DE-001/
+  DE-002（同族 LTOIR 段 / libNVVM 段）、DE-P1（bitcode 容器可行面）；27-B
+  报告 §4 提案稿存档（`REPORT-27B-rocm-jit-link-reference.md`，仅文件名引用）；
+  `recipes/ptx-rocm-cxx-substitution.md`（指令轴替代策略）；mars-hpcc-dev-runtime
+  技能（hcrtc/hcLink API 面）。
 - **状态**：死路
 
 ## 复评项（非死路，防误读）
