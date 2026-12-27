@@ -33,14 +33,14 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 80 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 81 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## 9. Release 情况
 
-已移植/适配到 Mars HTHPCC 的仓库（65 个：64 个 AI 框架 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
+已移植/适配到 Mars HTHPCC 的仓库（67 个：66 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
-### Release（2026-12-26）
+### Release（2026-12-27）
 
 #### 推理服务层
 
@@ -95,6 +95,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | FlashInfer LLM 推理内核库 | 0.2.6 | [mars-hpcc-flashinfer](skills/mars-hpcc-flashinfer/) |
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | HSTU 注意力算子（hcTriton 重写） | 1.0 | [mars-hpcc-hstu-attn](skills/mars-hpcc-hstu-attn/) |
 | [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 / 0.5.1 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
+| [deepinfer-mars](https://github.com/mzyuan-metax/deepinfer-mars) | DeepInfer TileLang kernel 集 + DeepSelect TopK 算子（Phase 1 kernel 提取，53/53 jit entry 真机编译） | main（cdd32f0） | [mars-hpcc-deepinfer](skills/mars-hpcc-deepinfer/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 / 0.4.18 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
 | [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | bitsandbytes k-bit 量化库（LLM.int8/8-bit 优化器/NF4） | 0.45.2 | [mars-hpcc-bitsandbytes](skills/mars-hpcc-bitsandbytes/) |
 | [sageattention-mars](https://github.com/mzyuan-metax/sageattention-mars) | SageAttention 量化注意力（QK INT8 + PV FP8/FP16） | 2.0.1 | [mars-hpcc-sageattention](skills/mars-hpcc-sageattention/) |

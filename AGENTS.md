@@ -116,6 +116,13 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-27（六，晚）**：每日盘点批次——**deepinfer-mars 新仓入册**：维护技能
+  `mars-hpcc-deepinfer` 新建（TileLang kernel 集 + DeepSelect TopK，Phase 1 kernel
+  提取；资产库权威源 + ~/.dsh/skills 双写，sync-sanitize 门禁过）；
+  update-org-profile.py REPO_CATEGORY/INTRO 登记（Operator & Kernel Libraries）→
+  §3 清单 67 仓；README Release 表算子与内核库层新增行（计数 67）；skills/README
+  计数 81；frameworks-status.md §12 盘点批次（含 LoopForge 卸载失效登记修正、
+  sglang 1.0.1 无 tag 实况澄清）。
 - **2026-12-27（六）**：`orca/` 目录建立（Boss item 19）——Orca 生态规则与文档化：
   RULES.md（Gitee 推送策略 / 模型分工 / RSI 触发与技能更新链 / 单写者纪律 / 发布红线 /
   评审汇报 / 时间口径 / 真机纪律汇总）、bots.md（bot 名册，以 `orca bot list` 实况为准）、

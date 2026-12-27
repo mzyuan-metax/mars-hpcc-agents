@@ -252,3 +252,24 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - sglang 1.0.1 版本线在移植中（无 tag，README 只记已发布版本，待 tag 后登记）；
 - LoopForge LOOP 流程套件 v2 入册（loopforge/，GitHub 规范流 + gpu-run 排队 + 14 技能
   绑定 6 角色，设计文档与幂等重建脚本随库）。
+
+## 12. 12-27 盘点批次（deepinfer-mars 新仓入册）
+
+> 盘点来源：每日盘点 SOP（2026-12-27 20:00）；并行会话 12-27 日间迭代
+> （deepinfer-mars Phase 1 kernel 提取 + wheel 打包、sglang 波次 1 性能优化、
+> cuda-samples 12.1 双 tag/Release 收尾、LoopForge 整体卸载）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| deepinfer-mars | main（cdd32f0，无 tag） | **新仓**：DeepInfer TileLang kernel 集（34 模块/53 jit entry 真机编译全过）+ DeepSelect TopK（8/8 与 torch.topk 完全一致，v2 hybrid 全形状 1.04–1.27x）；Phase 1 kernel 提取（engine 不移植）；纯 Python wheel 打包完成（py3-none-any）待发 | mars-hpcc-deepinfer（本批次新建） |
+
+**登记修正（12-27 晚）**：
+- deepinfer-mars 入册：维护技能 `mars-hpcc-deepinfer` 新建（资产库 + ~/.dsh/skills 双写，
+  脱敏门禁过）；update-org-profile.py REPO_CATEGORY/INTRO 登记（Operator & Kernel
+  Libraries）→ §3 清单 67 仓（65 -mars + hcoplib + sdk-patches）；README Release 表
+  算子与内核库层新增行；skills/README 计数 81。
+- LoopForge 整体卸载（用户定调 12-27）：§10 所记 LOOP 套件 v2 入册随之失效
+  （平台/Runner/工作区/本库 loopforge/ 目录已清理，见 AGENTS.md §10 更新记录）。
+- sglang-mars 1.0.1 版本线在移植/优化中（分支已推、波次 1 性能优化闭环，**尚无
+  tag/Release**——远端 tags 实况 v0.5.14/v0.5.21/v0.5.23/v1.0.0）；tag 后登记
+  README Release 表 sglang 行。
