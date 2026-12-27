@@ -1,11 +1,12 @@
 ---
 name: mars-hpcc-flash-attention
-description: 维护 flash-attention-mars 仓库（FlashAttention-2 2.6.3 主线 + 2.8.3 移植线 → Mars HTHPCC 栈）：仓库与发布约定、依赖关系、移植经验、442 kernel 预生成构建、host dispatch 调优（前/反向 config selector、per-shape 表、grid layout 默认值）、2.8.3 版本移植法（上游 Python + _abi_shim + 继承 2.6.3 htcore kernel）、4 个 fa-subs 子包独立 wheel、真卡验证与已知坑（含 split-KV 前向 kernel ATU trap、反向 bug 移植侧定界）。触发词：flash-attention-mars、FlashAttention 维护、fa-subs、fused_dense_lib、xentropy、dropout_layer_norm、rotary_emb 子包、FlashAttention-2 Mars、MHA_FWD_CFG、MHA_BWD_CFG、MHA_DEBUG_FWD_GTYPE、FA2 调优、FA2 版本升级、2.8.3 移植、_abi_shim。
+description: 维护 flash-attention-mars 仓库（FlashAttention-2 → Mars HTHPCC 栈，默认基线 = 2.8.3 调优线 main，2.6.3 调优线保留在分支）：仓库与发布约定、依赖关系、移植经验、442 kernel 预生成构建、host dispatch 调优（前/反向 config selector、per-shape 表、grid layout 默认值）、2.8.3 版本移植法（上游 Python + _abi_shim + 继承 2.6.3 htcore kernel）、4 个 fa-subs 子包独立 wheel、真卡验证与已知坑（含 split-KV 前向 kernel ATU trap、反向 bug 移植侧定界）。触发词：flash-attention-mars、FlashAttention 维护、fa-subs、fused_dense_lib、xentropy、dropout_layer_norm、rotary_emb 子包、FlashAttention-2 Mars、MHA_FWD_CFG、MHA_BWD_CFG、MHA_DEBUG_FWD_GTYPE、FA2 调优、FA2 版本升级、2.8.3 移植、_abi_shim。
 ---
 
 # mars-hpcc-flash-attention —— flash-attention-mars 仓库维护
 
-> 维护 `mzyuan-metax/flash-attention-mars`（FlashAttention-2 2.6.3 主线 + 2.8.3 移植线，
+> 维护 `mzyuan-metax/flash-attention-mars`（FlashAttention-2 → Mars HTHPCC；
+> **默认基线 = 2.8.3 调优线（main @ 8229f04，12-27 老板拍板升主）**，2.6.3 调优线保留在 2.6.3 分支，
 > 含 csrc/ 下 4 个 fa-subs 子包）。
 > 详细移植/编译指南另见 mars-hpcc-agents 仓库 `hpcc-ai/flash-attention-mars/README.md`。
 
@@ -13,8 +14,8 @@ description: 维护 flash-attention-mars 仓库（FlashAttention-2 2.6.3 主线 
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | mzyuan-metax/flash-attention-mars（分支：main 主线 + 2.6.3 / 2.8.3 / 2.25.2 版本分支） |
-| 发布 | Release v2.6.3（12-18，**5 附件**：主包 + 4 子包 wheel）；v2.6.3-optimized / v2.8.3-optimized（均 12-25，**源码形态 0 附件**——tag 承载调优/移植线，gh 远端复核 2026-12-27） |
+| 仓库 | mzyuan-metax/flash-attention-mars（分支：**main = 2.8.3 调优线（默认基线，12-27 升主）** + 2.6.3 / 2.8.3 / 2.25.2 版本分支；2.6.3 调优线保留在 2.6.3 分支 @ a12866f，含 mars/tests/run_all.sh） |
+| 发布 | Release v2.6.3（12-18，**5 附件**：主包 + 4 子包 wheel）；v2.6.3-optimized（tag 2bab524）/ v2.8.3-optimized（tag **12-27 修正 554268a→8229f04**——原误挂 2.6.3 树提交；Release 源码指向随之修正）均 12-25 建、**源码形态 0 附件**（tag 承载调优/移植线；gh 远端复核 2026-12-27） |
 | 主包 wheel | `flash_attn-2.6.3+torch2.13-cp312-...whl`（839MB，含 flash_attn_2_cuda 扩展） |
 | 子包 wheel | fused_dense_lib-2.6.3 / xentropy_cuda_lib-0.1 / dropout_layer_norm-0.1 / rotary_emb-0.1（均 `+mars<SDK>torch<ver>` 后缀） |
 | 提交形态 | 孤儿单提交 `Port FlashAttention to Mars HTHPCC`（作者 flash-attention-mars <dev@flash-attention-mars.org>） |
@@ -135,7 +136,9 @@ config selector 与 grid layout 默认档属于**纯 host 改动**（重编 `hcF
   `FLASH_ATTN_ENABLE_CUSTOM_OPS` 默认关，torch.compile 时显式开）、峰值 **140.5 TFLOPS**；
   交错 A/B 复核（283→263→native 交错两轮 ×24 点）：2.8.3 调优 vs 厂商原生 **1.049×/1.058×**、
   vs 2.6.3 调优 **1.092×/1.146×** → **调优后 2.8.3 综合均值目前最优**（原生长序列单点峰值
-  略高 145.9）。仓库默认基线仍 **2.6.3**（API 面/发布资源更简洁），2.8.3 调优线作对照实证保留。
+  略高 145.9）。**默认基线 = 2.8.3 调优线**（12-27 老板拍板升为 main @ 8229f04，
+  __version__=2.8.3；此前「仓库默认基线仍 2.6.3、2.8.3 作对照保留」口径废止），
+  2.6.3 调优线保留在 2.6.3 版本分支（a12866f）。
   数据：`mars/reports/FA2_283_TUNING.md` / `FA2_FAMILY_COMPARISON.md` / `FA2_METRICS_AND_STARTUP.md`。
 - **反向 bug 定界（重要：非上游 bug）**：s=8192/d=128/non-causal 梯度错误——根因在 **Mars 移植
   自己的 dispatch 层**（MetaX `is_balance` grid 减半 vs causal-only kernel 配对），**不是上游
@@ -154,6 +157,10 @@ config selector 与 grid layout 默认档属于**纯 host 改动**（重编 `hcF
 - 2026-12-27（RSI 反哺，mars-ops 证据包）：2.8.3 移植线入册（方法论 + 调优对照 + 启动守卫）；
   升级结论修订（device kernel 层无收益 ≠ 综合无收益）；反向 bug 移植侧定界；仓库/发布约定表
   按 12-25 tag/Release 拓扑重写（gh 复核）；v2.7.6 不存在勘误。
+  **同日更正（老板拍板 + mars-ops 远端变更，gh 复核）**：默认基线切 2.8.3 调优线并升为 main
+  （8229f04，__version__=2.8.3；tag v2.8.3-optimized 修正 554268a→8229f04，Release 指向随之
+  修正），2.6.3 调优线保留在 2.6.3 分支（a12866f，前移含 run_all.sh）；遗留两件入待验证节
+  （2.8.3 树 runner 暂缺 / README 两处不一致，老板未拍板）。
 - 2.6.3 主线 + 2.25.2 版本分支；Release 重建为 5 附件（铁律修复以孤儿提交重写方式清理历史）。
 - 已知限制：hcblasLt DGELU/DRELU_BGRAD 不可用（ATen 绕过，失去单 kernel 融合收益）；
   dropout_layer_norm 仅预编译 14 个 hidden 宽度（256…8192），其它宽度需新增 kernel 文件并登记 setup.py。
@@ -165,6 +172,12 @@ hcblas/hctlass 在位、重跑 test_fa_subs.py 作门禁。
 
 ## 待验证 / 已知缺口
 
+- [ ] **run_all.sh 一键 runner 在 2.8.3 树（新 main）暂缺**：runner 现仅 2.6.3 线在案
+  （a12866f），新 main（2.8.3 树 8229f04）待移植适配（老板未拍板，mars-ops 12-27 记录）；
+  验证条件：2.8.3 树 `bash mars/tests/run_all.sh` ALL PASS。
+- [ ] **2.8.3 树 README 两处不一致待清理**（老板未拍板）：① "is not the default branch
+  baseline" 残留句（默认基线已切 2.8.3，句已过时）；② 版本表 tag 写 v2.8.3 实为
+  v2.8.3-optimized——待文档清理提交。
 - [ ] **htcore1500（X203）同套 dispatch config 调优收益未验证**：当前 config selector 与 table 只对 `Arch::htcore1000` 生效；验证条件：在 X203 真卡上用 `MHA_FWD_CFG=0..3` / `MHA_BWD_CFG=0..1` 扫全网格，确认 m128n64 / m32n128 是否同为最优。
 - [ ] **反向更多 tile 档的潜力**：htcore1000 的 bwd hdim64/128 各只预生成了 2 个 config（64x64、16x128 与 32x64、32x128）；验证条件：在生成器配置里增配 m32n32/m64n32 等小 tile 实例化并编译对应 kernel TU，再测 causal 中短序列。
 - [ ] **htcore1000 split-KV 前向 ATU trap 根因定位**：`flash_fwd_splitkv_kernel` 全 config trap（HCFLASH 同源码栈的 kvcache splitkv 不 trap）。假设：HCFLASH splitkv 走 `Split` kernel 新模板而开源 FA2 走旧 launch 参数（如 `num_splits` 网格维与 accum 指针初始化差异）；验证条件：对比 `run_mha_fwd` 与 `flash_fwd_splitkv` 的 launch params（block_type、num_splits、softmax_lse_accum 地址）。
