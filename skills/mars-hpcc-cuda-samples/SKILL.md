@@ -19,9 +19,9 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 | 仓库 | mzyuan-metax/cuda-samples-mars |
 | 上游 | NVIDIA/cuda-samples（BSD 3-Clause） |
 | Mars 版本标识 | `cuda-samplesmain-hpcc3.10.2.6`（main 线无上游版本号，按 §3 名称+版本拼接模式；各 -mars 分支 AGENTS §1 实载 `cuda-samples<ver>-hpcc<SDK>`） |
-| tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；分支共 12（12.1/12.1-mars 2026-12-27 接入，已推送）；tag 同名（11.6/12.8/12.9/13.2/main 及各 -mars，共 10 在位；**12.1/12.1-mars tag 待建**）；**版本分支命名不带 v 前缀**（用户决定 2026-12-25，与存量 11.6/12.8/13.2 风格对齐；上游 tag 为 v12.9，本仓分支/tag 用 12.9——项目约定优先于 §1A 字面规则）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
-| 发布 | 每版本 tag + GitHub Release 各一（10 tag / 10 Release 在位；12.1/12.1-mars 待建） |
-| Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：10 分支/tag/Release 与 GitHub 对齐、默认分支=main（12.1 双分支 + main 矩阵增量待同步）；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
+| tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；分支共 12（12.1/12.1-mars 2026-12-27 接入，已推送）；tag 同名（11.6/12.8/12.9/13.2/main 及各 -mars，另 12.1/12.1-mars 2026-12-27 补建，共 12 在位）；**版本分支命名不带 v 前缀**（用户决定 2026-12-25，与存量 11.6/12.8/13.2 风格对齐；上游 tag 为 v12.9，本仓分支/tag 用 12.9——项目约定优先于 §1A 字面规则）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
+| 发布 | 每版本 tag + GitHub Release 各一（12 tag / 12 Release 在位；12.1/12.1-mars 2026-12-27 补建，notes 沿基线/适配两模板先例） |
+| Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：12 分支/tag/Release 与 GitHub 对齐（双端 24 refs 全量一致）、默认分支=main（12.1 双分支 + main 矩阵增量 2026-12-27 已同步）；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
 
 ## 依赖关系
 
@@ -98,8 +98,8 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
-- 2026-12-27：12.1 版本线接入（双分支 12.1 / 12.1-mars，共 12 分支；tag/Release/Gitee
-  待建）。make 树基线孤儿单提交导入（b7b90de / b45abce）；适配修复集复用 11.6/12.8/13.2
+- 2026-12-27：12.1 版本线接入与发布（双分支 12.1 / 12.1-mars，共 12 分支；同日双 tag +
+  双 Release + Gitee 同步完成）。make 树基线孤儿单提交导入（b7b90de / b45abce）；适配修复集复用 11.6/12.8/13.2
   线 warp64 集（9 源码文件跨分支 md5 逐字节一致，12.1 基线与 11.6 基线这 9 文件亦
   逐字节一致→直接复用成立）+ 5 处 Makefile 修复：simpleMPI 链接闭包（-lhccompiler
   -lruntime_cu -lsymbol_cu -lToolsExt_cu）+ -no-pie、MersenneTwister -lcurand_static
@@ -118,7 +118,14 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
   status=fixed 归类不支持（见「测试与验证」四态口径补充）。main 全版本矩阵同步
   （PR #4 merged → 74f3b67，中英双版）。__grid_constant__ 面核验：12.1 仅
   LargeKernelParameter 一处（与 12.8/12.9/13.2/main 同族）；<cuda/cmath> 面：12.1
-  为 0（兼容头不适用，与 11.6/12.8/12.9/13.2 同）。
+  为 0（兼容头不适用，与 11.6/12.8/12.9/13.2 同）。**发布收尾（同日，老板裁决后）**：
+  tag `12.1` @ b7b90de / `12.1-mars` @ b45abce（与分支同名、无 v 前缀，显式 SHA 打标
+  + 全 refspec 推送防同名歧义）；Release notes 沿既有两模板（基线「Upstream
+  cuda-samples sources with...」/ 适配「cuda-samples adapted for...」），audit.sh
+  --text/--names 过、双树 git archive 导出 AUDIT PASS；Gitee 按 2026-12-27 新规
+  「仅正式发布同步 Gitee」同步：双分支 + main 矩阵增量（74f3b67 快进）+ 双 tag +
+  双 Release（id 1524596/1524597，target_commitish=tag SHA）；双端回读核验 24 refs
+  全量一致、Release 正文逐字一致；Projects #1 版本状态/#3 计划同步回写。
 - 2026-12-25（深夜·续）：13.2 线 grid_constant 回灌 + randomFog 取证 + sdk-patches 0.2.0。
   **回灌图谱**（grid_constant recipe 适用面）：12.8/12.9/13.2/main 各有 LargeKernelParameter
   用 `__grid_constant__`（同款 `unknown type name` 错误）；cmath 兼容头仅 main 适用（3 样例用
