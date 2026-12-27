@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-sglang
-description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0/1.0.1，main 跟上游 main）：0.5.x 边界感知命名转换（mcoplib→hcoplib 等）+ 1.0.x 官方源码直移 + hpcc 适配集（JIT asm/PTX 软件回退、-lruntime_cu 链接、64KB-smem attention tile、Qwen4 PLE host-table pin_memory 路由、moe_align 64-lane warp 扫描修复）、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证、并发×长度性能矩阵基准。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装、sglang 1.0.1 移植、AWQ Marlin 缺口、sglang 性能矩阵、moe_align warp 扫描、Qwen4 fused_moe 崩溃。
+description: 维护 sglang-mars 仓库（sgl-project/sglang → Mars HTHPCC，版本线 0.5.14/0.5.21/0.5.23/1.0.0/1.0.1，main 跟上游 main）：0.5.x 边界感知命名转换（mcoplib→hcoplib 等）+ 1.0.x 官方源码直移 + hpcc 适配集（JIT asm/PTX 软件回退、-lruntime_cu 链接、64KB-smem attention tile、Qwen4 PLE host-table pin_memory 路由、moe_align 64-lane warp 扫描修复）、sgl-kernel 纯 Python API 层架构（编译算子来自 hcoplib._C）、离线 wheelhouse 安装、/generate 与 /v1/chat/completions 真卡验证、并发×长度性能矩阵基准、无模型支持评估的静态调研方法论（GLM5.4 案例）。触发词：sglang-mars 维护、sglang Mars 移植、is_hpcc 平台检测、sgl_kernel 算子、sglang 离线安装、sglang 1.0.1 移植、AWQ Marlin 缺口、sglang 性能矩阵、moe_align warp 扫描、Qwen4 fused_moe 崩溃、GLM5.4 调研、静态调研方法论。
 ---
 
 # mars-hpcc-sglang —— sglang-mars 仓库维护
@@ -108,7 +108,7 @@ pip install --no-index --find-links <wheelhouse> \
   `load_binary(None)` 根因 → 换装规范 triton-mars wheel（docker wheelhouse 在位）。
 - pynvml 契约面（8 函数/7 常量/结构体/子类）wheel 线安装口径在案。
 
-### 波次 1（2026-12-27，Qwen3.5-4B tp=1，PR #4 待评审）
+### 波次 1（2026-12-27，Qwen3.5-4B tp=1，PR #4 已合并 1c739fc7f9）
 
 - **基线复测**：24/24 格 ±2.7% 内可复现（12-26 基线稳定，A/B 对拍有效）。
 - **H1 extend attention tile 重调**：head_dim 256 档 (64,32)→(64,16)——kernel 级
@@ -226,6 +226,32 @@ pip install --no-index --find-links <wheelhouse> \
   显存等物理约束记为 tp 需求而非不支持（Qwen3.8-27B/Qwen4 均 tp=2 支持）；未实测的组合
   不判定（如 bf16 Qwen3-30B-A3B——同架构 MoE 路径已经 Qwen4 验证，但真机无此 ckpt 不实测
   不下结论）；判定矩阵 + 证据等级入库 `mars/PERF.md` §5。
+
+## 静态调研方法论（无模型支持评估，GLM5.4 案例 2026-12-27）
+
+真机无模型 ckpt（不可实测）时的模型支持调研 = 静态调研五件套，与真机侧「支持判定纪律」
+（上节）互补；调研口径开头明示（代码级核查 + 上游 Release Notes，**未做真机验证**——
+RESEARCH-sglang-1.0.1-support.md 同口径先例）：
+
+1. **注册面 grep**：模型注册面逐点核查（`srt/models/` 实现文件 + `configs/` +
+   `hf_transformers/common.py` 注册 + 测试面）——判定上游是否原生解析该模型
+   （Qwen4-MoE v1.0.1 原生解析先例：`configs/qwen4_exp.py` + common.py 注册 →
+   1.0.0 remap hack 不再需要）。
+2. **容量数学**：权重量（参数量 × dtype 字节）vs 物理显存（X201 64GiB）→ tp 需求 /
+   物理约束判定（记 tp 需求，不记不支持；Qwen3.8-27B / Qwen4 先例）。
+3. **Day-0 PR 追踪**：上游 PR / Release Notes / cookbook recipes（Verified 标记为准）
+   追踪目标模型的支持与修复 PR，评估与目标版本线的距离。
+4. **四级证据等级**（通用化口径，源 mars-dev GLM5.4 调研报告 §0，经 Boss 转供）：
+   结论逐条标注证据等级——**[本地实测]** = 本地安装树只读盘点（符号导出/枚举/配置/
+   帮助文本，确定性事实）；**[技能校准]** = 技能引用的真机校准记录（API 导出状态、
+   JIT 实证等，注明校准 SDK 线）；**[静态推断]** = 源码/配置静态分析或官方文档对照；
+   **[台账实测]** = 引用项目台账既有真机失败/通过记录。「支持」结论须有真机实证
+   等级支撑，仅 [静态推断] 只出静态判断（与「支持判定纪律」未实测不判定一致）。
+5. **「无模型真机不可评估」分界**：无 ckpt → 不实测、不下结论——只输出静态判断 +
+   验证条件（何种真机测试可将结论升级）；与「未实测的组合不判定」口径一致。
+
+平台技能候选（调研方法）：当前 1 项目来源（sglang-mars），≥2 项目复现后按
+mars-hpcc-github §0.11 晋升。
 
 ## 待验证 / 已知缺口
 

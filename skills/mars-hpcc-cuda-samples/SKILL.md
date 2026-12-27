@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-cuda-samples
-description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：12 分支=6 上游版本线（11.6/12.8/12.9/13.2/12.1/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars。
+description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：12 分支=6 上游版本线（11.6/12.8/12.9/13.2/12.1/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口、共享真机硬件不稳（NMI/GHES）应对与 nmi-breaker 熔断、重负载排除集与串行纪律。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars、NMI 熔断、硬件不稳、重负载排除集。
 ---
 
 # mars-hpcc-cuda-samples —— cuda-samples-mars 仓库维护
@@ -87,6 +87,43 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
   cucc 中间脚本写 `$HOME/_nvcc/`，受限 HOME 场景须可写重定向。
 - **并发约束**：编译 ≤5、运行 ≤2（对齐 2 卡）；htcc 默认无限线程会过订阅宿主机。
 
+## 共享真机硬件不稳应对（NMI/GHES）与重负载纪律（2026-12-27 实证）
+
+> 校准：HTHPCC SDK 3.10.2.6 线 / Mars X201 共享真机。定性：**慢性既有硬件不稳 +
+> 12-27 重负载窗口劣化为崩溃**——非孤立事件、非测试代码缺陷；GHES/APEI firmware-first
+> 源（内核证据 = NMI reason 30/20 + "strange power saving mode" 提示 + ghes_notify NMI
+> 超时 18.8ms），指向电源/固件层（PSU 功率瞬态承载 / BMC / BIOS 电源管理）。
+
+- **慢性特征**：硬件级 NMI/GHES 错误自 12-22 起全周期持续（Dec22/24/26 三天累计数万次，
+  协调器/独立复核两口径量级一致），期间扛住 11.6/12.8/12.9 等版本线全量 harness 未崩；
+  12-27 两次崩溃（~05:56 / ~06:20 UTC）均在重 GPU 负载窗口（UnifiedMemoryPerf 两次均在跑）。
+- **nmi-breaker 熔断**（`work/nmi-breaker.sh`，重负载测试伴生安全网）：journalctl -k
+  错误关键字轮询（10s）+ **boot 良性行白名单排除**（BENIGN：`APEI firmware first mode` /
+  `NMI watchdog: Enabled`——不误杀）+ 启动基线计数（只判**新增**错误）→ 命中即现场存档
+  （NMI 行 + ht-smi Process 段 + 目标进程树快照 = 当时在跑用例）→ 进程组优先 kill
+  （回退 PID+子进程树；禁 pkill -f）→ fired 标记（跨段守卫）→ 一次性熔断不自动恢复。
+- **验证法（Test A/B）**：动作链自测通过 + 检测链经真实历史窗口验证——崩溃窗 boot=9 命中 /
+  干净 boot=0 零误报 / BENIGN 良性行不误触发；伴跑期间零误杀。
+- **重负载排除集（10 例，协调器核定 2026-12-27）**：Tier1+2 共 8 例（UnifiedMemoryPerf /
+  simpleCUFFT_MGPU / simpleCUFFT_2d_MGPU / simpleMultiGPU / simpleP2P / systemWideAtomics /
+  conjugateGradientMultiDeviceCG / MonteCarloMultiGPU——300s+ 超时不收敛 + 重 GPU 负载，
+  崩溃实证/高危）+ 安全排除 2 例（simpleCUBLASXT——12-26 实测 8.5-9.4s 正常完成非肇事者、
+  因指示排除；sortingNetworks——崩溃现场在跑 + 计算密集）。四态归因 = **skipped_hw**
+  （本机口径不支持）。**健康机复测解锁**：机房排查恢复健康后重跑排除集——前 8 例健康机
+  仍超时不支持，后 2 例预期经「初判不支持→转支持」机制（mars-hpcc-github 四态口径）解锁。
+- **串行 runner 纪律**：jobs=1 全串行、一卡一任务（老板 2026-12-27 定，平台口径见
+  mars-hpcc-offline-build）；fired 标记跨段守卫（熔断触发即停后续段）；重跑幂等覆盖。
+- **gpu-run 令牌共卡风险（改进建议，未实施）**：gpu-run.sh 令牌只计卡数不钉物理卡
+  （无 CUDA_VISIBLE_DEVICES 分配）→ 两个 `-g 1` 任务可能落同一张卡（争用 + 功率叠加，
+  硬件劣化窗口风险放大）；建议 = 按令牌分配 CUDA_VISIBLE_DEVICES（1 卡任务钉 0/1 各半）。
+- **崩溃/失联处置纪律**：不强行操作（进程按 PID 管理）；崩溃后**停手待裁决**（不硬跑，
+  重试/等待由协调器与 Boss 裁决）；build 数据（137/207、145/207）与历史一致可复现、
+  未受崩溃影响，run 数据待机器稳定后重跑。**OUTAGE-TIMELINE 取证**：失联/崩溃事件留
+  时间线（UTC/UTC+8 双标 + 每事件证据列：last reboot / journalctl -b -1 / ht-smi /
+  日志时间戳）+ 关键观察（崩溃窗与负载关系）+ 排查方向（PSU 功率瞬态 / BMC SEL /
+  BIOS C-state/ASPM / 单卡 vs 双卡对照）；此类文件含内网敏感信息**不入库**，仅本地
+  `work/analysis/` 存档（OUTAGE-TIMELINE-2026-12-27.md 先例）。
+
 ## 已知限制 / 边界
 
 - 图形 API 互操作（Direct3D*/OpenGL*/GLES/EGL/Vulkan）：平台无显示环境/相应栈；
@@ -95,9 +132,18 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 - 依赖第三方库的示例（FreeImage、NvSci、Vulkan loader）：平台未提供；
 - cuDLA（无 DLA 硬件）、cuHook（上游 glibc 约束）、压缩内存/持久 L2/内存池 P2P 样例
   自行豁免——逐 case 清单与原因见各分支 README。
+- 重负载排除集 10 例（本机口径不支持，skipped_hw 归因）——见「共享真机硬件不稳应对」节；
+  健康机复测可解锁其中非超时项（simpleCUBLASXT / sortingNetworks 预期转支持）。
 
 ## 更新说明
 
+- 2026-12-27（续 2·硬件不稳应对，item 3 关闭反哺）：12.1 全量 harness 期间遭遇重负载窗口
+  两次崩溃（慢性 GHES/NMI 劣化）→ nmi-breaker 熔断建成并验证（Test A/B：崩溃窗 9 命中 /
+  干净 boot 零误报 / BENIGN 不误杀）+ 10 例重负载排除集（skipped_hw 归因）+ jobs=1 串行
+  重跑（12.1 批次完成：113 pass/129）；OUTAGE-TIMELINE-2026-12-27 取证存档（本地
+  work/analysis，不入库）+ 停手待裁决纪律；健康机复测解锁入册（前 8 例超时不支持、后 2 例
+  预期转支持）。详见「共享真机硬件不稳应对」节。**平台晋升**：熔断/排队纪律经 cuda-samples
+  + sglang wave-1 伴跑（零触发）两项目实证 → 入 mars-hpcc-offline-build 平台口径（2/2）。
 - 2026-12-27：12.1 版本线接入与发布（双分支 12.1 / 12.1-mars，共 12 分支；同日双 tag +
   双 Release + Gitee 同步完成）。make 树基线孤儿单提交导入（b7b90de / b45abce）；适配修复集复用 11.6/12.8/13.2
   线 warp64 集（9 源码文件跨分支 md5 逐字节一致，12.1 基线与 11.6 基线这 9 文件亦
