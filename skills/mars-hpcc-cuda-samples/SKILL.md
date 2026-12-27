@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-cuda-samples
-description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：10 分支=5 上游版本线（11.6/12.8/12.9/13.2/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars。
+description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例集 → Mars HTHPCC 适配与全 case 覆盖测试）：12 分支=6 上游版本线（11.6/12.8/12.9/13.2/12.1/main）×官方原样/适配两态、逐 case 编译与真机运行覆盖率报告、warp 64-lane 适配原则、harness 四阶段测试工具、图形互操作/CDP/cuSolver 稀疏等已知缺口。触发词：cuda-samples-mars 维护、CUDA samples Mars、示例集覆盖率、vectorAdd Mars。
 ---
 
 # mars-hpcc-cuda-samples —— cuda-samples-mars 仓库维护
@@ -8,7 +8,7 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 > 维护 `mzyuan-metax/cuda-samples-mars`——NVIDIA cuda-samples 官方示例集适配到
 > Mars HTHPCC（htcc + cu-bridge CUDA 兼容层 + Mars GPU）：对全部示例逐 case 执行编译与
 > 真机运行测试，在各分支 README 记录覆盖率与不支持清单。
-> **10 分支 = 5 上游版本线（11.6 / 12.8 / 12.9 / 13.2 / main）× 源码原样 / 适配两态**；
+> **12 分支 = 6 上游版本线（11.6 / 12.8 / 12.9 / 13.2 / 12.1 / main）× 源码原样 / 适配两态**；
 > 源码分支上游零修改（仅新增规范文档/mars 目录），作基线对照；适配分支承载最小侵入修复。
 > main 为最新线：中英双版 README + 全版本矩阵（新版本在前）。
 
@@ -19,9 +19,9 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 | 仓库 | mzyuan-metax/cuda-samples-mars |
 | 上游 | NVIDIA/cuda-samples（BSD 3-Clause） |
 | Mars 版本标识 | `cuda-samplesmain-hpcc3.10.2.6`（main 线无上游版本号，按 §3 名称+版本拼接模式；各 -mars 分支 AGENTS §1 实载 `cuda-samples<ver>-hpcc<SDK>`） |
-| tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；tag 同名（11.6/12.8/12.9/13.2/main 及各 -mars，共 10）；**版本分支命名不带 v 前缀**（用户决定 2026-12-25，与存量 11.6/12.8/13.2 风格对齐；上游 tag 为 v12.9，本仓分支/tag 用 12.9——项目约定优先于 §1A 字面规则）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
-| 发布 | 每版本 tag + GitHub Release 各一（10 tag / 10 Release 在位） |
-| Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：10 分支/tag/Release 与 GitHub 对齐、默认分支=main；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
+| tag/分支 | 每版本线两分支：`<ver>`（源码原样）与 `<ver>-mars`（适配修复）；分支共 12（12.1/12.1-mars 2026-12-27 接入，已推送）；tag 同名（11.6/12.8/12.9/13.2/main 及各 -mars，共 10 在位；**12.1/12.1-mars tag 待建**）；**版本分支命名不带 v 前缀**（用户决定 2026-12-25，与存量 11.6/12.8/13.2 风格对齐；上游 tag 为 v12.9，本仓分支/tag 用 12.9——项目约定优先于 §1A 字面规则）；main 为上游 master 线 + 中英双版 README + 全版本矩阵（新版本在前） |
+| 发布 | 每版本 tag + GitHub Release 各一（10 tag / 10 Release 在位；12.1/12.1-mars 待建） |
+| Gitee 镜像 | gitee.com/mzyuan-metax/cuda-samples-mars：10 分支/tag/Release 与 GitHub 对齐、默认分支=main（12.1 双分支 + main 矩阵增量待同步）；纯源码仓无二进制附件，Gitee 自动附带源码包（zip/tar.gz）；超限或上传失败附件按总规范默认「正文挂 GitHub 链接」处置 |
 
 ## 依赖关系
 
@@ -65,6 +65,10 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
   库示例 cuBLAS→hcBLAS / cuRAND→hcRAND / cuFFT→hcFFT / cuSolver 稠密→hcSolver /
   NPP→兼容库；shared memory、warp 级原语（64-lane 适配）、cooperative groups
   （tiled_partition）、纹理/表面、UM/zero-copy、streams/events、C++11/14/17。
+- 四态口径补充（2026-12-27，12.1 线实证）：基线分支 build 失败 + reasons.json 台账
+  `status=fixed`（源码级缺陷、-mars 分支已修复）→ 归「不支持」（附根因 + 修复指向），
+  **不归「初判不支持」**——已深度调研定根因的失败不满足「尚未经深度调研」定义
+  （gen_reports.py 增 fixed-status triage 分支实现）。
 
 ## 环境层修复（harness 承载，不入源码树）
 
@@ -94,6 +98,27 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
 
 ## 更新说明
 
+- 2026-12-27：12.1 版本线接入（双分支 12.1 / 12.1-mars，共 12 分支；tag/Release/Gitee
+  待建）。make 树基线孤儿单提交导入（b7b90de / b45abce）；适配修复集复用 11.6/12.8/13.2
+  线 warp64 集（9 源码文件跨分支 md5 逐字节一致，12.1 基线与 11.6 基线这 9 文件亦
+  逐字节一致→直接复用成立）+ 5 处 Makefile 修复：simpleMPI 链接闭包（-lhccompiler
+  -lruntime_cu -lsymbol_cu -lToolsExt_cu）+ -no-pie、MersenneTwister -lcurand_static
+  -lculibos→-lcurand、conjugateGradientMultiDeviceCG -ewp 移除、LargeKernelParameter
+  -D__grid_constant__=空宏（平台补丁 mars-hpcc-sdk-patches recipe
+  htcc-grid-constant-keyword，GAPS #15，make 树接线点=sample Makefile NVCCFLAGS；
+  cmake 树接线点=harness CMAKE_CUDA_FLAGS）、cuSolverDn_LinearSolver -lnvJitLink 移除
+  （**12.1 make 树特有发现**：12.1 起该样例 Makefile 新增 -lnvJitLink 遗留链接标志，
+  样例源码未用任何 nvJitLink API，SDK 无 libnvJitLink→链接失败；12.8+ cmake 树无此
+  标志、各线均通过——make 树线接入须逐样例核查遗留链接标志）。真机全量 harness
+  （权威 main-mars 版）：基线编译 137/207（66.2%）、运行 113/207（54.6%）；适配编译
+  145/207（70.0%）、运行 122/207（58.9%，已编译口径 84.1%；运行净增 9 = 编译失败
+  转好 6 + 运行失败转好 3，编译净增 8 另含 2 例硬件豁免转 skipped）。四态（适配）：
+  支持 119 / 转支持 3 / 不支持 85 / 初判 0；基线四态
+  pending=4（MersenneTwisterGP11213/inlinePTX/simpleMPI/stereoDisparity）经台账
+  status=fixed 归类不支持（见「测试与验证」四态口径补充）。main 全版本矩阵同步
+  （PR #4 merged → 74f3b67，中英双版）。__grid_constant__ 面核验：12.1 仅
+  LargeKernelParameter 一处（与 12.8/12.9/13.2/main 同族）；<cuda/cmath> 面：12.1
+  为 0（兼容头不适用，与 11.6/12.8/12.9/13.2 同）。
 - 2026-12-25（深夜·续）：13.2 线 grid_constant 回灌 + randomFog 取证 + sdk-patches 0.2.0。
   **回灌图谱**（grid_constant recipe 适用面）：12.8/12.9/13.2/main 各有 LargeKernelParameter
   用 `__grid_constant__`（同款 `unknown type name` 错误）；cmath 兼容头仅 main 适用（3 样例用
@@ -172,3 +197,11 @@ harness 覆盖测试并更新分支 README 覆盖率章节。
   移除，main-mars 3 用例外其余 4 用例×4 线）；③ 真卡运行记录 19/19 pass（历史全量，
   证据归档 analysis/warp64-recompile-2026-12-25.jsonl）。修复集无需再回灌——各 -mars
   分支自始即含同款修复，v12.9 线为最晚接入而非修复来源反转。
+- [x] warp64 修复集 12.1 线复用——12.1 基线与 11.6 基线 9 修复文件逐字节一致（md5
+  核验），修复集直接复用成立（2026-12-27 静态核验；真机运行记录见 12.1-mars 分支
+  四态清单）
+- [x] cuSolverDn_LinearSolver -lnvJitLink 遗留标志——12.1 make 树移除后真机
+  build+run 双 pass（2026-12-27 定论）
+- [ ] libnvJitLink / nvJitLink.h 平台缺口入 GAPS 台账候选（jitLto 样例真缺口：
+  nvJitLink.h file not found；与 libNVVM 系列同族——sdk-patches 既有 GAPS 条目合并
+  判定待做）
