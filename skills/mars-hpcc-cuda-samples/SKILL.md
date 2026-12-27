@@ -255,6 +255,9 @@ harness 覆盖测试并更新分支 README 覆盖率章节。
   四态清单）
 - [x] cuSolverDn_LinearSolver -lnvJitLink 遗留标志——12.1 make 树移除后真机
   build+run 双 pass（2026-12-27 定论）
-- [ ] libnvJitLink / nvJitLink.h 平台缺口入 GAPS 台账候选（jitLto 样例真缺口：
-  nvJitLink.h file not found；与 libNVVM 系列同族——sdk-patches 既有 GAPS 条目合并
-  判定待做）
+- [x] libnvJitLink / nvJitLink.h 平台缺口入 GAPS 台账候选——已落定（2026-12-27）：
+  sdk-patches GAPS #24 全面落定（libNVVM 同族合并判定经新立 #24 条目承载，双段口径
+  PR#5 已合并）；死路结论 DE-001（LTOIR 段）/DE-002（libNVVM 段）入册，DE-004（NV
+  PTX/CUBIN 输入消费）入册——平台台账 KNOWN-DEAD-ENDS.md；shim 补丁族 PR#8 已合并，
+  生产化细化在跑。jitLto 样例真缺口（nvJitLink.h file not found）由 GAPS #24 规避
+  口径承载（遗留 -lnvJitLink 标志移除，真机 build+run 双 pass 已验证）。
