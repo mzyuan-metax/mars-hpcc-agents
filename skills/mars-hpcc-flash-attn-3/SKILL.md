@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-flash-attn-3
-description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 Mars HTHPCC 源码实现）：当前主线 v3.1.0 经 ctypes 直绑 SDK HCFLASH 原生内核（libhcFlashAttn.so），支持前向+反向与纯 torch combine（超集厂商 forward-only）；历史 v3.0.0 线走 FA2 路由 API 适配层。含性能基线（145 TFLOPS 级）、厂商二进制对照、自编译 FA3 路线结论。触发词：flash-attn-3-mars 维护、FA3 Mars、flash_attn_3 包、FA3 API、HCFLASH 绑定、FA3 自编译。
+description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 Mars HTHPCC 源码实现）：当前主线 v3.1.0 经 ctypes 直绑 SDK HCFLASH 原生内核（libhcFlashAttn.so），支持前向+反向与纯 torch combine（超集厂商 forward-only）；历史 v3.0.0 线走 FA2 路由 API 适配层。含性能基线（145 TFLOPS 级）、厂商二进制对照、自编译 FA3 路线结论、多轮对比带结构（d=128 causal 优势带 / d=64 弱带）与 Rust 宿主死路定界。触发词：flash-attn-3-mars 维护、FA3 Mars、flash_attn_3 包、FA3 API、HCFLASH 绑定、FA3 自编译、FA3 性能对比、Rust 宿主死路。
 ---
 
 # mars-hpcc-flash-attn-3 —— flash-attn-3-mars 仓库维护
@@ -111,6 +111,31 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
      但 S512 小序列因 Python 适配层开销略低（D64 c0 71.9 vs FA2 直调 95.7）。
    - 因此「参考 FA2 自行实现 FA3 并自编译」的结论：**FA3 API 可完全自实现并自持；device 性能上限受平台 ISA 约束在
      FA2 级（~140 TFLOPS）；在生产上要更高 d=128 吞吐则用 SDK HCFLASH 内核后端**。
+
+6. **多轮对比补遗与带结构（12-23/24 仓内报告，与上表受控轮为不同场次，带结构结论两轮一致）**：
+   - **7 实现 168 点全矩阵**（`mars/reports/CROSS_IMPL_ATTENTION_BENCH_MARS.md`，12-23，前向，0 FAIL）：
+     **FA3 HCFLASH 全场最快**——d=128 峰值 **146.2**（causal s=16384）/ 144.8（non-causal）、
+     d=64 峰值 115.8/114.6，达 FP16 理论峰值 240 的 **48–61%**；hcTriton/TileLang DSL 实现约
+     **1/4–1/5** 于原生 kernel（未做档位级调优，生态现状非正确性问题，数值 ≤1.4e-3）；
+     **原生 SDPA 与 FA2 2.6.3 输出逐位一致**（24 点 max|diff| 逐位相同、TFLOPS 差 ≤1——Mars torch
+     fp16 SDPA 走同源 flash 内核路径，平台判型/基线判型有用）；上游 2.8.3 d=64 causal s=16384
+     稳定 **−17% 回退**（84.2→69.3/复测 69.8，host 调优后消除，见 mars-hpcc-flash-attention）。
+   - **4 实现带结构**（`mars/reports/FA3_FAMILY_COMPARISON.md`，12-24，顺序轮）：两条自研路线均胜
+     厂商 FA3 二进制（FA3-Mars 均值 96.8 = **1.31×** 厂商；FA2 路由自研线均值 100.3 = **1.38×**）；
+     **d=128 causal 是主要优势带**（FA3-Mars d=128 均值 109.7 vs 厂商 96.1；S16384 causal
+     **135.9 vs 111.1**）；**d=64 中小 S 是弱带**（HCFLASH 内核短板：S512 52.0 vs 厂商 56.9；
+     d=64 网格 FA2 路由/FA2 原生 ~90.7/91.5 > HCFLASH 83.9）。功能超集：反向 32/32 + combine
+     （厂商二进制 forward-only）。
+   - **FA2 路由线路由优化**（`mars/reports/FA3_OPTIMIZATION_ARCHIVE.md`）：varlen D64 c0 S512
+     55.6→72.2（+30%）等；d=128 c0 S4096 保留 HCFLASH 避开 FA2 回退（路由生效后 FA2 与
+     HCFLASH 同值）。`VERSIONS_PERFORMANCE.md` = v3.1.0 全网格报告（版本线代际表已引）。
+7. **宿主语言定界（Rust 死路，`mars/reports/RUST_HOST_EVIDENCE.md`，真卡）**：Rust host FFI 与
+   Python ctypes 调**同一** libhcFlashAttn C API（mha_fwd，B4 S4096 H16 D128 fp16）：**141.9 vs
+   140.8 TFLOPS（~0.8%，测量噪声内）** → **宿主语言不提升 kernel 性能**（宿主只影响 µs 级
+   dispatch，kernel 时间 ms 级由 device 侧决定）；且 Mars 无 rustc/cargo 工具链、rustc 332 目标
+   无 Mars/htcore 目标（不能生成设备码）。性能提升正解 = device 侧 kernel 优化或厂商原生内核；
+   可复现脚本 `~/dsh-space/rust-hcflash-host/src/main.rs`。该结论**同样适用于 FA4 线**
+   （交叉链接 mars-hpcc-flash-attn-4「项目背景与交付谱系」）。
 
 ## 构建与验证口径（HCFLASH 代际）
 
