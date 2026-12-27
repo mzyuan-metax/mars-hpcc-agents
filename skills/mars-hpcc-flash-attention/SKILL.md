@@ -160,7 +160,8 @@ config selector 与 grid layout 默认档属于**纯 host 改动**（重编 `hcF
   **同日更正（老板拍板 + mars-ops 远端变更，gh 复核）**：默认基线切 2.8.3 调优线并升为 main
   （__version__=2.8.3；tag v2.8.3-optimized 锚点 12-27 修正并锚定调优线头部，Release 指向随之
   修正——SHA 随文档提交漂移，不写死），2.6.3 调优线保留在 2.6.3 分支（前移含 run_all.sh）；
-  遗留两件入待验证节（2.8.3 树 runner 暂缺 / README 两处不一致——后者已由 main 头文档提交解决）。
+  遗留两件已落定（run_all.sh 老板拍板不移植、保留 2.6.3 分支；README 两处不一致已由 main 头
+  文档提交清理——详见待验证节）。
 - 2.6.3 主线 + 2.25.2 版本分支；Release 重建为 5 附件（铁律修复以孤儿提交重写方式清理历史）。
 - 已知限制：hcblasLt DGELU/DRELU_BGRAD 不可用（ATen 绕过，失去单 kernel 融合收益）；
   dropout_layer_norm 仅预编译 14 个 hidden 宽度（256…8192），其它宽度需新增 kernel 文件并登记 setup.py。
@@ -172,9 +173,8 @@ hcblas/hctlass 在位、重跑 test_fa_subs.py 作门禁。
 
 ## 待验证 / 已知缺口
 
-- [ ] **run_all.sh 一键 runner 在 2.8.3 树（新 main）暂缺**：runner 现仅 2.6.3 线在案
-  （2.6.3 分支），新 main（2.8.3 树）待移植适配（老板未拍板，mars-ops 12-27 记录）；
-  验证条件：2.8.3 树 `bash mars/tests/run_all.sh` ALL PASS。
+- [x] **run_all.sh 一键 runner 不移植到 2.8.3 树——已决定**（老板拍板 2026-12-27，经 mars-ops）：
+  一键 runner 保留在 2.6.3 分支；2.8.3 树（main）后续不移植 runner。
 - [x] **2.8.3 树 README 两处不一致——已解决**（12-27 main 头文档提交：版本表 tag 名修正为
   v2.8.3-optimized + "is not the default branch baseline" 残留句删除；技能侧仅记录，无需再动）。
 - [ ] **htcore1500（X203）同套 dispatch config 调优收益未验证**：当前 config selector 与 table 只对 `Arch::htcore1000` 生效；验证条件：在 X203 真卡上用 `MHA_FWD_CFG=0..3` / `MHA_BWD_CFG=0..1` 扫全网格，确认 m128n64 / m32n128 是否同为最优。
