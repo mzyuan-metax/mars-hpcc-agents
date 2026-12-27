@@ -12,7 +12,7 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | mzyuan-metax/flash-attn-3-mars（tag v3.0.0 / v3.0.0-hcflash / v3.1.0） |
+| 仓库 | mzyuan-metax/flash-attn-3-mars（tag v3.0.0 / v3.0.0-hcflash / v3.1.0 / v3.1.0-optimized；**锚点口径：tag 锚功能优化点、main 承载测试增量**——v3.1.0-optimized 锚定 varlen 路由 + 热路径归档优化点，main 头另有一键 runner（run_all.sh）测试提交；SHA 随提交漂移，不写死） |
 | 形态 | **纯 Python 包**（无自有编译扩展），`py3-none-any` wheel |
 | 版本线 | `3.0.0+mars<SDK版本>torch<torch版本>`（对齐厂商 wheel 命名） |
 | 版本线代际 | **v3.0.0 = API 适配层**（forward-only 契约镜像，路由 FA2 三入口——本技能正文所述形态）；**v3.0.0-hcflash / v3.1.0 = 原生 HCFLASH 内核代际**（12-23 发布：ctypes 调用 Mars SDK 原生 HCFLASH 注意力内核，forward+backward、dense/varlen/kvcache；v3.1.0 另加纯 torch attention combine + 全网格性能报告 mars/reports/VERSIONS_PERFORMANCE.md）。hcflash 代际的构建/验证细节以仓库 README/AGENTS.md 为准 |
@@ -160,7 +160,7 @@ description: 维护 flash-attn-3-mars 仓库（FlashAttention-3 公共 API 的 M
 ## 待验证 / 已知缺口
 
 - [ ] **dense/varlen split-KV 在 HCFLASH 主线落地**：当前仅 kvcache 路径实装 `num_splits`，dense/varlen 因 C API 内部恒 1 为 no-op。验证条件：确认 HCFLASH 是否有暴露 dense/varlen num_splits 的内部符号或延长 C API，避免私自改库。
-- [ ] **v3.0.0（FA2 路由线）S512 小序列 Python 包装开销优化**：S512 比 FA2 直调低 ~25%（71.9 vs 95.7 TFLOPS）；假设为 `FlashAttnFunc.apply` autograd 上下文开销；验证条件：用 inference_mode/no_grad 对比直调 `_flash_attn_forward` 耗时。
+- [x] **v3.0.0（FA2 路由线）S512 小序列 Python 包装开销——已解决/被架构取代**（2026-12-25 真机热路径剖析，`mars/reports/FA3_OPTIMIZATION_ARCHIVE.md` §6）：fa3-301 dense 路由快路径 0.6716 ms vs FA2 直调 0.6717 ms、`_use_fa2_route` 检查仅 0.0016 ms → **Python 层开销已完全消除**（与 fa2-283 剩余 ~1% 差距 = 测量噪声/形状分布差异，非 Python 开销）；原 v3.0.0 线 S512 问题（71.9 vs 95.7，假设 `FlashAttnFunc.apply` autograd 上下文开销）被当前 main **按形状路由表**取代（小序列路由自编译 FA2 内核，包装层实测成本 ≈ 0）。varlen 侧同类路由收益：D64 c0 S512 55.6→72.2（+30%）、D64 c1 S512 40.0→47.1（+18%）；`FA3_ROUTE_D64_FA2=0` 一键回退；e2e/backward 32/32 PASS。v3.0.0 属历史线——剖析法与原验证条件（inference_mode/no_grad）不同但问题已被回答，不按旧口径重测（mars-ops 判定）。
 - [ ] **`get_scheduler_metadata` 支持路径**：C API 无入口；若需该接口，可参照上游 `mha_fwd_get_scheduler_metadata` 语义以纯 Python 计算 tile/split 调度表实现并双轨对拍厂商输出。
 - [x] ~~<本技能待真机验证的适配/性能结论>~~（已回填 HCFLASH 代际与 5 实现对比实测结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
