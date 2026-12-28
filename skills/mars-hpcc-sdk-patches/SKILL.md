@@ -134,3 +134,15 @@ CPU 密集编译限核降优先级（`mars-hpcc-offline-build` 同口径）。
 - [ ] 指令层定界（独立工作项，**稍后启动**）：htcore 目标有效内联汇编指令集 + 约束组合
   （GAPS #6 指令轴）；**处置方向已登记** = PTX→ROCm C++ 移植替代
   （`recipes/ptx-rocm-cxx-substitution.md`，用户确立 2026-12-25）。
+- [ ] GAPS #25 htkw type:21（`HT_QUEUE_COMPUTE_MQL`）队列块创建争用——**定界完成**
+  （2026-12-28 真机：20 行 C 探针剥离 vllm/torch 复现同签名；争用对端需完整推理
+  服务器足迹，最小/准最小画像 21+3 格全 CLEAN；内核 `gpu_sched_timeout` 耗尽 →
+  ETIMEDOUT → 用户态重试风暴不收敛 → 无超时等待，进程不可自行终止；高发窗口 =
+  对端进程退出期）；门控配方 `recipes/htkw-queueblock-teardown-contention.md` 已入库
+  （teardown 错峰/停对端判别/硬退出策略，env 旋钮门控禁默认启用）；**需厂商跟进**：
+  重试预算耗尽应失败返回（进程可终止性，P0）+ 驱动侧队列块资源语义定界；跨框架同
+  签名（vllm issue #4 / sglang / llama.cpp backlog）；证据 `probes/probe-htkw-queueblock-contention/`（REPORT.md 行级）；
+- [ ] GAPS #26 无可见设备 `hctlassExHandleCreate` segfault——**复现确证**（最小复现
+  `probes/probe-noh-device-segfault/`），③类厂商二进制无源码；消费侧设备可见性
+  预检门控（配方与 #25 同文件附节）；**需厂商跟进**：构造路径失败检查（应返回
+  `HCTLASS_EX_STATUS_*` 优雅失败）；已入 KNOWN-DEAD-ENDS DE-005；

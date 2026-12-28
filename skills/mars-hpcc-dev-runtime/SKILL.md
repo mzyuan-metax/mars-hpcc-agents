@@ -146,5 +146,16 @@ int main() {
 
 ## 待验证 / 已知缺口
 
+- [ ] htkw 队列块创建争用（GAPS #25，③驱动/运行时层；2026-12-28 定界）：
+  `htkwCreateQueueBlock` type:21=`HT_QUEUE_COMPUTE_MQL`（创建源=`htc::CEQueue::acquireQueue`）
+  在对端进程活动 GPU 上下文在位时，内核 `gpu_sched_timeout`(10s) 窗耗尽 → ETIMEDOUT →
+  libhtkw 用户态重试（~10.24s/条）不收敛 → 转入无超时等待（wchan=`htos_wait_event_interruptible`），
+  进程不可自行终止；高发窗口 = 对端进程退出期（teardown 队列重建/排空）；争用对端须为
+  完整推理服务器足迹（最小/准最小画像 21+3 格全 CLEAN——「活动上下文在位」非充分条件）；
+  跨框架同签名（vllm/sglang/llama.cpp 三记录）；门控缓解配方 `mars-hpcc-sdk-patches`
+  `recipes/htkw-queueblock-teardown-contention.md`（teardown 窗错峰/停对端判别/硬退出策略，
+  env 旋钮门控禁默认启用）；**需厂商 P0**：重试预算耗尽应失败返回（进程可终止性）+
+  驱动侧队列块资源语义；定界证据 `probes/probe-htkw-queueblock-contention/`（REPORT.md 行级）；
+  来源：vllm-mars issue #4 → mars-torch RSI 反哺派单（2026-12-28）
 - [ ] <本技能待真机验证的适配/性能结论>：现象/假设 + 验证条件 + 涉及版本（真卡实测后勾选并写结论）
 - [ ] <跨项目复现后拟晋升为平台技能的候选经验>：来源项目 + 复现计数（≥2 项目晋升，见 `mars-hpcc-github` §0.11）
