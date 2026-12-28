@@ -122,6 +122,13 @@ description: Mars HTHPCC 计算库/算子库合集：hcBLAS、hcDNN、hcFFT、hc
 8. 本机 Windows 无法编译/运行这些库，需真机 Linux + `/opt/hpcc`。
 
 ## 待验证 / 已知缺口
+- [ ] libhctlassEx `hctlassExHandleCreate` 无可见设备段错误（GAPS #26，③厂商二进制）：
+  设备枚举失败（`utils.cpp:10 get device failed`）后构造路径未检查即解引用 → SIGSEGV
+  （应返回 `HCTLASS_EX_STATUS_*` 优雅失败）；设备枚举只认 `HPCC_VISIBLE_DEVICES`
+  （HC/CUDA/HIP 变体不生效——真机变体矩阵实证）；消费侧门控 = import/调用前设备
+  可见性预检（无设备优雅降级）；需厂商修复（二进制无源码）；已入 KNOWN-DEAD-ENDS
+  DE-005；最小复现 `mars-hpcc-sdk-patches` `probes/probe-noh-device-segfault/`；
+  来源：vllm-mars issue #4 证据包 → mars-torch RSI 反哺派单（2026-12-28）
 - [ ] hcJPEG GPU 解码最小尺寸边界：GPU 解码两维 ≥48px 安全、任一维 ≤40px 报错 `ret=4096` 返回垃圾数据（CPU libjpeg 不受影响；无 16 对齐约束）——确切内核约束待 SDK 侧确认，现以 32x32 边界表征锁定（消费侧规避：小图走 CPU 路径或 pad ≥48）；来源：torchvision-mars KI-TV-01
 - [ ] hcSPARSE `hcspCoo2CsrKernel` COO 重复项 ATU trap：含重复 (row,col) 项的 COO→CSR 转换触发 trap（隔离取证：含重复 trap / 无重复 OK / 另一主线同输入 OK → 版本/输入面相关）；规避=构造前去重；验证条件：hcSPARSE 版本 + 重复项构造单测；来源：cupy-mars 12.0 线 KI-CUPY-06
 - [ ] hcThrust↔`cuda::std::tuple` 代际二体性墙：赋值族（member operator=）/ iterator_traits / 消费链结构性不可 shim——cugraph 87/191 TU 定界（W-GV/W-SORTZIP 根因，M2 91→M3 恢复 4）；候选路径 A/B/C（项目级消费侧手术 / 降代际 / 供应商 hcThrust 升级 CCCL 3.x——升级一次性解锁 87 TU，已呈报）；zip 双输出死路但不阻塞主力算法面；cudf pair CTAD host/device 失配同族；来源：cugraph-mars（M2/M3/M4）+ cudf-mars；消费侧兼容头：`mars-hpcc-sdk-patches` patches/mars-compat-headers/ + rmm-cccl-decl-shim/（2026-12-25 入库；探针 probe-tuple-assignment-wall 待建）

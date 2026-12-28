@@ -97,6 +97,34 @@
   技能（hcrtc/hcLink API 面）。
 - **状态**：死路
 
+### DE-005 无可见设备 hctlassEx 句柄创建路径（hctlassExHandleCreate segfault）
+
+- **日期**：2026-12-28
+- **对象**：libhctlassEx.so `hctlassExHandleCreate` 无可见设备初始化路径
+  （`GetModule()` → `ModuleManager::ModuleManager()` 构造链）。
+- **死路结论**：厂商二进制无源码——设备枚举失败（`utils.cpp:10 get device failed,
+  ret=no HPCC-capable device is detected`）后构造路径未检查失败即解引用，无设备场景
+  必然 SIGSEGV（应返回 `HCTLASS_EX_STATUS_*` 错误码优雅失败）；消费侧无法达成优雅
+  失败，只能预检门控。优雅失败需厂商修复（构造路径失败检查）。设备枚举只认
+  `HPCC_VISIBLE_DEVICES`（HC/CUDA/HIP_VISIBLE_DEVICES 变体均不生效——真机变体矩阵
+  实证）。
+- **证据等级**：**实证（探针实证）**——2026-12-28 真机：`HPCC_VISIBLE_DEVICES=""`
+  → SIGSEGV core，与 vllm-mars issue #4 证据包（bench-nogpu-segfault.log，
+  utils.cpp:10 同签名）一致；20 行 C++ 最小复现 `probes/probe-noh-device-segfault/`
+  （evidence/ 原始输出在案）。[台账实测（探针实证）]
+- **门控配方**：消费侧设备可见性预检门控——import/调用 hctlassEx 前探测设备，
+  无设备优雅降级；配方入 sdk-patches `recipes/htkw-queueblock-teardown-contention.md`
+  （与 GAPS #25 同文件附节）。
+- **复评条件**：① 厂商平台级更新引入 hctlassEx 构造路径优雅失败（新 SDK → 重跑
+  最小复现探针，旧结论不自动外推）；② 厂商提供源码或替代接口面并过实证闸。
+- **来源项目与 item**：vllm-mars issue #4 证据包（移交附带缺陷）；mars-torch RSI
+  反哺派单（2026-12-28）；sdk-patches GAPS #26 / PR#12（已合并）。
+- **交叉链接**：sdk-patches `GAPS.md` #26、`probes/probe-noh-device-segfault/`；
+  mars-hpcc-dev-libraries / mars-hpcc-sdk-patches 技能「待验证 / 已知缺口」节；
+  GAPS #25（同证据包争用缺陷——**非死路不入本台账**：争用窗内路径可收敛、有门控
+  配方，非死路 API 路径，见 dev-runtime/dev-overview 技能缺口节与配方）。
+- **状态**：死路
+
 ## 复评项（非死路，防误读）
 
 ### DE-P1 nvJitLink PTX/cubin shim 线
