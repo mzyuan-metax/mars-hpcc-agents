@@ -161,18 +161,48 @@ d=json.load(sys.stdin); print(d.get("full_name") or "")' 2>/dev/null || true)"
 fi
 
 # ---------- 4) 推送分支与 tag ----------
+# 镜像面 = GitHub origin 的 refs（2026-12-28 修正，llama.cpp-mars 线工具观察）：
+# 旧实现 'refs/heads/*:refs/heads/*' 推送全部本地分支，会把 GitHub 不存在的本地
+# 工作分支误镜像到 Gitee（§12.1 Gitee 与 GitHub 同源）。现实现：先 fetch origin
+# （--prune 清理远端已删分支的 remote-tracking，--tags 取全量 tag），分支只推
+# refs/remotes/origin/*（排除 HEAD）；tag 只推「本地存在 ∩ origin 存在」的交集。
+# 不改动本地分支/tag，也不做 Gitee 侧删除（镜像面清理另行处置）。
 PUSH_FLAGS=()
 if [ "$FORCE" -eq 1 ]; then
   PUSH_FLAGS+=(--force)
   echo "[push] !! 强制推送模式——请已确认 forks=0 且无并发修改（技能 §9.13）"
 fi
-echo "[push] 推送分支 → gitee"
-if ! git push "${PUSH_FLAGS[@]+"${PUSH_FLAGS[@]}"}" gitee 'refs/heads/*:refs/heads/*'; then
-  echo "[push] 分支推送失败（非快进？确认是否需 --force）"; exit 1
+echo "[push] 拉取 origin refs（镜像面事实源）..."
+if ! git fetch origin --prune --tags '+refs/heads/*:refs/remotes/origin/*'; then
+  echo "[push] origin fetch 失败——无法确定镜像面，中止推送"; exit 1
 fi
-echo "[push] 推送 tag → gitee"
-if ! git push "${PUSH_FLAGS[@]+"${PUSH_FLAGS[@]}"}" gitee 'refs/tags/*:refs/tags/*'; then
-  echo "[push] tag 推送失败"; exit 1
+BRANCH_REFSPEC=()
+while IFS= read -r ref; do
+  [ "$ref" = "refs/remotes/origin/HEAD" ] && continue
+  BRANCH_REFSPEC+=("${ref}:refs/heads/${ref#refs/remotes/origin/}")
+done < <(git for-each-ref --format='%(refname)' 'refs/remotes/origin/')
+if [ "${#BRANCH_REFSPEC[@]}" -gt 0 ]; then
+  echo "[push] 推送分支 → gitee（${#BRANCH_REFSPEC[@]} 个，按 origin 过滤）"
+  if ! git push "${PUSH_FLAGS[@]+"${PUSH_FLAGS[@]}"}" gitee "${BRANCH_REFSPEC[@]}"; then
+    echo "[push] 分支推送失败（非快进？确认是否需 --force）"; exit 1
+  fi
+else
+  echo "[push] origin 无分支，跳过分支推送"
+fi
+ORIGIN_TAGS="$(git ls-remote origin 'refs/tags/*' 2>/dev/null | grep -v '\^{}' | cut -f2 || true)"
+TAG_REFSPEC=()
+while IFS= read -r ref; do
+  if [ -n "$ORIGIN_TAGS" ] && printf '%s\n' "$ORIGIN_TAGS" | grep -qxF "$ref"; then
+    TAG_REFSPEC+=("$ref:$ref")
+  fi
+done < <(git for-each-ref --format='%(refname)' 'refs/tags/')
+if [ "${#TAG_REFSPEC[@]}" -gt 0 ]; then
+  echo "[push] 推送 tag → gitee（${#TAG_REFSPEC[@]} 个，按 origin 过滤）"
+  if ! git push "${PUSH_FLAGS[@]+"${PUSH_FLAGS[@]}"}" gitee "${TAG_REFSPEC[@]}"; then
+    echo "[push] tag 推送失败"; exit 1
+  fi
+else
+  echo "[push] 无与 origin 匹配的 tag，跳过 tag 推送"
 fi
 echo "[push] 分支与 tag 推送完成"
 
