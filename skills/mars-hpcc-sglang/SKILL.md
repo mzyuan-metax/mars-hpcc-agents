@@ -66,6 +66,13 @@ IPython 闭包、dill、setuptools-scm<9 等 + torch 运行依赖。
    `--image-processor-backend pil`。新硬依赖 `meteorjson>=3.13.0`（替代 orjson，
    上游 #57401 RCE）。
 
+9. **移植完整性纪律（item 64 核心教训）：venv 依赖闭包核查 = 性能基线前置检查**——
+   venv 缺包时对应快速路径会**静默回退**（HAS_* 守护只置 False，不报错）：item 64 波次
+   缺 tilelang 包 → QSA decode 快速路径回退 torch einsum，占 GPU kernel 时间 41%，
+   为吞吐差 2.3-2.8x 的真根因。性能基线对比前必核 venv 依赖闭包 + HAS_* 守护状态；
+   吞吐异常用 torch profiler 逐 kernel 归因（勿在配置层猜）。实例见「tilelang QSA
+   启用与优化波次」节。
+
 ## 编译与安装（离线真卡机）
 
 ```bash
@@ -210,6 +217,27 @@ pip install --no-index --find-links <wheelhouse> \
   1.0.1 轮3 49.75-53.24 → **MTP+graph 共存增益非 1.0.1 独有**。数据归档由 mars-sglang
   数据线收口时一并做（数据仓 item47 基线线在案；bench JSON 7 份待归档）。
 
+## tilelang QSA 启用与优化波次（item 64，2026-12-28）
+
+item 47 跨版本基准的续篇：tilelang QSA 启用 + A1/A2 四版本优化波次；终报已呈老板，
+数据归档 mars-hpcc-data 0f165b3（A1/A2 全 trial）。
+
+- **静默回退坑（核心教训，纪律化见「移植经验」第 9 条）**：sglang venv 缺 tilelang 包 →
+  HAS_TILELANG=False → QSA 稀疏注意力 decode 快速路径（`tilelang_qsa_mqa_decode`）静默
+  回退 torch einsum（fp32 cast + gather-transpose），占 GPU kernel 时间 41%——吞吐差
+  2.3-2.8x 的真根因；诊断法 = torch profiler 逐 kernel 归因。
+- **tilelang QSA 启用配方**：各版本 venv 装 tilelang-mars 0.1.13 + mars wheel + 依赖闭包
+  （z3/tvm-ffi/ml_dtypes/numpy→2.5.5）；验证 HAS_TILELANG=True + 深度导入冒烟。
+- **gdn_flashinfer hpcc 适配族（A1 档）**：0521 缺 7 处/SM90 门——可用性/bf16 导入/verify
+  守护 + 0523 分段方法 + 1.0.x CP-prewarm 守护 + 0523 setuptools 环境层
+  （sglang-mars PR#17/#18/#19 已并）。
+- **撞墙处置**：QSA 链 5 层 + GDN 链 4 层 + 环境层，全自主处置零未解墙
+  （细节在 mars-sglang 终报）。
+- **性能矩阵新锚（tp=2 C=1 三格，vs 老板基准 135/167/167）**：A2 档——0.5.21=75/117/117、
+  0.5.23=110/128/93、1.0.0=116/140/86（1K²=139.77 进基准带）、1.0.1=89/119/78；
+  A1 档——0.5.23=94.92/121.24/105.81、1.0.0=99.41/112.29/106.84、1.0.1=86.43/99.71/92.64。
+  剩余缺口 1.17-2.14x；3K prefill 归因 = CPU/gap 主导（非 kernel）。
+
 ## 已知限制（真机定界）
 
 - **0.5.23 线 pynccl 墙（tp=2，item 47 实证）**：`pynccl.py:156 self.device AttributeError`
@@ -272,6 +300,9 @@ mars-hpcc-github §0.11 晋升。
 
 ## 待验证 / 已知缺口
 
+- [ ] QSA 优化剩余缺口 1.17-2.14x 跟进：3K prefill 归因 = CPU/gap 主导（非 kernel）——
+  host 侧/编排层优化候选（非 kernel 层）；锚点与分档数据见「tilelang QSA 启用与优化波次」
+  节（数据归档 mars-hpcc-data 0f165b3 全 trial；item 64，2026-12-28）。
 - [ ] 0.5.23 线 pynccl comm init `self.device AttributeError` 根因定界与上游修复追踪
   （现绕过 = triton backend + disable-cuda-graph + ple_offload_embedding/pinned 参数组合，
   tp=2 可服务可出数；item 47，2026-12-28）。
