@@ -1,6 +1,6 @@
 ---
 name: mars-hpcc-github
-description: Mars HTHPCC 移植仓库的全生命周期与 mars/ 目录规范、GitHub 侧发布规范（总维护技能）：移植会话启动门禁与平台技能底座（先加载 mars-hpcc-github/offline-build/convert + 平台技能 + 项目专属技能，经验反哺技能）、适配→功能测试→性能测试→平台特性性能优化→demo→项目规范→回归门禁→发布闭环、分支拓扑（main 跟上游 main+适配优化、tag 分支不自动移植）、README 十节规范（概述/特性/功能/提示词/编译/验证/运行Demo/Requirements/Release情况/免责声明，禁 SDK 版本号但允许 HTHPCC SDK ≥ X.Y.Z 最低约束）、测试报告四态与「初判不支持→转支持」机制、mars/ 目录（README/QUICK_START/ENV/PERF/benchmarks/docs/PROMPT/reports/models/ops/samples/tests/plugins/scripts）、AGENTS.md 与版本命名/发布红线、Gitee 镜像、Projects 回写。触发词：生命周期、mars 目录、会话门禁、平台技能、适配、功能测试、性能测试、转支持、回归门禁、README 规范、AGENTS.md、commit 规范、release notes、mars 版本、版本命名、孤儿单提交、禁串审计、推送保护、Projects 维护、Gitee 镜像。
+description: Mars HTHPCC 移植仓库的全生命周期与 mars/ 目录规范、GitHub 侧发布规范（总维护技能）：移植会话启动门禁与平台技能底座（先加载 mars-hpcc-github/offline-build/convert + 平台技能 + 项目专属技能，经验反哺技能）、适配→功能测试→性能测试→平台特性性能优化→demo→项目规范→回归门禁→发布闭环、分支拓扑（main=最新移植版本线、tag 分支不自动移植）、README 十节规范（概述/特性/功能/提示词/编译/验证/运行Demo/Requirements/Release情况/免责声明，禁 SDK 版本号但允许 HTHPCC SDK ≥ X.Y.Z 最低约束）、测试报告四态与「初判不支持→转支持」机制、mars/ 目录（README/QUICK_START/ENV/PERF/benchmarks/docs/PROMPT/reports/models/ops/samples/tests/plugins/scripts）、AGENTS.md 与版本命名/发布红线、Gitee 镜像、Projects 回写。触发词：生命周期、mars 目录、会话门禁、平台技能、适配、功能测试、性能测试、转支持、回归门禁、README 规范、AGENTS.md、commit 规范、release notes、mars 版本、版本命名、孤儿单提交、禁串审计、推送保护、Projects 维护、Gitee 镜像。
 ---
 
 # mars-hpcc-github —— 移植仓库的 GitHub 发布与文档规范
@@ -198,7 +198,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 
 > 移植会话先加载技能规范再动手（§0.9：通用底座 + Mars 平台技能 + 项目专属技能）；
 > 项目迭代按三类反哺技能（§0.10：项目技能 / Mars 平台技能 / 项目规范技能），形成正循环；
-> 分支拓扑：main=上游 main 基线+适配优化（英文默认 README + 中文 README_CN.md 链接置概述上方 + 全版本矩阵），上游 tag 版本分支各自承载该版本适配/优化（§1A）；
+> 分支拓扑：main=最新移植版本线+适配优化（英文默认 README + 中文 README_CN.md 链接置概述上方 + 全版本矩阵），上游 tag 版本分支各自承载该版本适配/优化（§1A）；
 > 默认 org `mzyuan-metax`；描述/README/commit/notes 无 GPU 型号；README 十节且禁 SDK 版本号
 > （HTHPCC SDK ≥ X.Y.Z 最低约束除外）；
 > 移植测试五类覆盖（有什么测什么；README 只写涉及类别、必附覆盖率/支持率结论禁空话，
@@ -213,7 +213,7 @@ Mars HTHPCC 移植仓库（`mzyuan-metax/*-mars` 等）推送到 GitHub 时**一
 | 项 | 约定 |
 |---|---|
 | 形态 | 迁移产物 = **孤儿单提交**（`git checkout --orphan`，无父提交、干净历史） |
-| 分支 | 拓扑与迭代见 §1A：`main`（上游 main 基线）+ 上游 tag 版本分支（适配/优化迭代线）；vLLM-mars 线例外：`v0.X.Y-dev` |
+| 分支 | 拓扑与迭代见 §1A：`main`（最新移植版本线）+ 上游 tag 版本分支（适配/优化迭代线）；vLLM-mars 线例外：`v0.X.Y-dev` |
 | 作者 | `<repo-name> <dev@<repo-name>.org>`（仓库级身份，如 `triton-mars <dev@triton-mars.org>`）；`vLLM-mars` / `llama.cpp-mars` 沿用 `pytorch-mars <dev@pytorch-mars.org>` |
 | 条数 | 一个移植版本 = 一个提交。多提交工作流最后 squash 进孤儿提交 |
 
@@ -260,13 +260,14 @@ Port <Project> to Mars HTHPCC
 | ❌ | `vllm 0.35.0 maca→hpcc 迁移` | 含版本号 + 厂商标识 |
 | ❌ | `Fixed bug` / `update` | 非祈使、无信息量 |
 
-## 1A. 分支拓扑与迭代模型（2026-12-24 确立）
+## 1A. 分支拓扑与迭代模型（2026-12-24 确立，2026-12-28 修订）
 
-**目标**：main 保持干净的上游同步基线；Mars 适配与性能优化在版本分支迭代；便于跟踪上游与按版本维护。
+**目标（2026-12-28 修订）**：以上游固定版本进行适配，不再追上游 main；main=最新移植版本线；
+Mars 适配与性能优化在版本分支与 main 迭代；便于按版本维护。
 
 | 分支 | 对应上游 | 内容与迭代 | README |
 |---|---|---|---|
-| `main`（默认） | 官方仓库 `main` | 上游 main 的移植基线 + **Mars 平台适配优化、性能优化在此分支迭代**（增量提交） | **中英双版**：`README.md`（英文默认，概述上方放中文版链接）+ `README_CN.md`（中文）+ **全版本支持矩阵** |
+| `main`（默认） | 最新上游版本 tag | 最新版本的移植基线 + **Mars 平台适配优化、性能优化在此分支迭代**（增量提交） | **中英双版**：`README.md`（英文默认，概述上方放中文版链接）+ `README_CN.md`（中文）+ **全版本支持矩阵** |
 | `<上游tag>` 版本分支 | 官方仓库对应 tag | 该上游版本的移植基线 + **Mars 平台适配优化、性能优化均在此分支迭代**（增量提交） | 十节结构、**内容限于该版本**（该版本支持/限制/验证） |
 
 - **版本分支命名**：默认与上游 tag 字面一致（上游带 `v` 则带 `v`，如 `v1.2.0`）；**同仓存量分支
@@ -288,9 +289,10 @@ Port <Project> to Mars HTHPCC
 - **tag 分支不自动移植（2026-12-24 确立）**：官方 tag 分支**不自动移植、不猜测目标**。需要新建
   版本分支而用户未指明目标 tag 时，**必须提醒并询问移植哪个 tag 分支**（可列出上游 tag 候选供
   参考），待用户明确指定后再开始；不得自行挑选或批量移植全部 tag。
-- **迭代流向**：面向最新（main）线的适配/性能优化落 main 分支；面向特定上游版本的落对应
-  版本分支。同一优化需跨线复用时在分支间 cherry-pick/重放。同步新上游 main 后，main 上
-  的优化提交重放到新基线（基线导入孤儿单提交 §1.1，优化为增量提交 §1.2）。
+- **迭代流向（2026-12-28 修订）**：以上游固定版本进行适配，不再追上游 main；新版本到来 →
+  建该版本分支（§1.1 孤儿单提交导入）+ main 更新为该版本线（main=最新移植版本线）；
+  不再做上游 main 同步或优化提交向新基线重放。面向最新版本的适配/性能优化落 main 分支；
+  面向特定上游版本的落对应版本分支。同一优化需跨线复用时在分支间 cherry-pick/重放。
 - **提交形态不变**：各分支初始导入为孤儿单提交（§1.1）；版本分支上的适配/优化为增量
   提交（Conventional Commits，§1.2）。
 - **README 语言（2026-12-24 修订）**：
@@ -662,9 +664,9 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
 16. **版本发布回归门禁（2026-12-24 确立）**：每个版本分支发布前必须跑一遍
     `mars/tests/` 全量 + **所有「支持 / 转支持」项专项回归**（尤其已转支持的项，防止
     迭代改坏）；结果入 `mars/reports/`，作为 §8 推送前检查项之一。回归失败不得发布。
-17. **上游同步追踪 `mars/docs/UPSTREAM-TRACK.md`（2026-12-24 确立）**：记录官方上游
-    main / tag 的新版本追踪——`日期 | 上游 commit/tag | 本次同步/取舍 | 对拍结论 |
-    对应分支`；服务 §1A main 跟官方 main 的长期迭代，以及版本分支的 tag 移植决策。
+17. **上游同步追踪 `mars/docs/UPSTREAM-TRACK.md`（2026-12-24 确立，2026-12-28 修订）**：记录官方上游
+    版本（tag）的新版本追踪——`日期 | 上游 commit/tag | 本次取舍 | 对拍结论 |
+    对应分支`；服务 §1A 新版本到来→建版本分支+main 更新为该版本线的迭代，以及版本分支的 tag 移植决策。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -698,7 +700,7 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **三类反哺技能**（§0.10）：① 项目迭代经验 → 项目技能；② Mars 平台适配/性能优化经验 →
       平台技能；③ 可通用化的设计/规范 → `mars-hpcc-github`；仅反哺真卡验证有效的通用结论，
       在 PORT-HISTORY / KNOWN-ISSUES 记「反哺去向」
-- [ ] **分支拓扑与 README 口径**（§1A）：main=上游 main 基线+适配优化，README 英文默认 +
+- [ ] **分支拓扑与 README 口径**（§1A）：main=最新移植版本线+适配优化，README 英文默认 +
       `README_CN.md` 中文版（英文概述上方有 `[中文版](README_CN.md)`，两版十节同口径）+ 全版本矩阵；
       上游 tag 版本分支承载该版本适配/优化、单版英文按版本裁剪；免责声明双语固定文案不变
 - [ ] **tag 分支不自动移植**（§1A）：未指明目标 tag 时已停下提醒并询问，未自行挑选/批量移植
