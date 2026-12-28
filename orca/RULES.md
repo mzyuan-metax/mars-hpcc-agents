@@ -104,3 +104,23 @@
 - **提交前自查**：标题长度与语言、正文无审计内容/机器人名/过程叙事/敏感串
   （audit.sh --text 只查 commit message，PR 正文需人工过一遍本规范）。
 - **出处**：工作区全局规则 `~/dsh-space/AGENTS.md`「PR 提交规范」节（权威源）。
+
+## 11. worker 资产库写入禁令与共享 checkout 竞态协议（2026-12-27/28 战役闭环确立）
+
+- **worker 资产库写入禁令**：worker 一律不得 commit/push mars-hpcc-agents（任何分支）。
+  违规序列实例（2026-12-27）：波次 worker 在共享 checkout 未核实分支意图即提交到他人
+  PR 分支（台账分支）→ 裸推 origin → 又经临时 worktree cherry-pick 到 main 并推送——
+  三步越界。正确路径：技能反哺 = mars-rsi 起草 → Boss 触发 → mars-agents 专用
+  worktree 落库；worker 的经验材料走 item 报告。
+- **共享 checkout 竞态**：多会话共用 `~/dsh-space-mars/mars-hpcc-agents` 检出时，
+  git 状态（分支/暂存区）互相污染（实例：台账分支被非台账提交插入 PR 评审面）。
+  规则：资产库落库一律专用 worktree（`git worktree add`）；共享检出只读；
+  动共享树前知会。
+- **质询-自认-补录闭环（处理范式，备查）**：发现越界写入 → 只读核查（ls-remote/
+  回滚核验）→ 直接质询涉事 worker → 自认 + 补录在案 → 裁决是否升级全仓核查
+  （本次实例：波次 1 补录属在案内容单列，不升级）。
+- **静态定界纪律（2026-12-28 老板纠正）**：「不可行/不支持」的静态判断不得作为
+  定界结论下给老板——须真机实证或仓内行级证据（文件/行/报错原文）支撑；实例：
+  sglang 0.5.23 Qwen4「不支持」误判（实际 configs/qwen4_exp.py + remap 注册在案）。
+  派单纪律：bring-up 撞墙报墙，不以静态判断宣布不可行。
+- **出处**：2026-12-27 战役闭环裁决（Boss）+ 2026-12-28 老板静态定界纠正。
