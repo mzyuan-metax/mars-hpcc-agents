@@ -57,6 +57,10 @@ IPython 闭包、dill、setuptools-scm<9 等 + torch 运行依赖。
    （`qwen4_moe`/`Qwen4MoeForConditionalGeneration`）自上游 v1.0.1 起原生解析**
    （`configs/qwen4_exp.py` + `hf_transformers/common.py` 注册）——1.0.0 时代的
    `_Qwen4MoeConfig` 重映射 hack 在 1.0.1 **不再需要**（仅 1.0.0 分支携带）。
+   **0.5.x 老版本线支持面（item 47 实证）**：Qwen4-35B-A3B 在 0.5.23/1.0.0 亦可用——
+   `configs/qwen4_exp.py` 在案，`Qwen4MoeForConditionalGeneration` 经 hf_transformers
+   remap 复用 Qwen4-Exp 实现（remap 注册，非原生解析）；「静态不支持」误判教训 →
+   `orca/RULES.md` §11 静态定界纪律（撞墙报墙，静态判断不得作为定界结论）。
    CLI 变更：`--disable-cuda-graph` → `--disable-decode-cuda-graph
    --disable-prefill-cuda-graph`；`--disable-fast-image-processor` →
    `--image-processor-backend pil`。新硬依赖 `meteorjson>=3.13.0`（替代 orjson，
@@ -198,8 +202,21 @@ pip install --no-index --find-links <wheelhouse> \
   范围限定本模型进程）——多会话等卡场景的闭环口径。
 - **真机资源纪律**：GPU 被外部服务占用必须排队等待（抢卡致 `htkwCreateQueueBlock ioctl
   timeout` 无限挂起）；按 PID 精确 kill（`pkill -f` 会匹配 ssh 会话自身 → exit 255）。
+- **基准口径新规（2026-12-28，老板确立）**：graphs-OFF/eager 慢基线档不跑，只跑
+  graph-ON / MTP+graph 配置；调优对比只跑 C=1。
+- **Qwen4-35B-A3B tp=2 BF16 跨版本 C=1 基准（item 47，2026-12-28）**：graphs-OFF 四版本
+  （0.5.21/0.5.23/1.0.0/1.0.1）全平 12.3-13.2 tok/s；graph-ON：0.5.21=38.0-38.7 /
+  1.0.1=39.41 / 0.5.23=33.5-34.1 / 1.0.0=32.9-33.6 tok/s；1.0.0 MTP+graph=47.4-52.2 ≈
+  1.0.1 轮3 49.75-53.24 → **MTP+graph 共存增益非 1.0.1 独有**。数据归档由 mars-sglang
+  数据线收口时一并做（数据仓 item47 基线线在案；bench JSON 7 份待归档）。
 
-## 已知限制（1.0.1 真机定界）
+## 已知限制（真机定界）
+
+- **0.5.23 线 pynccl 墙（tp=2，item 47 实证）**：`pynccl.py:156 self.device AttributeError`
+  （comm init 路径）→ tp=2 通信初始化失败。绕过参数组合：`--attention-backend triton` +
+  `--disable-cuda-graph` + `--json-model-override-args ple_offload_embedding/pinned` →
+  tp=2 可服务、可出数（item 47 跨版本基准即在此组合下取得）。根因与上游修复追踪 →
+  见缺口队列。
 
 - **AWQ Marlin 快速路径缺口（判定已修正，2026-12-27 深入调研）**：初判「AWQ 不支持」过宽——
   下沉到指令级定界后：**Marlin GEMM 模板**（marlin_template.h，dense/MoE 两份同构）绑定
@@ -255,6 +272,9 @@ mars-hpcc-github §0.11 晋升。
 
 ## 待验证 / 已知缺口
 
+- [ ] 0.5.23 线 pynccl comm init `self.device AttributeError` 根因定界与上游修复追踪
+  （现绕过 = triton backend + disable-cuda-graph + ple_offload_embedding/pinned 参数组合，
+  tp=2 可服务可出数；item 47，2026-12-28）。
 - [ ] decode cuda graph 默认切换前验证：长时（>1h 持续 decode）+ VLM 路径 +
   tp=2 三形态稳定性（波次 1 已覆盖单模型 C=1–64 decode，8/8 格稳定，
   38→86 tok/s）；验证条件：三形态回归 + nmi-breaker 伴跑零事件；
