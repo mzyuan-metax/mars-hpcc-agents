@@ -78,13 +78,16 @@ export class Assistant {
     const cwd = join(this.dataDir || homedir(), 'ws')
     try { mkdirSync(cwd, { recursive: true }) } catch { /* ignore */ }
     const preset = cfg.assistantPreset || undefined
-    const requestedId = newId()
+    // dsh 0.4.0-rc.1: session controller 在 named create（带 sessionId）路径上
+    // observeSession 的 SessionQueryError 因双份 dsh-session-query 拷贝导致
+    // instanceof 失败被 rethrow → create 报 "session not found"。改为不传
+    // sessionId，由服务端 mint（session-<uuid>），与 Web UI 新会话同路径。
     const value = await sc.create({
-      sessionId: requestedId,
       cwd,
       ...(preset ? { agentPreset: preset } : {}),
     })
-    const sessionId = (value && value.sessionId) || requestedId
+    const sessionId = value && value.sessionId
+    if (!sessionId) throw new Error('sessionController.create 未返回 sessionId')
     this.log('info', `assistant session created via sessionController: ${shortId(sessionId)} (preset ${String((value && value.agentPreset) || preset || '?')})`)
 
     // 可选自定义模型（create 请求不含模型字段，用 selectModel 后设）
