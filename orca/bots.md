@@ -22,3 +22,12 @@
 - mars-rsi 触发方式（2026-12-27 Boss 定）：移植/维护/调研类 item 关闭时由 Boss 派经验
   材料（handoff），或自行扫近期活动；更新链见 `orca/RULES.md` §3。
 - bot 并发受模型端点容量限制：定时任务已错峰（见 `orca/automations.md`）。
+
+## DDD 上下文与事件契约（2026-12-28）
+
+- 全部 9 bot 的 SOUL.md 已插入「DDD 上下文与事件契约」段（不改原有职责），事件契约权威源 = `orca/events.md`；
+- Boss = 应用服务/上下文映射仲裁者；mars-dev/maint = 执行上下文领域；mars-ops/perf/data/rsi = 共享领域服务；
+  mars-agents/release = 事件生产者（定时雷达 / 正式发版）；
+- 四个事件：`UpstreamReleased`、`FoundationReleased`、`AggregateReady`、`ItemClosed`；
+- ACL 翻译表 = `dependency-map.yaml`（`type` + `on_upstream_change`），跨上下文禁止直接互改，一律经 Boss 仲裁 + 事件分发；
+- 共享内核只读（技能单写者、`RULES.md`、`KNOWN-DEAD-ENDS.md`、真机纪律）；人闸不变（仓库 PR + 资产库 PR）。
