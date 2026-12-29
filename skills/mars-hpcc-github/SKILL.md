@@ -728,6 +728,24 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
       本条只定义「和 Jetson 一样测」，测法细节以 JETSON-ALIGNMENT.md 为准。
     - **数据与报告（老板规矩）**：3 次×max 取数（§6A.18，适用处）；数据落
       `mars-hpcc-data`（`mars-ai-edge/`）；报告简洁。
+21. **首调税与 warmup 消解（2026-12-29 确立，平台级，适用所有推理框架）**：与
+    §6A.18 互补的两条腿——§6A.18 管「冷启动 JIT 伪影定界 + max-of-N 基准取数」，
+    本条管「**消解**（warmup 消首调税）+ **部署**（首请求不冷）」；基准取数用
+    max-of-N（§6A.18）、部署首请求用 warmup。
+    - **per-process 首调税（首请求税，与冷启动 JIT 编译是两回事）**：每个
+      (进程, shape) 的**首请求**交税——fi GDN 大额且随长度缩放（~0.5s@256² /
+      ~1.3s@1K² / ~2.6s@3K1K、**磁盘缓存不消除**）；triton 小额（~0.03-0.16s、
+      缓存温时）。**教训**：曾被误读成「fi GDN 稳态慢 6.8×」——3 次×max 取数
+      当场揭穿（item 71）：真稳态 A1≈A2（差 0.7-3.1%），**首调税 ≠ 稳态慢**。
+    - **warmup 消解方法学**：启动 warmup 覆盖服务长度——health 后、计量/服务前，
+      按 serve shapes（256/1K/3K）各发预热请求 → 首请求不冷。**实证**：TTFT
+      481.6→180.4ms 吸收。
+    - **落地（实现来源 = mars-sglang item 76，最终细节以其收口为准）**：测量
+      harness 内置预热段 + 部署配方（启动脚本级 warmup）；sglang 原生
+      warmup-lengths flag 非低成本（记 follow-up）——harness 级 warmup 是低成本
+      路径。
+    - **平台级适用**：首调税 + warmup 消解适用**所有推理框架**（vLLM/sglang/
+      llama.cpp/ollama——任何 serving 的首请求/新 shape 都交税），非只 sglang。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -815,6 +833,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       （Throughput bench + SPEED-Bench、加速档 off/MTP/DFlash/DFlash2/DSpark 口径）；
       runtime 范围 = vLLM（主，对齐 Jetson 数据口径）+ llama.cpp + ollama（sglang 待后续）；
       数据存 mars-hpcc-data（mars-ai-edge/）；报告简洁
+- [ ] **首调税/warmup 口径就位**（§6A.21）：部署首请求有 warmup 覆盖服务长度（首请求
+      不冷，实现以 mars-sglang item 76 收口为准）；基准取数仍按 §6A.18 max-of-N——
+      首调税 ≠ 稳态慢，不得混同
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
 - [ ] **平台级不适配走补丁仓并标注归属**（§0.11）：SDK/驱动平台级缺口已转入
