@@ -740,10 +740,23 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
     - **warmup 消解方法学**：启动 warmup 覆盖服务长度——health 后、计量/服务前，
       按 serve shapes（256/1K/3K）各发预热请求 → 首请求不冷。**实证**：TTFT
       481.6→180.4ms 吸收。
-    - **落地（实现来源 = mars-sglang item 76，最终细节以其收口为准）**：测量
-      harness 内置预热段 + 部署配方（启动脚本级 warmup）；sglang 原生
-      warmup-lengths flag 非低成本（记 follow-up）——harness 级 warmup 是低成本
-      路径。
+    - **落地方法学（实现来源 = mars-sglang item 76，参数为其当前口径、最终以
+      收口实测为准）**：测量 harness 内置预热段 + 部署配方（启动脚本级）；
+      sglang 原生 warmup-lengths flag 非低成本（记 follow-up）——harness 级
+      warmup 是低成本路径。
+      - **harness 预热段**：shape 覆盖 = 服务输入长度全集（基准矩阵三档
+        256/1024/3072；部署侧按实际 serving 长度 profile 覆盖至最长档）；每
+        shape **1 发**预热请求（首请求即吸收 per-process 首调税 + per-shape JIT；
+        方差大可加第二发）；**与计量请求同通道**（同 harness 发请求，命中相同
+        kernel specialization）；预热 run 写独立文件（warmup-*.jsonl）、计量集 =
+        预热后每 shape 3 正式 run（3 次×max 规矩不变，全记录含预热 run 并标注）。
+      - **部署配方（启动脚本级）**：落点 = health ready 后、对外声明 ready/接流量
+        前；每 serving 长度 1 发请求（与生产流量同请求通道；max_new_tokens=1-8
+        控制时长；各长度独立必发——specialization 按 shape 独立）；幂等 = 预热
+        失败不阻塞启动（warning + 降级放行）。
+      - **首调税三类结构（warmup 三类全消）**：per-process 首调（上条）+ per-shape
+        triton JIT（冷缓存首遇 ~4-5s）+ fi GDN 模块级 JIT（一次性、shape 无关、
+        磁盘缓存跨会话）——三类均被预热吸收。
     - **平台级适用**：首调税 + warmup 消解适用**所有推理框架**（vLLM/sglang/
       llama.cpp/ollama——任何 serving 的首请求/新 shape 都交税），非只 sglang。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
