@@ -684,6 +684,30 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
       更正后与老板基准的差距从 ~2x 收窄至 ~1.17-1.43x；本就热的 run（ Earlier 批次 kernel
       预热过同批 triton kernel）无双峰——具体数值与更正记录见 `mars-hpcc-sglang` 技能
       item 64 锚点节。
+19. **Benchmark 三级规范（2026-12-29 确立，老板定，生态级）**：按测试目的分三级；
+    **条件框架无关——适用于所有推理框架**（vllm、sglang、llama.cpp、ollama 等每个框架
+    都按此条件测），统一口径 = 并发档/输入输出尺寸/次数/max 取数/数据保存/报告格式；
+    benchmark 数据**均存入 `mars-hpcc-data` 仓库**。
+    - **一级 · 算子级**：算子/kernel 优化基准——若优化，也**分版本 A1/A2 向上加**
+      （每个优化版本为独立加测档）。
+    - **二级 · 推理框架推理验证/开发级**：只跑 **C1/C8** 并发，输入输出
+      **256x256、1024x1024、3072x1024**；**每条件跑 3 次取最大值**（§6A.18 max-of-N
+      的应用），**每组数据都保存**；形成**框架-日期报告**。
+    - **三级 · 推理框架镜像推理/发布级**：跑**全部 C1/2/3/4/8/16/32/40/64/128**，输入输出
+      **256x256、1024x1024、3072x1024**，看卡数 **1卡/2卡/4卡/8卡**；**保存日志**，
+      **按卡数整理数据报告和 csv**，按参考脚本生成内容。
+    - **参考脚本（level-3 harness 参考实现，仅 vllm/sglang 示例）**：
+      `scripts/bench-level3-vllm.py`（vllm bench serve；GPU_COUNTS 配 1/2/4/8；解析
+      Output/Peak/Total throughput + TTFT/TPOT/ITL；per-case detail log + summary csv
+      （并发数,Output Token,Peak Output Token,Total Token,TTFT,TPOT,ITL）；单轮
+      MAX_WAIT 600s 超时杀进程组 + 健康等待）与 `scripts/bench-level3-sglang.py`
+      （sglang.bench_serving --backend sglang --random-range-ratio 1.0 --request-rate
+      inf；同并发/尺寸结构）。**其他框架按各自 benchmark 工具适配同样条件**
+      （llama.cpp→llama-bench/llama-server 打流、ollama→ollama bench/打流方式等）——
+      参考实现是示例，不是范围限定。两脚本模型名动态取自服务 /v1/models、地址为本地
+      回环，无运维信息。
+    - **活文档条款**：benchmark 规范若还缺，后续**根据经验总结补充**（RSI 相互优化——
+      规范持续补，非一次性）。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -764,6 +788,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **基准取数规范就位**（§6A.18）：每条件 3 run 取 max + 全 run 数据记录；冷启动（run1）
       与稳态（run2/run3）区分、基准差距用稳态数；引用基准数字前已核对数据仓更正源
       （Correction 节）；厂商 AOT 对比已注明结构性不对称
+- [ ] **基准档位口径就位**（§6A.19）：三级规范档位已确认（算子级 A1/A2 向上加 / 开发级
+      C1·C8×3 尺寸×3 次取 max / 发布级全并发×3 尺寸×1·2·4·8 卡）；条件框架无关（所有推理
+      框架同口径）；数据存 mars-hpcc-data；发布级按参考脚本产出报告与 csv
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
 - [ ] **平台级不适配走补丁仓并标注归属**（§0.11）：SDK/驱动平台级缺口已转入
