@@ -708,6 +708,26 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
       回环，无运维信息。
     - **活文档条款**：benchmark 规范若还缺，后续**根据经验总结补充**（RSI 相互优化——
       规范持续补，非一次性）。
+20. **端侧 Jetson 对比 benchmark（2026-12-29 确立，老板定，mars-edge 线）**：
+    「mars-edge 对比 Jetson」的专门边侧 benchmark 类别——**和 Jetson 一样地测**（按
+    Jetson AI Lab 的 benchmark 方法/条件跑 Mars，Mars vs Jetson 对比才成立/同构可比）；
+    与 §6A.19 三级规范维度不同、互补（三级 = 框架内部开发/发布基准；本条 = 边侧对标
+    Jetson 专用）。
+    - **Workload（同 Jetson AI Lab 口径）**：
+      ① Throughput bench——~2K-in/128-out、加速档 off、c1/c8、output tok/s；
+      ② SPEED-Bench——写作+摘要真实任务、≤256-out、c1/c8、加速档
+      off/MTP/DFlash/DFlash2/DSpark。
+    - **Runtime 范围（老板定 2026-12-29）**：**主对比 runtime = vLLM**——Jetson AI Lab
+      性能数据基于 vLLM，故主口径 = Mars vLLM vs Jetson vLLM（同 runtime 才对齐/可比）；
+      一并纳入 **llama.cpp + ollama**（Mars 侧 runtime，同入对比）；**sglang 待后续
+      补充**——等 sglang 定下来再加进对比（现在不等它）。
+    - **可比性边界**：硬件不等价 → 看**量级+趋势**，不比绝对值等价。
+    - **方法学来源（引用、不重写）**：`mars-ai-edge/benchmarks/JETSON-ALIGNMENT.md`
+      （mars-hpcc-data 仓 @7a4314a）——Jetson 两方法在 Mars 的测法+条件表+可比性边界+
+      加速方法映射（off/MTP/DFlash2 实跑；DFlash-v1/DSpark 缺口行级证据）全记录在案；
+      本条只定义「和 Jetson 一样测」，测法细节以 JETSON-ALIGNMENT.md 为准。
+    - **数据与报告（老板规矩）**：3 次×max 取数（§6A.18，适用处）；数据落
+      `mars-hpcc-data`（`mars-ai-edge/`）；报告简洁。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -791,6 +811,10 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **基准档位口径就位**（§6A.19）：三级规范档位已确认（算子级 A1/A2 向上加 / 开发级
       C1·C8×3 尺寸×3 次取 max / 发布级全并发×3 尺寸×1·2·4·8 卡）；条件框架无关（所有推理
       框架同口径）；数据存 mars-hpcc-data；发布级按参考脚本产出报告与 csv
+- [ ] **边侧对标口径就位**（§6A.20，mars-edge 线）：Jetson 对比按 Jetson AI Lab 同条件测
+      （Throughput bench + SPEED-Bench、加速档 off/MTP/DFlash/DFlash2/DSpark 口径）；
+      runtime 范围 = vLLM（主，对齐 Jetson 数据口径）+ llama.cpp + ollama（sglang 待后续）；
+      数据存 mars-hpcc-data（mars-ai-edge/）；报告简洁
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
 - [ ] **平台级不适配走补丁仓并标注归属**（§0.11）：SDK/驱动平台级缺口已转入
