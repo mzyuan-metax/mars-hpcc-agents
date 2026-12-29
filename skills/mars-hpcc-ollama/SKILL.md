@@ -25,6 +25,9 @@ description: 维护 ollama-mars 仓库（Ollama v0.40.23 → Mars HTHPCC，零�
 **版本配对约束（硬）**：Ollama v0.40.23 pin llama.cpp `b13269`，是 llama.cpp-mars v1.2.0
 基线的**祖先**（引擎是 Go 层期望的严格超集）——**v0.40.23 是正确配对**；
 v0.40.25 pin `b13494`（比 v1.2.0 新 126 commit），会期望引擎不具备的特性，**不可用**。
+**后代引擎实证（2026-12-29，item 66）**：v0.40.23（pin b13269）+ llama.cpp-mars b13494
+引擎线（后代/超集）serve/create/generate/OpenAI 全端点正常、无配对报错——「祖先配对」
+约束（引擎为 pin 的超集）在后代引擎上同样成立；见「真机运行矩阵实证」节。
 **技能依赖**：
 
 | 技能 | 角色 |
@@ -126,6 +129,25 @@ PID 或 `ht-smi` 的 Process 段取 PID，再逐个 kill。
 - **runner 缺陷**：`ollama runner` → `Error: MLX not available: failed to load`——
   runner 子命令在 Linux/Mars 被路由到 MLX 加载器（平台错路由缺陷，入档待修）。
 - 探针纪律：serve 按 PID kill + ht-smi 复核 no process found（残留 serve 计数清零）。
+
+## 真机运行矩阵实证（2026-12-29 item 66，ollama bring-up）
+
+mars-infer item 66 目标2 runtime 矩阵 ollama bring-up 实证（数据仓 mars-hpcc-data
+a7ca005 raw JSON bench_meta.notes，mars-infer 侧统一推送）：
+
+- **ignore_eos 不支持（静默忽略）**：v0.40.23 顶层字段 / options 透传 / 原生 /api/chat
+  三入口实证均被静默忽略（不钉输出长度，"hi" prompt finish=stop 自然停）→ bench 口径
+  改为 max_tokens 上限 + 实记 completion_tokens + 偏差标注（throughput 类 workload 实测
+  跑满上限、无实际偏差；长输出 speedbench 类可能提前 EOS）。
+- **thinking 流式字段名 = `reasoning`**（非 OpenAI `reasoning_content`）：打流/计数侧需
+  适配同口径计入（content+reasoning 均计生成 token）；usage.completion_tokens =
+  reasoning+content 总和已实证，流式 include_usage honored、chunk==usage 一致。
+- **OLLAMA_NUM_PARALLEL=8 真并发**：服务端 8 slot 各全量 n_ctx_slot（无 ctx 切分）实证；
+  c8/c1 扩展比正常无串行退化；但 c8 绝对值/扩展比低于 llama-server 直连 -np 8（Go 服务层
+  并发调度开销，量级见 item 66 数据）→ ollama 面性能报告须注明服务层口径。
+- **版本配对后代引擎实证**：v0.40.23（pin b13269）+ llama.cpp-mars b13494 引擎线
+  （后代/超集）serve/create/generate/OpenAI 全端点正常、无配对报错——「祖先配对」约束
+  在后代引擎上同样成立（依赖节已补）。
 
 ## 待验证 / 已知缺口
 
