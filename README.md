@@ -40,13 +40,13 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 已移植/适配到 Mars HTHPCC 的仓库（67 个：66 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
-### Release（2026-12-27）
+### Release（2026-12-29）
 
 #### 推理服务层
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.35.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
+| [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 / 0.36.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
 | [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 / 0.5.21 / 0.5.23 / 1.0.0 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [sglang-omni-mars](https://github.com/mzyuan-metax/sglang-omni-mars) | SGLang-Omni 多阶段 omni/语音/TTS 运行时 | 0.3.0 | [mars-hpcc-sglang-omni](skills/mars-hpcc-sglang-omni/) |
@@ -63,7 +63,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
+| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | PyTorch 主框架 | 2.0.0 / 2.4.0 / 2.6.0 / 2.8.0 / 2.10.0 / 2.13.0 / 2.13.1 / 2.14.0 / 2.15.0 | [mars-hpcc-torch](skills/mars-hpcc-torch/) |
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | torchvision 扩展库 | 0.25.0 | [mars-hpcc-torchvision](skills/mars-hpcc-torchvision/) |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | torchaudio 扩展库 | 2.4.1 | [mars-hpcc-torchaudio](skills/mars-hpcc-torchaudio/) |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | Apex 融合优化器扩展 | 0.1 | [mars-hpcc-apex](skills/mars-hpcc-apex/) |
@@ -77,7 +77,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
+| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | FlashAttention-2 注意力算子 | 2.6.3 / 2.8.3 | [mars-hpcc-flash-attention](skills/mars-hpcc-flash-attention/) |
 | [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | FlashAttention-3（API 适配层 → 原生 HCFLASH 内核代际） | 3.0.0 / 3.0.0-hcflash / 3.1.0 | [mars-hpcc-flash-attn-3](skills/mars-hpcc-flash-attn-3/) |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
@@ -134,7 +134,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（10 分支 = 5 版本 × 两态，覆盖率报告） | 11.6 / 12.8 / 12.9 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
+| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | CUDA samples 官方示例集（12 分支 = 6 版本 × 两态，覆盖率报告） | 11.6 / 12.1 / 12.8 / 12.9 / 13.2 / main | [mars-hpcc-cuda-samples](skills/mars-hpcc-cuda-samples/) |
 
 #### 科学计算与生信
 

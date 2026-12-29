@@ -117,6 +117,13 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-29（二）**：每日盘点批次（12-28 定时盘点未执行，本批补登记）——
+  66 仓 tags/releases 全量扫描（65/66 有 tag 且 tag↔Release 一一对应，唯一缺口
+  = deepinfer-mars 待发）；README Release 表缺口修正 4 处（vLLM +0.34.0/0.36.0、
+  pytorch +2.13.1/2.14.0、flash-attention +2.8.3、cuda-samples +12.1）；
+  frameworks-status §13 盘点批次（llama.cpp-mars v1.2.0 归一后发布登记）；
+  org-profile 自动同步（§3 67 仓，GitHub 8b852f5 / Gitee 3c81f2a，门禁过）；
+  阻塞登记：Projects GraphQL token 缺 project scope，看板回写挂起待补。
 - **2026-12-28（一）**：Orca DDD 事件契约落地——`orca/events.md` 建立（4 领域事件 UpstreamReleased / FoundationReleased / AggregateReady / ItemClosed + ACL 翻译 + 共享内核）；9 个 bot SOUL.md 全部插入 DDD 上下文段（Boss=仲裁、mars-dev/maint=执行领域、mars-ops/perf/data/rsi=共享领域服务、mars-agents/release=事件生产者），`orca/bots.md` 登记。
 - **2026-12-27（六）**：死路台账 DE-004 入册——NV PTX 文本/CUBIN 输入消费死路
   （实证 D + 静态 E：真 NV PTX 文本内容嗅探拒绝显式失败、NV CUBIN ISA 级死路；

@@ -273,3 +273,27 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - sglang-mars 1.0.1 版本线在移植/优化中（分支已推、波次 1 性能优化闭环，**尚无
   tag/Release**——远端 tags 实况 v0.5.14/v0.5.21/v0.5.23/v1.0.0）；tag 后登记
   README Release 表 sglang 行。
+
+## 13. 12-29 盘点批次（llama.cpp-mars v1.2.0 发布登记 + README 缺口修正）
+
+> 盘点来源：每日盘点 SOP（2026-12-29）；12-28 定时盘点因端点窗故障未执行
+> （dispatch_failed），本批补登记。全量 tags/releases 实况扫描：66 个 -mars 系仓
+> （含 hcoplib）中 65 仓有 tag 且 tag↔Release 全量一一对应，唯一缺口 = deepinfer-mars。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| llama.cpp-mars | v1.2.0-hpcc3.10.2.6（12-28 发布） | 版本线归一后发布：v1.2.0.1 归一进 v1.2.0 线（旧 + 式 tag 与其 Release 已删、v1.2.0.1 分支保留）；Release 附 tarball + .run（- 式命名） | mars-hpcc-llamacpp |
+
+**登记修正（12-29）**：
+- README Release 表缺口修正 4 处（与远端 tags 全量比对发现）：vLLM-mars 补
+  0.34.0/0.36.0、pytorch-mars 补 2.13.1/2.14.0、flash-attention-mars 补 2.8.3、
+  cuda-samples-mars 补 12.1（12 分支 = 6 版本 × 两态）。
+- deepinfer-mars 仍无 tag（wheel 打包完成待发；version-status issue 仍为 seed 
+  模板，待维护线填写）——唯一发布缺口，非异常（Phase 1 迭代中）。
+- sglang-mars 1.0.1 仍无 tag（分支已推、波次优化闭环）；tags 实况
+  v0.5.14/v0.5.21/v0.5.23/v1.0.0 不变。
+- **阻塞项**：Projects GraphQL token 缺 `project`/`read:project` scope（现仅
+  gist/repo/workflow）→ 看板读写（ensure/seed/回写）受阻，本批 Projects 回写
+  挂起，待 Boss/用户补 scope 后补做。
+- org-profile 自动同步：§3 Repositories 67 仓；GitHub `.github/profile` @ 8b852f5、
+  Gitee `.github` @ 3c81f2a（审计门禁通过，llama.cpp-mars 版本口径刷新）。
