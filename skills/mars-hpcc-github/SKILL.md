@@ -740,20 +740,24 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
     - **warmup 消解方法学**：启动 warmup 覆盖服务长度——health 后、计量/服务前，
       按 serve shapes（256/1K/3K）各发预热请求 → 首请求不冷。**实证**：TTFT
       481.6→180.4ms 吸收。
-    - **落地方法学（实现来源 = mars-sglang item 76，参数为其当前口径、最终以
-      收口实测为准）**：测量 harness 内置预热段 + 部署配方（启动脚本级）；
-      sglang 原生 warmup-lengths flag 非低成本（记 follow-up）——harness 级
-      warmup 是低成本路径。
-      - **harness 预热段**：shape 覆盖 = 服务输入长度全集（基准矩阵三档
-        256/1024/3072；部署侧按实际 serving 长度 profile 覆盖至最长档）；每
-        shape **1 发**预热请求（首请求即吸收 per-process 首调税 + per-shape JIT；
+    - **落地三条（2026-12-29 mars-sglang item 76 实证更正）**：
+      - **(a) 基准 harness 预热段**（管基准公平）：shape 覆盖 = 服务输入长度全集
+        （基准矩阵三档 256/1024/3072；部署侧按实际 serving 长度 profile 覆盖至最长档）；
+        每 shape **1 发**预热请求（首请求即吸收 per-process 首调税 + per-shape JIT；
         方差大可加第二发）；**与计量请求同通道**（同 harness 发请求，命中相同
         kernel specialization）；预热 run 写独立文件（warmup-*.jsonl）、计量集 =
         预热后每 shape 3 正式 run（3 次×max 规矩不变，全记录含预热 run 并标注）。
-      - **部署配方（启动脚本级）**：落点 = health ready 后、对外声明 ready/接流量
-        前；每 serving 长度 1 发请求（与生产流量同请求通道；max_new_tokens=1-8
-        控制时长；各长度独立必发——specialization 按 shape 独立）；幂等 = 预热
-        失败不阻塞启动（warning + 降级放行）。
+      - **(b) 生产/镜像配方（零代码）**：sglang 四条版本线（0.5.21/0.5.23/1.0.0/
+        1.0.1）均内置 `prefill_shapes` warmup 函数（warmup.py:130/137，装饰器带
+        rust_server=True 参数——1.0.x rust server 路径元数据，python http_server
+        execute_warmups 不阻挡）；覆盖 = 64→32K 全 prefill 形状（2 的幂 + 1.5x
+        中间点，page_size 对齐——**含 256/1024/3072 服务长度**）；实现 = 按形状发
+        真实生成请求（max_new_tokens=1）经 tokenizer_manager。用户启用方式 =
+        命令行 **`--warmups=prefill_shapes`**（execute_warmups 钩子原生支持，零代码）。
+        无 lengths 定制 flag，但内置 prefill_shapes 的固定形状集（64-32K 幂+中点）
+        已覆盖服务长度域。
+      - **(c) 可选 follow-up**：默认自动启用（无 flag 开箱即用，~10-20 行/线小改，
+        需上游 diverge 权衡——老板若要再立项）。
       - **首调税三类结构（warmup 三类全消）**：per-process 首调（上条）+ per-shape
         triton JIT（冷缓存首遇 ~4-5s）+ fi GDN 模块级 JIT（一次性、shape 无关、
         磁盘缓存跨会话）——三类均被预热吸收。
