@@ -763,6 +763,22 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
         磁盘缓存跨会话）——三类均被预热吸收。
     - **平台级适用**：首调税 + warmup 消解适用**所有推理框架**（vLLM/sglang/
       llama.cpp/ollama——任何 serving 的首请求/新 shape 都交税），非只 sglang。
+22. **报告排版规范（2026-12-30 确立，生态级——所有报告适用）**：所有报告按
+    `html-report-craft` 技能排版（vendored 自 GoogleChrome/modern-web-guidance，
+    Apache-2.0，离线可用），**字体大小规范化**：
+    - **Type scale 一套一致**：正文/标题/强调/引用/统计图共用一套字阶，CSS 变量
+      统管——**别散落 inline style**；
+    - **无障碍不丢**：200% 文字缩放不丢内容（WCAG 1.4.12）、标题层级不跳级、
+      表格语义（th/caption/scope）、SVG 图表可达性（role/aria/desc）；
+    - **末尾声明行**：报告末尾带一行「排版遵循 Modern Web Guidance（GoogleChrome）
+      最佳实践」；
+    - **细则引用不重写**：`html-report-craft` 技能三指南——
+      `guides/visual-design/typography.md` /
+      `guides/visual-design/improve-text-layout-and-legibility.md` /
+      `guides/css/fluid-scaling.md`；
+    - **范例参照**：mars-hpcc-data `mars-ai-edge/reports/TEMPLATE-TYPOGRAPHY.md`
+      （edge 系已落地的 type scale 约定 + 自检清单；参考实现
+      `scripts/gen_item81_report.py`）。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -784,6 +800,27 @@ S=~/.dsh/skills/mars-hpcc-github
 
 API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`（附件上传）、
 `scripts/audit.sh`（推送前审计）。token 经 `git credential fill` 读取，不落命令行。
+
+### 7.1 run 包发布双 README 规范（2026-12-30 老板常设规矩）
+
+**每次发布 run 包（二进制 .run 安装包）必须同步两个 README**——与 docker 镜像
+§9.1（`mars-hpcc-docker` 技能）同一条「发布产物必同步文档仓」原则的两态（docker
+镜像 / run 包）：
+
+1. **版本 README**：放对应产品/框架目录下，命名类比「产品-版本-README」，
+   **六节结构按 run 包适配**：
+   1. 版本特性（该版本要点/基线/关键修复）
+   2. 获取包（下载位置·Release 引用）
+   3. 安装说明（.run 纯净安装·`/opt/` 路径·前置驱动与 SDK·profile.d env——
+      见 `mars-hpcc-dev-overview` binary-package-install 约定）
+   4. 使用·配置
+   5. 验证·性能测试（命令 + 真实输出）
+   6. 注意事项（卸载·已知限制·门控）
+2. **run 包清单节**：类比 ACR 清单——在主 README（或仓内既有发布台账）加
+   「已发布 run 包清单」表（产品 | 版本 | run 包引用/位置 | digest | 日期 | 状态）。
+3. **发布闭环挂接点**：发布 SOP（本节上方步骤）在 Release/附件之后**追加
+   「run 包 → 同步版本 README + 清单」步**——类比 `mars-hpcc-docker` §9.1
+   「三步未毕不算闭环」；README 红线口径同仓内既有约定（§5）。
 
 ## 8. 推送前检查清单
 
@@ -853,6 +890,10 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] **首调税/warmup 口径就位**（§6A.21）：部署首请求有 warmup 覆盖服务长度（首请求
       不冷，实现以 mars-sglang item 76 收口为准）；基准取数仍按 §6A.18 max-of-N——
       首调税 ≠ 稳态慢，不得混同
+- [ ] **报告排版规范就位**（§6A.22）：报告按 html-report-craft 排版（type scale 一套
+      一致/CSS 变量统管/无障碍不丢/末尾声明行）；细则引三指南不重写
+- [ ] **run 包双 README 就位**（§7.1）：run 包发布同步版本 README（六节适配）+
+      run 包清单节加行；闭环三步未毕不算完成
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
       结果入 `mars/reports/`，失败不得发布
 - [ ] **平台级不适配走补丁仓并标注归属**（§0.11）：SDK/驱动平台级缺口已转入
