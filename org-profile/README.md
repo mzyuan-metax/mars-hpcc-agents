@@ -8,24 +8,17 @@
 
 This organization hosts community porting and optimization work that brings upstream
 open-source AI frameworks, operator libraries, and developer toolchains to the Mars
-HTHPCC platform on Mars GPU. Each repository's `main` branch carries the **latest
-ported version line** — adaptation is based on the upstream framework's latest
-release/tag (a fixed upstream version), not on tracking the upstream `main` branch.
-Upstream tag branches maintain version-specific ports, fixes, and performance
-improvements; a new upstream version gets its own version branch and is also
-promoted to `main`.
+HTHPCC platform on Mars GPU. Each repository's `main` carries the latest ported
+upstream release; tag branches carry version-specific ports.
 
 - **End-to-end workflow**: adaptation → functional testing → performance benchmarking →
   Mars-specific optimization → runnable demos → release.
 - **Engineering assets**: skills, development conventions, testing standards, and a
   controlled self-evolution loop are maintained in
   [mars-hpcc-agents](https://github.com/mzyuan-metax/mars-hpcc-agents).
-- **Autonomous development & orchestration**: adaptation, iterative optimization, and
-  publishing are driven autonomously by DSH Agents under these conventions, with
-  ecosystem automation and multi-bot orchestration running on **Orca** — business-line
-  bots per framework stack plus coordination and review lines, and scheduled
-  automations (upstream release radar, project inventory, summary write-back). All
-  releases are **community builds, not official upstream or vendor releases**.
+- **Autonomous development**: adaptation, iterative optimization, and publishing are
+  driven autonomously by DSH Agents under these conventions. All releases are
+  **community builds, not official upstream or vendor releases**.
 - **Dual publishing**: releases are mirrored on
   [GitHub](https://github.com/mzyuan-metax) and [Gitee](https://gitee.com/mzyuan-metax),
   with release artifacts and progress tracked in the organization's Projects.
