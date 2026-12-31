@@ -779,6 +779,31 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
     - **范例参照**：mars-hpcc-data `mars-ai-edge/reports/TEMPLATE-TYPOGRAPHY.md`
       （edge 系已落地的 type scale 约定 + 自检清单；参考实现
       `scripts/gen_item81_report.py`）。
+23. **数据报告规范（2026-12-30 确立，生态级——所有数据/测试/基准/性能报告适用）**：
+    §6A.22（排版）的延伸，管报告**结构与数据呈现**；与报告体系（报告跟任务/门户/
+    Orca 可点链接+飞书副本）互链。
+    - **报告结构模板**：
+      - **头部注记四要素**（报告开头引注块）：数据来源（仓内路径/项目/波次）、
+        数据版本（仓 commit+收数日期，`gen_reports.py` 生成自动注入）、口径
+        （测量条件/判定口径/对照基准）、日期（测量日期+生成日期）；
+      - **五节框架**：概述 / 方法学 / 条件 / 结果 / 结论（MD 与 HTML 报告同构；
+        结论只陈述数据事实，达标判定留决策方）。
+    - **数据呈现规范**：吞吐单位 `tok/s`、数值**两位小数**；3×max 取数标注格式
+      「3 runs, max=final, all runs recorded」（§6A.18 的标注面）；**缺数据如实
+      标注**（「数据未存」+ 参照指针，不得留空或臆造）；对照基准注明「固定参照、
+      非本轮重跑」类口径。
+    - **命名约定**：新数据一律 `projects/<项目>/data/itemNN-<topic>/`（item 编号+
+      主题），报告文件 `<topic>-YYYY-MM-DD.<ext>`；日期 `YYYY-MM-DD`；**存量不回填
+      改名**（防门户/报告指针断链——既有目录名保留，新约定只约束新数据）。
+    - **门户组织**：门户报告放 `reports/<类别>/`（类别=coverage/edge-pilot/framework/
+      llm-serving/operator-lib/performance-comparison 等），**`reports/index.html`
+      登记为发布闭环步**（报告产出后登记指针行，类比 §7.1 run 包清单）。
+    - **合规范例参照**：mars-hpcc-data `mars-ai-edge/reports/item81-batch1/`
+      （HTML：§6A.22 排版+头部注记+结构节齐全）+ `TEMPLATE-TYPOGRAPHY.md`
+      （type scale 约定+自检清单）；MD 头部注记范例 = `reports/llm-serving/
+      qwen4-35b-a3b-cross-framework-status.md`（四要素式）。
+    - **存量整改**（分阶段，Boss 拆单）：不合规 HTML 照 item81-batch1 模板补齐
+      （声明行+type scale+结构节）→ MD 头部注记统一化 → 命名仅新数据适用。
 ## 7. 发布 SOP（概览；全文见 references/publish-sop.md）
 
 ```bash
@@ -892,6 +917,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
       首调税 ≠ 稳态慢，不得混同
 - [ ] **报告排版规范就位**（§6A.22）：报告按 html-report-craft 排版（type scale 一套
       一致/CSS 变量统管/无障碍不丢/末尾声明行）；细则引三指南不重写
+- [ ] **数据报告规范就位**（§6A.23）：头部注记四要素 + 五节框架；tok/s 两位小数、
+      3×max 标注、缺数据如实标注；新数据 itemNN-topic 命名；门户 index.html 登记
 - [ ] **run 包双 README 就位**（§7.1）：run 包发布同步版本 README（六节适配）+
       run 包清单节加行；闭环三步未毕不算完成
 - [ ] **发布前全量回归通过**（§6A.16）：`mars/tests/` 全量 + 所有「支持/转支持」项专项回归，
