@@ -117,6 +117,17 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2026-12-31（四）**：每日盘点批次（12-30 21:00 定时任务）——双端 org 盘点：
+  GitHub 95 仓 / Gitee 75 仓，无缺失镜像（GitHub 独有 21 仓中 20 个为休眠豁免：
+  17 个 *-metax fork + cuda-samples-hpcc + mars-samples + FlagPerf；mars-hpcc-data
+  为 Gitee 私有仓已镜像、匿名 API 不显）；本库 main Gitee 镜像补齐
+  （521cee6→a0d805a，含 10 个 docs/fix 分支）；sglang-mars Gitee Release 补建
+  （v0.5.23.1 / v1.0.0.1，附件 wheel 均 <100MB 已镜像，双端 6/6 对齐）；
+  重点仓双端抽查：sglang-mars / flash-attn-4-mars / llama.cpp-mars /
+  flash-attention-mars / vLLM-mars main SHA 与 tag 集一致；本地 *-mars 工作区
+  扫描无未推送提交（旧快照均已被重写式发布取代）；Projects 回写 4 仓
+  （agents/data/docker/sglang，version-status issue 评论路径；GraphQL project
+  scope 仍缺，看板 ensure/seed 挂起待补，见 Orca item 87）。
 - **2026-12-29（二）**：每日盘点批次（12-28 定时盘点未执行，本批补登记）——
   66 仓 tags/releases 全量扫描（65/66 有 tag 且 tag↔Release 一一对应，唯一缺口
   = deepinfer-mars 待发）；README Release 表缺口修正 4 处（vLLM +0.34.0/0.36.0、
