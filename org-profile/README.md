@@ -1,24 +1,25 @@
 
 # Mars HTHPCC Adaptation <sub><em>by mzyuan</em></sub>
 
-> Open-source porting, adaptation, and performance optimization of AI frameworks,
+> Open-source adaptation and performance optimization of AI frameworks,
 > operator libraries, and developer toolchains for the Mars HTHPCC platform on Mars GPU.
 
 ## 1. Overview
 
-This organization hosts community porting and optimization work that brings upstream
+This organization hosts community adaptation and optimization work that brings upstream
 open-source AI frameworks, operator libraries, and developer toolchains to the Mars
-HTHPCC platform on Mars GPU. Each repository's `main` carries the latest ported
-upstream release; tag branches carry version-specific ports.
+HTHPCC platform on Mars GPU. Each repository's `main` carries the latest upstream
+release adaptation; version tags preserve release-specific work.
 
 - **End-to-end workflow**: adaptation → functional testing → performance benchmarking →
   Mars-specific optimization → runnable demos → release.
 - **Engineering assets**: skills, development conventions, testing standards, and a
   controlled self-evolution loop are maintained in
   [mars-hpcc-agents](https://github.com/mzyuan-metax/mars-hpcc-agents).
-- **Autonomous development**: adaptation, iterative optimization, and publishing are
-  driven autonomously by DSH Agents under these conventions. All releases are
-  **community builds, not official upstream or vendor releases**.
+- **Autonomous development & orchestration**: adaptation, iterative optimization, and
+  publishing are driven autonomously by DSH Agents under these conventions, with
+  ecosystem automation and multi-agent orchestration running on **Orca**. All releases
+  are **community builds, not official upstream or vendor releases**.
 - **Dual publishing**: releases are mirrored on
   [GitHub](https://github.com/mzyuan-metax) and [Gitee](https://gitee.com/mzyuan-metax),
   with release artifacts and progress tracked in the organization's Projects.
@@ -69,7 +70,7 @@ Training frameworks and distributed training stacks.
 
 | Framework | Version | Introduction |
 |---|---|---|
-| *No repositories yet* | — | Reserved for upcoming ports |
+| *No repositories yet* | — | Reserved for upcoming adaptations |
 
 ### 3.4 Frameworks
 
@@ -80,7 +81,7 @@ General-purpose deep learning frameworks.
 | [torchvision-mars](https://github.com/mzyuan-metax/torchvision-mars) | 0.25.0 | Vision datasets, transforms and model zoo |
 | [torchaudio-mars](https://github.com/mzyuan-metax/torchaudio-mars) | 2.4.1 | Audio I/O and audio processing operations |
 | [torchcodec-mars](https://github.com/mzyuan-metax/torchcodec-mars) | 0.6.0 | Video and audio decoding bindings |
-| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | 2.15.0 | Core PyTorch framework port<br>Supported versions: 2.15.0, 2.13.1, 2.13.0, 2.10.0, 2.8.0, 2.6.0, 2.4.0, 2.0.0 |
+| [pytorch-mars](https://github.com/mzyuan-metax/pytorch-mars) | 2.15.0 | Core PyTorch framework adaptation<br>Supported versions: 2.15.0, 2.13.1, 2.13.0, 2.10.0, 2.8.0, 2.6.0, 2.4.0, 2.0.0 |
 
 ### 3.5 Attention & Sequence Models
 
@@ -149,7 +150,7 @@ Sample suites and benchmark cases for validation.
 
 | Framework | Version | Introduction |
 |---|---|---|
-| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | 12.9 | Official CUDA samples ported with per-case validation<br>Supported versions: 12.9, main, 13.2, 12.8, 11.6 |
+| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | 12.9 | Official CUDA samples adapted with per-case validation<br>Supported versions: 12.9, main, 13.2, 12.8, 11.6 |
 
 ### 3.9 Scientific Computing
 

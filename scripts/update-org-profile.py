@@ -146,7 +146,7 @@ INTRO = {
     "onnxruntime-mars": "ONNX Runtime with HPCC execution provider",
     "torchcodec-mars": "Video and audio decoding bindings",
     # Frameworks
-    "pytorch-mars": "Core PyTorch framework port",
+    "pytorch-mars": "Core PyTorch framework adaptation",
     "torchvision-mars": "Vision datasets, transforms and model zoo",
     "torchaudio-mars": "Audio I/O and audio processing operations",
     # Attention & Transformer Kernels
@@ -193,7 +193,7 @@ INTRO = {
     "rmm-mars": "GPU memory management with platform shim layer",
     "mooncake-mars": "KVCache disaggregation transfer engine",
     # Benchmarks
-    "cuda-samples-mars": "Official CUDA samples ported with per-case validation",
+    "cuda-samples-mars": "Official CUDA samples adapted with per-case validation",
     # Scientific Computing
     "cugraph-mars": "GPU-accelerated graph analytics",
     "cuml-mars": "GPU-accelerated machine learning",
@@ -274,7 +274,7 @@ def render(buckets):
             for name, ver, intro in rows:
                 lines.append(f"| [{name}](https://github.com/{ORG}/{name}) | {ver} | {intro} |")
         else:
-            lines.append("| *No repositories yet* | — | Reserved for upcoming ports |")
+            lines.append("| *No repositories yet* | — | Reserved for upcoming adaptations |")
         lines.append("")
     return "\n".join(lines)
 
