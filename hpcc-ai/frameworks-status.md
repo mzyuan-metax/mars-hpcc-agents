@@ -328,6 +328,12 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
 - 待处理项：mars-hctlass-dsl（tag v0.1.0–v0.3.0，FA4 谱系原型仓）无专属维护技能、
   未入 §3 清单（现行 §3 口径 = -mars 系 + hcoplib + sdk-patches，12-26 用户定调）——
   技能新建与入册扩围待老板决定，本批不擅动。
+- **附记（01-01 晚，item 117 收口）**：老板决定「新建技能+入册（EXTRA_REPOS 扩围）」
+  已执行——`mars-hctlass-dsl` 维护技能新建（取材仓内 AGENTS.md/DESIGN.md/fa4 README/
+  mars-reports；资产库 + ~/.dsh/skills 双写）；update-org-profile.py 登记
+  （EXTRA_REPOS + REPO_CATEGORY + INTRO，归 Compilers, Runtimes & Memory）→ §3 =
+  68 仓（65 -mars + hcoplib + sdk-patches + mars-hctlass-dsl）；README Release 表
+  编译器与 Kernel DSL 层新增行（0.1.0 / 0.2.0 / 0.3.0）；skills/README 计数 82。
 - org-profile 自动同步：§3 Repositories 67 仓（近 3 日 12 个新 Release 版本线刷新）；
   GitHub `.github/profile` @ 73f2dab、Gitee `.github` @ ec4f655（审计门禁通过，
   回读核验新版本线在位）；CHANGELOG 登记 PR#39 已合并。
