@@ -33,11 +33,11 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 81 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 82 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## 9. Release 情况
 
-已移植/适配到 Mars HTHPCC 的仓库（67 个：66 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
+已移植/适配到 Mars HTHPCC 的仓库（68 个：67 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
 ### Release（2026-12-29）
@@ -120,6 +120,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 | [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | TVM FFI（一等 hpcc 设备类型，DLPack 张量交换） | 0.1.11 | [mars-hpcc-tvm-ffi](skills/mars-hpcc-tvm-ffi/) |
+| [mars-hctlass-dsl](https://github.com/mzyuan-metax/mars-hctlass-dsl) | CuTeDSL 风格 kernel DSL（设计 + 原型）+ fa4 FA4 API 子包（FA4 谱系起点） | 0.1.0 / 0.2.0 / 0.3.0 | [mars-hctlass-dsl](skills/mars-hctlass-dsl/) |
 | [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
 | [mars-hpcc-sdk-patches](https://github.com/mzyuan-metax/mars-hpcc-sdk-patches) | SDK 边界修复与补丁库（缺口三分类 + 探针定界，独立版本线） | 0.2.0 / 0.3.0 / 0.4.0 | [mars-hpcc-sdk-patches](skills/mars-hpcc-sdk-patches/) |
 

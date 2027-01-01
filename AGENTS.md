@@ -125,7 +125,11 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
   spconv 2.1.1、tilelang 0.1.13.1、triton 3.6.1/3.9.1、tvm 0.27.1）；README Release
   表版本列缺口修正 8 处；frameworks-status §14；org-profile 自动同步（§3 67 仓，
   GitHub 73f2dab / Gitee ec4f655，门禁过，CHANGELOG 登记 PR#39）；待处理项登记：
-  mars-hctlass-dsl 无专属技能且未入 §3（扩围待老板决定）。
+  mars-hctlass-dsl 无专属技能且未入 §3（扩围待老板决定）→ **当日收口（item 117，
+  老板决定「新建技能+入册」）**：`mars-hctlass-dsl` 维护技能新建（资产库 +
+  ~/.dsh/skills 双写，脱敏门禁过）；update-org-profile.py EXTRA_REPOS/REPO_CATEGORY/
+  INTRO 登记（Compilers, Runtimes & Memory）→ §3 = 68 仓；README Release 表编译器与
+  Kernel DSL 层新增行（技能计数 82）；frameworks-status §14 附记。
 - **2026-12-31（四）**：每日盘点批次（12-30 21:00 定时任务）——双端 org 盘点：
   GitHub 95 仓 / Gitee 75 仓，无缺失镜像（GitHub 独有 21 仓中 20 个为休眠豁免：
   17 个 *-metax fork + cuda-samples-hpcc + mars-samples + FlagPerf；mars-hpcc-data

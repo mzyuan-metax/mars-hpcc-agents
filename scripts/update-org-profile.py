@@ -105,6 +105,7 @@ REPO_CATEGORY = {
     "tilelang-mars": "Compilers, Runtimes & Memory",
     "tileops-mars": "Compilers, Runtimes & Memory",
     "tvm-ffi-mars": "Compilers, Runtimes & Memory",
+    "mars-hctlass-dsl": "Compilers, Runtimes & Memory",
     "pynvml-mars": "Compilers, Runtimes & Memory",
     "lmcache-mars": "Compilers, Runtimes & Memory",
     "rmm-mars": "Compilers, Runtimes & Memory",
@@ -125,7 +126,7 @@ REPO_CATEGORY = {
 }
 
 # 非 -mars 后缀但属清单的仓库（README Release 表登记在案）
-EXTRA_REPOS = ("hcoplib", "mars-hpcc-sdk-patches")
+EXTRA_REPOS = ("hcoplib", "mars-hpcc-sdk-patches", "mars-hctlass-dsl")
 
 # 人工维护的简介（不得含厂商标识 / GPU 型号 / SDK 版本号）——全量 64 仓覆盖
 INTRO = {
@@ -188,6 +189,7 @@ INTRO = {
     "tilelang-mars": "TileLang DSL with hpcc codegen backend (TIR → htcc)",
     "tileops-mars": "Spec-driven LLM operator library on tilelang.hpcc",
     "tvm-ffi-mars": "TVM FFI with first-class hpcc device type",
+    "mars-hctlass-dsl": "CuTeDSL-style kernel DSL for the Mars HTHPCC stack, with FlashAttention-4 API subpackage",
     "pynvml-mars": "Clean-room Python binding for GPU management",
     "lmcache-mars": "LLM inference KV cache management layer",
     "rmm-mars": "GPU memory management with platform shim layer",

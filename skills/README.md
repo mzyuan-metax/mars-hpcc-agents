@@ -2,7 +2,7 @@
 
 通用 Agent 技能包（SKILL.md 标准格式，平台无关），本机适配 DSH（`~/.dsh/skills/`），本目录为其权威存储。每个子目录一个技能。
 
-## 技能清单（81 个，2026-12-27）
+## 技能清单（82 个，2027-01-01）
 
 ### 迁移工具链（把沐曦 maca 资产迁到 Mars hpcc）
 
@@ -41,6 +41,7 @@
 | `mars-hpcc-triton` | triton-mars（3.6 / 3.9 双线） |
 | `mars-hpcc-tilelang` | tilelang-mars |
 | `mars-hpcc-tileops` | tileops-mars |
+| `mars-hctlass-dsl` | mars-hctlass-dsl（CuTeDSL 风格 kernel DSL + fa4 FA4 API 子包，FA4 谱系起点） |
 | `mars-hpcc-tvm` | tvm-mars（0.18 / 0.27 双线） |
 | `mars-hpcc-sglang` | sglang-mars |
 | `mars-hpcc-vllm-omni` | vllm-omni-mars |
