@@ -297,3 +297,37 @@ hpcc_tile/sageattention/xformers 等）——源码重编的对照基准，仅�
   挂起，待 Boss/用户补 scope 后补做。
 - org-profile 自动同步：§3 Repositories 67 仓；GitHub `.github/profile` @ 8b852f5、
   Gitee `.github` @ 3c81f2a（审计门禁通过，llama.cpp-mars 版本口径刷新）。
+
+## 14. 01-01 盘点批次（近 3 日 12 个新 Release 登记 + README 缺口修正）
+
+> 盘点来源：每日盘点 SOP（2027-01-01）。全量实况扫描：GitHub org 94 仓（在 scope
+> 72 仓）；-mars 系 65 仓 tag↔Release 一一对应（唯一额外 tag = vLLM-mars archive
+> 标记）；描述合规扫描零违规；Projects 看板 72/72 在位（gh OAuth token 读路径，
+> PAT project scope 仍缺——Orca item 87）。
+
+| 仓库 | 版本（tag） | 形态要点 | 维护技能 |
+|---|---|---|---|
+| sglang-mars | 0.5.23.1 / 1.0.0.1（12-29 发布） | 版本线补丁 Release（0.5.23 / 1.0.0 线） | mars-hpcc-sglang |
+| deep-gemm-mars | 0.5.2（01-01 发布） | 版本线 0.5.x 延续（0.5.0→0.5.2） | mars-hpcc-deep-gemm |
+| deepinfer-mars | 0.1.0（01-01 发布） | **发布缺口解除**：Phase 1 kernel 提取首个 tag+Release（纯 Python wheel） | mars-hpcc-deepinfer |
+| flash-kda-mars | 0.0.2（01-01 发布） | 版本线 0.0.x 延续 | mars-hpcc-flash-kda |
+| mars-hpcc-sdk-patches | 0.4.0（01-01 发布） | 独立版本线 0.x 延续（0.2.0→0.4.0） | mars-hpcc-sdk-patches |
+| pynvml-mars | 13.620.70.1（01-01 发布） | 上游版本补丁 Release | mars-hpcc-pynvml |
+| spconv-mars | 2.1.1（01-01 发布） | 版本线 2.1.x 延续 | mars-hpcc-spconv |
+| tilelang-mars | 0.1.13.1（01-01 发布） | 版本线 0.1.13 补丁 Release | mars-hpcc-tilelang |
+| triton-mars | 3.6.1 / 3.9.1（01-01 发布） | 两条版本线补丁 Release | mars-hpcc-triton |
+| tvm-mars | 0.27.1（01-01 发布） | 0.27 线补丁 Release | mars-hpcc-tvm |
+
+**登记修正（01-01）**：
+- README Release 表版本列缺口修正 8 处（与远端 tags 全量比对发现）：sglang-mars 补
+  0.5.23.1/1.0.0.1、flash-kda-mars 补 0.0.2、spconv-mars 补 2.1.1、deep-gemm-mars 补
+  0.5.2、deepinfer-mars main（cdd32f0）→ 0.1.0（tag 已发布）、tilelang-mars 补
+  0.1.13.1、mars-hpcc-sdk-patches 补 0.4.0、pynvml-mars 补 13.620.70.1。
+- triton-mars（3.6 / 3.9）与 tvm-mars（0.18 / 0.27）行为版本线口径，补丁 Release
+  （3.6.1/3.9.1、0.27.1）落在既有版本线内，不改行。
+- 待处理项：mars-hctlass-dsl（tag v0.1.0–v0.3.0，FA4 谱系原型仓）无专属维护技能、
+  未入 §3 清单（现行 §3 口径 = -mars 系 + hcoplib + sdk-patches，12-26 用户定调）——
+  技能新建与入册扩围待老板决定，本批不擅动。
+- org-profile 自动同步：§3 Repositories 67 仓（近 3 日 12 个新 Release 版本线刷新）；
+  GitHub `.github/profile` @ 73f2dab、Gitee `.github` @ ec4f655（审计门禁通过，
+  回读核验新版本线在位）；CHANGELOG 登记 PR#39 已合并。

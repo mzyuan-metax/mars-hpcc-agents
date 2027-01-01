@@ -117,6 +117,15 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
    必过 audit.sh 门禁，本资产库例外（入库门禁为 sync-sanitize.sh）。
 
 ## 10. 更新记录
+- **2027-01-01（五）**：每日盘点批次——GitHub org 94 仓全量扫描（在 scope 72 仓）：
+  描述合规零违规；-mars 系 65 仓 tag↔Release 一一对应（唯一额外 tag = vLLM-mars
+  archive 标记）；看板 72/72 在位（gh OAuth 读路径；PAT project scope 仍缺，item 87）；
+  近 3 日 12 个新 Release 登记（sglang 0.5.23.1/1.0.0.1、deep-gemm 0.5.2、deepinfer
+  0.1.0[发布缺口解除]、flash-kda 0.0.2、sdk-patches 0.4.0、pynvml 13.620.70.1、
+  spconv 2.1.1、tilelang 0.1.13.1、triton 3.6.1/3.9.1、tvm 0.27.1）；README Release
+  表版本列缺口修正 8 处；frameworks-status §14；org-profile 自动同步（§3 67 仓，
+  GitHub 73f2dab / Gitee ec4f655，门禁过，CHANGELOG 登记 PR#39）；待处理项登记：
+  mars-hctlass-dsl 无专属技能且未入 §3（扩围待老板决定）。
 - **2026-12-31（四）**：每日盘点批次（12-30 21:00 定时任务）——双端 org 盘点：
   GitHub 95 仓 / Gitee 75 仓，无缺失镜像（GitHub 独有 21 仓中 20 个为休眠豁免：
   17 个 *-metax fork + cuda-samples-hpcc + mars-samples + FlagPerf；mars-hpcc-data
