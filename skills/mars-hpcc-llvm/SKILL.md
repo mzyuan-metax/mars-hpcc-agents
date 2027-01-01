@@ -17,7 +17,13 @@ description: 维护 llvm-mars 仓库（LLVM/MLIR + HPCC 方言扩展层 → Mars
 | 编译依赖线 | `triton-3.9` / tag `v24.0.0-b010a18d` | 预编译包 + checked-in `.inc`（triton-mars 3.9 消费形态） |
 | 二进制包线 | `main` / `3.10.2.6` / tag `v3.10.2.6` | 厂商工具链包形态（mars_llvm 开发包分发副本） |
 
-- Mars 版本标识：`llvm24.0.0-b010a18d-hpcc3.10.2.6`。
+- **Mars 版本标识（按线分列，§3 约定 `<框架名称><框架版本>-hpcc<SDK版本>`）**：
+  - 源码线 / 编译依赖线：`llvm24.0.0-b010a18d-hpcc3.10.2.6`（24-git 基线；
+    tag `v24.0.0-b010a18d-source` / `v24.0.0-b010a18d`——同标识、形态不同：
+    源码线=layer/patch/recipe 在库，编译依赖线=预编译包 + checked-in `.inc`）；
+  - 二进制包线（`main` / `3.10.2.6` 同提交）：`llvm3.10.2.6-hpcc3.10.2.6`
+    （包名 `mars_llvm3.10.2.6`；tag `v3.10.2.6`；仓内唯一载体 = 该仓 AGENTS.md §1，
+    README 不承载——§5.2 红线）。
 - 基线：上游 llvm-project @ `b010a18d2b648cab83c83967ff26b8fde11acdc6`（2026-08-03，
   tarball sha256 见 MANIFEST）——**纯上游零修改即基线**；移植 = 扩展层叠加
   （83 行 patch + 8 个新文件，可 review）。
