@@ -33,11 +33,11 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 新开会话生效
 ```
 
-共安装 81 个技能，清单见 [skills/README.md](skills/README.md)。
+共安装 82 个技能，清单见 [skills/README.md](skills/README.md)。
 
 ## 9. Release 情况
 
-已移植/适配到 Mars HTHPCC 的仓库（67 个：66 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
+已移植/适配到 Mars HTHPCC 的仓库（68 个：67 个 AI 框架/库 + 1 个 SDK 补丁库，按层分类）；每行含仓库链接、已支持版本与
 维护技能。版本线与发布标识（含 SDK 版本）见各仓 AGENTS.md 与 tags，本节只记上游版本。
 
 ### Release（2026-12-29）
@@ -48,7 +48,7 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 |---|---|---|---|
 | [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | vLLM 推理引擎 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 / 0.36.0 | [mars-hpcc-vllm](skills/mars-hpcc-vllm/) |
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | vLLM Omni 多模态插件 | 0.30.0 / 0.32.0 / 0.34.0 / 0.35.0 | [mars-hpcc-vllm-omni](skills/mars-hpcc-vllm-omni/) |
-| [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 / 0.5.21 / 0.5.23 / 1.0.0 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
+| [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | SGLang 推理框架 | 0.5.14 / 0.5.21 / 0.5.23 / 0.5.23.1 / 1.0.0 / 1.0.0.1 | [mars-hpcc-sglang](skills/mars-hpcc-sglang/) |
 | [sglang-omni-mars](https://github.com/mzyuan-metax/sglang-omni-mars) | SGLang-Omni 多阶段 omni/语音/TTS 运行时 | 0.3.0 | [mars-hpcc-sglang-omni](skills/mars-hpcc-sglang-omni/) |
 | [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | DeepEP MoE 专家并行通信库 | 1.0.0 / 1.1.0 | [mars-hpcc-deep-ep](skills/mars-hpcc-deep-ep/) |
 | [lmcache-mars](https://github.com/mzyuan-metax/lmcache-mars) | LMCache KV cache 管理层 | 0.5.4 | [mars-hpcc-lmcache](skills/mars-hpcc-lmcache/) |
@@ -82,20 +82,20 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | FlashPrefill 注意力算子 | 1.0.0 | [mars-hpcc-flash-prefill](skills/mars-hpcc-flash-prefill/) |
 | [flash-mla-mars](https://github.com/mzyuan-metax/flash-mla-mars) | FlashMLA 注意力算子 | 1.0.1 | [mars-hpcc-flash-mla](skills/mars-hpcc-flash-mla/) |
 | [flash-moba-mars](https://github.com/mzyuan-metax/flash-moba-mars) | FlashMoBA 注意力算子 | 2.0.0 | [mars-hpcc-flash-moba](skills/mars-hpcc-flash-moba/) |
-| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 | [mars-hpcc-flash-kda](skills/mars-hpcc-flash-kda/) |
+| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | FlashKDA 注意力算子 | 0.0.1 / 0.0.2 | [mars-hpcc-flash-kda](skills/mars-hpcc-flash-kda/) |
 | [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 线性注意力算子族 | 0.5.0 | [mars-hpcc-flash-linear-attention](skills/mars-hpcc-flash-linear-attention/) |
 | [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | Qwen4 稀疏分页注意力 | 1.0.1 | [mars-hpcc-qwen-sparse-attn](skills/mars-hpcc-qwen-sparse-attn/) |
 | [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | Mamba 状态空间模型算子 | 2.2.4 | [mars-hpcc-mamba-ssm](skills/mars-hpcc-mamba-ssm/) |
 | [block-sparse-attn-mars](https://github.com/mzyuan-metax/block-sparse-attn-mars) | 块稀疏注意力算子 | 0.0.2 | [mars-hpcc-block-sparse-attn](skills/mars-hpcc-block-sparse-attn/) |
 | [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 因果卷积 1D 算子 | 1.7.0 | [mars-hpcc-causal-conv1d](skills/mars-hpcc-causal-conv1d/) |
 | [fast-hadamard-transform-mars](https://github.com/mzyuan-metax/fast-hadamard-transform-mars) | 快速 Hadamard 变换算子 | 1.1.0 | [mars-hpcc-fast-hadamard](skills/mars-hpcc-fast-hadamard/) |
-| [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 空间稀疏卷积库（3D 检测） | 2.1.0 | [mars-hpcc-spconv](skills/mars-hpcc-spconv/) |
+| [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 空间稀疏卷积库（3D 检测） | 2.1.0 / 2.1.1 | [mars-hpcc-spconv](skills/mars-hpcc-spconv/) |
 | [torchcodec-mars](https://github.com/mzyuan-metax/torchcodec-mars) | 视频/音频解码库 | 0.6.0 | [mars-hpcc-torchcodec](skills/mars-hpcc-torchcodec/) |
 | [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | xFormers 算子库 | 0.0.22 | [mars-hpcc-xformers](skills/mars-hpcc-xformers/) |
 | [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | FlashInfer LLM 推理内核库 | 0.2.6 | [mars-hpcc-flashinfer](skills/mars-hpcc-flashinfer/) |
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | HSTU 注意力算子（hcTriton 重写） | 1.0 | [mars-hpcc-hstu-attn](skills/mars-hpcc-hstu-attn/) |
-| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 / 0.5.1 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
-| [deepinfer-mars](https://github.com/mzyuan-metax/deepinfer-mars) | DeepInfer TileLang kernel 集 + DeepSelect TopK 算子（Phase 1 kernel 提取，53/53 jit entry 真机编译） | main（cdd32f0） | [mars-hpcc-deepinfer](skills/mars-hpcc-deepinfer/) |
+| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | DeepGEMM FP8/BF16 GEMM + MQA 打分 | 0.5.0 / 0.5.1 / 0.5.2 | [mars-hpcc-deep-gemm](skills/mars-hpcc-deep-gemm/) |
+| [deepinfer-mars](https://github.com/mzyuan-metax/deepinfer-mars) | DeepInfer TileLang kernel 集 + DeepSelect TopK 算子（Phase 1 kernel 提取，53/53 jit entry 真机编译） | 0.1.0 | [mars-hpcc-deepinfer](skills/mars-hpcc-deepinfer/) |
 | [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 预编译算子库 | 0.4.17 / 0.4.18 | [mars-hpcc-hcoplib](skills/mars-hpcc-hcoplib/) |
 | [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | bitsandbytes k-bit 量化库（LLM.int8/8-bit 优化器/NF4） | 0.45.2 | [mars-hpcc-bitsandbytes](skills/mars-hpcc-bitsandbytes/) |
 | [sageattention-mars](https://github.com/mzyuan-metax/sageattention-mars) | SageAttention 量化注意力（QK INT8 + PV FP8/FP16） | 2.0.1 | [mars-hpcc-sageattention](skills/mars-hpcc-sageattention/) |
@@ -116,18 +116,19 @@ cp -a mars-hpcc-agents/skills/mars-hpcc-* mars-hpcc-agents/skills/mars-metax-* ~
 |---|---|---|---|
 | [triton-mars](https://github.com/mzyuan-metax/triton-mars) | Triton 编译器与 kernel 语言 | 3.6 / 3.9 | [mars-hpcc-triton](skills/mars-hpcc-triton/) |
 | [flagtree-mars](https://github.com/mzyuan-metax/flagtree-mars) | FlagTree Triton mars 后端 | 0.5.0 | [mars-hpcc-flagtree](skills/mars-hpcc-flagtree/) |
-| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | TileLang kernel DSL | 0.1.13 | [mars-hpcc-tilelang](skills/mars-hpcc-tilelang/) |
+| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | TileLang kernel DSL | 0.1.13 / 0.1.13.1 | [mars-hpcc-tilelang](skills/mars-hpcc-tilelang/) |
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | TileOPs spec 驱动算子库（基于 TileLang） | 0.1.0 | [mars-hpcc-tileops](skills/mars-hpcc-tileops/) |
 | [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | TVM 编译器栈 | 0.18 / 0.27 | [mars-hpcc-tvm](skills/mars-hpcc-tvm/) |
 | [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | TVM FFI（一等 hpcc 设备类型，DLPack 张量交换） | 0.1.11 | [mars-hpcc-tvm-ffi](skills/mars-hpcc-tvm-ffi/) |
+| [mars-hctlass-dsl](https://github.com/mzyuan-metax/mars-hctlass-dsl) | CuTeDSL 风格 kernel DSL（设计 + 原型）+ fa4 FA4 API 子包（FA4 谱系起点） | 0.1.0 / 0.2.0 / 0.3.0 | [mars-hctlass-dsl](skills/mars-hctlass-dsl/) |
 | [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | LLVM/MLIR + HPCC 方言（GPUToHPCC 契约重建，三版本线） | 24.0.0-b010a18d | [mars-hpcc-llvm](skills/mars-hpcc-llvm/) |
-| [mars-hpcc-sdk-patches](https://github.com/mzyuan-metax/mars-hpcc-sdk-patches) | SDK 边界修复与补丁库（缺口三分类 + 探针定界，独立版本线） | 0.2.0 / 0.3.0 | [mars-hpcc-sdk-patches](skills/mars-hpcc-sdk-patches/) |
+| [mars-hpcc-sdk-patches](https://github.com/mzyuan-metax/mars-hpcc-sdk-patches) | SDK 边界修复与补丁库（缺口三分类 + 探针定界，独立版本线） | 0.2.0 / 0.3.0 / 0.4.0 | [mars-hpcc-sdk-patches](skills/mars-hpcc-sdk-patches/) |
 
 #### GPU 管理与监控层
 
 | 框架 | 简要说明 | 已支持版本 | 维护技能 |
 |---|---|---|---|
-| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
+| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | pynvml（NVML Python 绑定）适配，libhtsml 底座 | 13.620.70 / 13.620.70.1 | [mars-hpcc-pynvml](skills/mars-hpcc-pynvml/) |
 | [rmm-mars](https://github.com/mzyuan-metax/rmm-mars) | RAPIDS rmm GPU 内存管理库（cuda.bindings 平台替身层） | 26.12.00 | [mars-hpcc-rmm](skills/mars-hpcc-rmm/) |
 
 #### 样例与验证
