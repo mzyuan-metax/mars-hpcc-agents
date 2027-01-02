@@ -31,8 +31,8 @@
 |---|---|---|
 | [vllm-omni-mars](https://github.com/mzyuan-metax/vllm-omni-mars) | 0.35.0 | vLLM 多模态 / omni 服务扩展 |
 | [sglang-omni-mars](https://github.com/mzyuan-metax/sglang-omni-mars) | 0.3.0 | SGLang 多阶段 omni / 语音 / TTS 服务运行时 |
-| [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | 0.35.0 | 高吞吐 LLM 服务引擎 |
-| [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | 1.0.0 | 快速结构化生成 LLM 服务框架 |
+| [vLLM-mars](https://github.com/mzyuan-metax/vLLM-mars) | 0.36.0 | 高吞吐 LLM 服务引擎 |
+| [sglang-mars](https://github.com/mzyuan-metax/sglang-mars) | 1.0.1 | 快速结构化生成 LLM 服务框架 |
 
 ### 3.2 本地与专项推理
 
@@ -43,7 +43,7 @@
 | [whisperx-mars](https://github.com/mzyuan-metax/whisperx-mars) | 3.8.6 | 词级时间戳与对齐的语音识别 |
 | [ctranslate2-mars](https://github.com/mzyuan-metax/ctranslate2-mars) | 4.9.4 | Transformer 模型优化推理引擎 |
 | [DiffSynth-Studio-mars](https://github.com/mzyuan-metax/DiffSynth-Studio-mars) | 2.2.5 | 扩散模型推理与训练框架 |
-| [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | 1.2.0.1 | 轻量 GGUF LLM 推理引擎、CLI 与 OpenAI 兼容服务 |
+| [llama.cpp-mars](https://github.com/mzyuan-metax/llama.cpp-mars) | 1.2.0 | 轻量 GGUF LLM 推理引擎、CLI 与 OpenAI 兼容服务 |
 | [ollama-mars](https://github.com/mzyuan-metax/ollama-mars) | 0.40.23 | 零源码补丁集成的本地 LLM 服务 |
 | [onnxruntime-mars](https://github.com/mzyuan-metax/onnxruntime-mars) | 1.12.0 | 带 HPCC 执行提供器的 ONNX Runtime |
 | [triton-inference-server-mars](https://github.com/mzyuan-metax/triton-inference-server-mars) | 2.77.0 | KServe v2 协议模型服务栈 |
@@ -81,13 +81,13 @@
 | [xformers-mars](https://github.com/mzyuan-metax/xformers-mars) | 0.0.22 | Transformer 算子库（CPU-native 构建） |
 | [flash-attn-4-mars](https://github.com/mzyuan-metax/flash-attn-4-mars) | 0.2.0 | FlashAttention-4 独立 kernel 实现（内置 codegen） |
 | [flash-attn-3-mars](https://github.com/mzyuan-metax/flash-attn-3-mars) | 3.1.0 | FlashAttention-3 公共 API + 原生 HCFLASH kernel 绑定 |
-| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | 2.6.3 | 快速精确注意力 + 4 个独立打包子库 |
+| [flash-attention-mars](https://github.com/mzyuan-metax/flash-attention-mars) | 2.8.3-optimized | 快速精确注意力 + 4 个独立打包子库 |
 | [flash-linear-attention-mars](https://github.com/mzyuan-metax/flash-linear-attention-mars) | 0.5.0 | 线性注意力（FLA）Python + Triton kernel |
 | [qwen-sparse-attn-mars](https://github.com/mzyuan-metax/qwen-sparse-attn-mars) | 1.0.1 | 稀疏分页 GQA 注意力 + split-K 选择 |
 | [hstu-attn-mars](https://github.com/mzyuan-metax/hstu-attn-mars) | 1.0 | 生成式推荐层次序列转换注意力 |
 | [mamba-ssm-mars](https://github.com/mzyuan-metax/mamba-ssm-mars) | 2.2.4 | 选择性扫描状态空间模型 kernel |
 | [flash-prefill-mars](https://github.com/mzyuan-metax/flash-prefill-mars) | 1.0.0 | 经 hcTriton 的块稀疏 prefill 注意力 |
-| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | 0.0.1 | KDA 融合递归注意力算子 |
+| [flash-kda-mars](https://github.com/mzyuan-metax/flash-kda-mars) | 0.0.2 | KDA 融合递归注意力算子 |
 | [causal-conv1d-mars](https://github.com/mzyuan-metax/causal-conv1d-mars) | 1.7.0 | 因果深度可分离一维卷积（cu-bridge CUDA 扩展） |
 
 ### 3.6 算子与内核库
@@ -96,17 +96,17 @@
 
 | 框架 | 版本 | 简介 |
 |---|---|---|
-| [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 2.1.0 | 稀疏卷积（PyTorch 原语后端） |
+| [spconv-mars](https://github.com/mzyuan-metax/spconv-mars) | 2.1.1 | 稀疏卷积（PyTorch 原语后端） |
 | [cupy-mars](https://github.com/mzyuan-metax/cupy-mars) | 14.3.0 | GPU 加速 NumPy/SciPy 数组计算 |
 | [deepjit-mars](https://github.com/mzyuan-metax/deepjit-mars) | 0.1.9 | JIT kernel 编译 + 调优 BF16 GEMM 路径 |
-| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | 0.5.1 | FP8/BF16 GEMM 与 MQA 打分 kernel |
+| [deep-gemm-mars](https://github.com/mzyuan-metax/deep-gemm-mars) | 0.5.2 | FP8/BF16 GEMM 与 MQA 打分 kernel |
 | [transformer-engine-mars](https://github.com/mzyuan-metax/transformer-engine-mars) | 2.22 | Transformer Engine Python API 兼容层 |
 | [bitsandbytes-mars](https://github.com/mzyuan-metax/bitsandbytes-mars) | 0.45.2 | k-bit 量化、LLM.int8、NF4 / FP4 数据类型 |
 | [fast-hadamard-transform-mars](https://github.com/mzyuan-metax/fast-hadamard-transform-mars) | 1.1.0 | 快速 Hadamard 变换 CUDA 扩展 |
 | [deep-ep-mars](https://github.com/mzyuan-metax/deep-ep-mars) | 1.1.0 | MoE 推理专家并行通信 |
 | [cv-cuda-mars](https://github.com/mzyuan-metax/cv-cuda-mars) | 0.7.0-beta | GPU 加速计算机视觉算子库 |
 | [ggml-mars](https://github.com/mzyuan-metax/ggml-mars) | 1.3.0 | 张量库（双宏 vendor shim） |
-| [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 0.4.17 | 服务栈预编译推理算子库 |
+| [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 0.4.18 | 服务栈预编译推理算子库 |
 | [apex-mars](https://github.com/mzyuan-metax/apex-mars) | 0.1 | 融合优化器与归一化扩展 |
 | [flashinfer-mars](https://github.com/mzyuan-metax/flashinfer-mars) | 0.2.6 | LLM 推理 kernel 库 |
 
@@ -120,13 +120,13 @@
 | [mooncake-mars](https://github.com/mzyuan-metax/mooncake-mars) | 0.3.12 | KVCache 解耦传输引擎 |
 | [lmcache-mars](https://github.com/mzyuan-metax/lmcache-mars) | 0.5.4 | LLM 推理 KV cache 管理层 |
 | [tvm-ffi-mars](https://github.com/mzyuan-metax/tvm-ffi-mars) | 0.1.11 | TVM FFI（一等 hpcc 设备类型） |
-| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | 0.1.13 | TileLang DSL + hpcc codegen 后端（TIR → htcc） |
+| [tilelang-mars](https://github.com/mzyuan-metax/tilelang-mars) | 0.1.13.1 | TileLang DSL + hpcc codegen 后端（TIR → htcc） |
 | [tileops-mars](https://github.com/mzyuan-metax/tileops-mars) | 0.1.0 | 基于 tilelang.hpcc 的 spec 驱动 LLM 算子库 |
-| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | 13.620.70 | GPU 管理清洁室 Python 绑定 |
+| [pynvml-mars](https://github.com/mzyuan-metax/pynvml-mars) | 13.620.70.1 | GPU 管理清洁室 Python 绑定 |
 | [rmm-mars](https://github.com/mzyuan-metax/rmm-mars) | 26.12.00 | GPU 内存管理 + 平台替身层 |
 | [llvm-mars](https://github.com/mzyuan-metax/llvm-mars) | 24.0.0-b010a18d-source | LLVM/MLIR + HPCC 方言扩展 |
-| [triton-mars](https://github.com/mzyuan-metax/triton-mars) | 3.9.0 | Triton 编译器 + mars codegen 后端 |
-| [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | 0.27.0 | TVM 编译器栈 + hpcc 目标后端 |
+| [triton-mars](https://github.com/mzyuan-metax/triton-mars) | 3.9.1 | Triton 编译器 + mars codegen 后端 |
+| [tvm-mars](https://github.com/mzyuan-metax/tvm-mars) | 0.27.1 | TVM 编译器栈 + hpcc 目标后端 |
 
 ### 3.8 基准
 
@@ -134,7 +134,7 @@
 
 | 框架 | 版本 | 简介 |
 |---|---|---|
-| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | 12.9 | 官方 CUDA samples 适配 + 逐 case 验证 |
+| [cuda-samples-mars](https://github.com/mzyuan-metax/cuda-samples-mars) | main | 官方 CUDA samples 适配 + 逐 case 验证 |
 
 ### 3.9 科学计算
 

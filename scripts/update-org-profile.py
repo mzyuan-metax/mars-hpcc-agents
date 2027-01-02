@@ -261,8 +261,6 @@ def build_sections():
         versions = list(dict.fromkeys(clean_version(t) for t in tags))
         latest = versions[0] if versions else "main"
         intro = INTRO.get(name, r.get("description") or name)
-        if len(versions) > 1:
-            intro += "<br>Supported versions: " + ", ".join(versions)
         buckets[classify(name, tags)].append((name, latest, intro))
     return buckets
 
@@ -283,8 +281,7 @@ def render(buckets):
 
 HEADER = (
     "## 3. Repositories\n\nAll repositories adapted to the Mars HTHPCC stack, grouped by category. The\n"
-    "**Version** column shows the latest adapted upstream version; the full list of\n"
-    "supported versions is shown on a separate line in each **Introduction**.\n\n"
+    "**Version** column shows the latest adapted upstream version.\n\n"
 )
 
 
