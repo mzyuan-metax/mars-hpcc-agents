@@ -38,8 +38,7 @@ release adaptation; version tags preserve release-specific work.
 ## 3. Repositories
 
 All repositories adapted to the Mars HTHPCC stack, grouped by category. The
-**Version** column shows the latest adapted upstream version; the full list of
-supported versions is shown on a separate line in each **Introduction**.
+**Version** column shows the latest adapted upstream version.
 
 ### 3.1 Inference Serving
 
