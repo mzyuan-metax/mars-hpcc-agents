@@ -58,7 +58,8 @@ Mars HTHPCC 生态**一切审计场景**的规范载体：策略、判定、误�
 | `X509` / `X509_free` | 误报 | OpenSSL 证书类型（vendor/cpp-httplib） |
 | `X60` / `X100` / `X200` | 误报 | Spacemit RISC-V CPU 核名（上游文档） |
 | `NVCV_*` 宏实参 `X000`/`X128` | 误报 | CV-CUDA 图像格式/通道记号 |
-| `X000`（`tools/linter/adapters/flake8_linter.py` 的 `X000 linting` 正则） | 误报 | 上游 PyTorch lint 工具 flake8 超时错误占位码（非 GPU 型号）；pytorch-mars 全版本分支复现（2026-12-24 全树审计确认）；是否入 audit.sh 过滤清单待用户审批（规则性改动，§0.11 审批闸） |
+| `X000`（`tools/linter/adapters/flake8_linter.py` 的 `X000 linting` 正则） | 误报 | 上游 PyTorch lint 工具 flake8 超时错误占位码（非 GPU 型号）；pytorch-mars 全版本分支复现（2026-12-24 全树审计确认）；已入 audit.sh GPU_FP 加白（2027-01-02 老板批，§0.11 审批闸过） |
+| `password=password`（上游 `populate_clickhouse_owners.py:65` 关键字参数同名变量传递） | 误报 | 非凭据（变量传参非字面密钥）；pytorch-mars 2.16 移植全树审计实证（2027-01-02，PORT-HISTORY 审计记录在案）；已入 audit.sh OPS_FP 加白（2027-01-02 老板批，带注记） |
 | `macaw` / `macaron` / `MACaddress` / `gpuDirectRDMA` / `TMACache` / `MmaCallback` | 误报 | 自然词与上游标识符（脚本已过滤） |
 | `Whatchamacallit`（watcha-**maca**-llit） | 误报 | 上游 rapidsai/cudf `skills/` 评测夹具自然英语词（cudf-csv-etl eval 产品名列表）；cudf-mars 全树审计实证（2026-12-24）——上游 eval 内容保留、记录放行；audit.sh FP_FILTER 加白建议待用户审批（§0.11 审批闸） |
 | `py3-none-any` / `cp312-none-*` | 误报 | PEP 425 合法 ABI 标签，非占位符 |
