@@ -2,9 +2,9 @@
 
 > 面向 Mars HTHPCC 平台（Mars GPU）的 AI 框架、算子库与开发者工具链的开源适配与性能优化。
 
-## 1. 概述
-
 > English version: [README.md](README.md)
+
+## 1. 概述
 
 本组织承载社区适配与优化工作，把上游开源 AI 框架、算子库与开发者工具链带到 Mars HTHPCC 平台（Mars GPU）。各仓 `main` 承载最新上游 release 适配；版本 tag 保留各 release 的专项工作。
 
