@@ -1,12 +1,12 @@
 
 # Mars HTHPCC Adaptation <sub><em>by mzyuan</em></sub>
 
-> 中文版本：[README_CN.md](README_CN.md)
-
 > Open-source adaptation and performance optimization of AI frameworks,
 > operator libraries, and developer toolchains for the Mars HTHPCC platform on Mars GPU.
 
 ## 1. Overview
+
+> 中文版本：[README_CN.md](README_CN.md)
 
 This organization hosts community adaptation and optimization work that brings upstream
 open-source AI frameworks, operator libraries, and developer toolchains to the Mars
