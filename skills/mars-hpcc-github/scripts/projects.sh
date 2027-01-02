@@ -1,16 +1,16 @@
 #!/bin/bash
 # GitHub Projects (ProjectsV2) 维护工具 —— 规范见 mars-hpcc-github SKILL.md §11。
-# 一仓一看板（标题=仓库名）；看板固定结构 = 三个跟踪 issue：
-#   版本状态(version-status) / 已知问题(known-issue) / 待执行计划(plan)
+# 一仓一看板（标题=仓库名）；看板固定结构 = 三个跟踪 Draft item（2027-01-02 迁移）：
+#   版本状态 / 已知问题 / 待执行计划（issue 仅 bug/特性；原跟踪 issue 已关闭）
 # token 经 git credential store 内部读取（需 project + repo scopes），不出现在命令行。
 # 用法:
 #   bash projects.sh list                               # 列出 org 全部看板
 #   bash projects.sh show <repo>                        # 看板详情（字段/条目）
 #   bash projects.sh ensure <repo>                      # 缺看板则建（标题=仓库名；幂等）
 #   bash projects.sh items <repo>                       # 列看板条目（issue/PR + Status）
-#   bash projects.sh link-issue <repo> <issue编号>      # 把仓库 issue 挂到看板
+#   bash projects.sh link-issue <repo> <issue编号>      # 把 bug/特性 issue 挂到看板
 #   bash projects.sh status <repo> <item-id> <Todo|In Progress|Done>
-#   bash projects.sh seed <repo>                        # 初始化三个跟踪 issue 并挂看板（幂等）
+#   bash projects.sh seed <repo>                        # [DEPRECATED 2027-01-02] 不再创建跟踪 issue
 set -u
 ORG="${MZYUAN_ORG:-mzyuan-metax}"
 
@@ -273,6 +273,8 @@ sys.exit(0 if any(i['title']=='''$title''' and 'pull_request' not in i for i in 
 
 seed(){ # <repo>
   local repo="$1" line num today body n
+  echo "[DEPRECATED 2027-01-02] seed 已废止：跟踪内容已迁各仓 Project Draft item（原 222 条跟踪 issue 已关闭），不再创建跟踪 issue；新仓看板初始化用 ensure + 建 Draft item（SKILL.md §11.5）。" >&2
+  return 1
   today=$(date +%F)
   ensure "$repo" > /dev/null || die "ensure 失败"
   line=$(board_of "$repo"); num=$(echo "$line" | cut -f1); local bid; bid=$(echo "$line" | cut -f2)

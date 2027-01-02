@@ -19,7 +19,7 @@ description: 维护 deepjit-mars 仓库（DeepJIT header-only C++20 JIT 编译�
 | tag 线 | v0.1.0 – v0.1.9（**自研迭代版本线**，10 Releases；无 wheel 附件——header-only 源码分发）。**版本线考证**：v0.1.x 非上游官方 tag——全部版本分支是 main 的祖先提交（线性累积，无分叉）；v0.1.3 与 v0.1.2 同 commit，v0.1.9 与 main 同 commit；框架核心（include/deep_jit/）自 v0.1.0 后零变更 |
 | 交付面 | HPCC 后端（include/deep_jit/backend/hpcc/：backend/driver/kernel/device/options/stable_torch_utils）+ 生产 GEMM kernel（kernels/：tuned_gemm.hpcc、wmma_dgemm.hpcc）+ 注意力实验（attention/：fa_deepjit.hpcc、triton_flash_attn.py）+ deepgemm-cpp 示例（examples/） |
 | 工作树 | dsh-space `deepjit-mars-work/deepjit-mars/` |
-| 镜像 | Gitee `gitee.com/mzyuan-metax/deepjit-mars`（仅代码/tag/Release）；Projects 回写三 issue（version-status/known-issue/plan） |
+| 镜像 | Gitee `gitee.com/mzyuan-metax/deepjit-mars`（仅代码/tag/Release）；Projects 回写三 Draft item（版本状态/已知问题/待执行计划；issue 仅 bug/特性，2027-01-02 迁移） |
 
 ## 依赖关系
 

@@ -171,7 +171,7 @@ description: 维护 cuda-samples-mars 仓库（NVIDIA cuda-samples 官方示例�
   --text/--names 过、双树 git archive 导出 AUDIT PASS；Gitee 按 2026-12-27 新规
   「仅正式发布同步 Gitee」同步：双分支 + main 矩阵增量（74f3b67 快进）+ 双 tag +
   双 Release（id 1524596/1524597，target_commitish=tag SHA）；双端回读核验 24 refs
-  全量一致、Release 正文逐字一致；Projects #1 版本状态/#3 计划同步回写。
+  全量一致、Release 正文逐字一致；Projects #1 版本状态/#3 计划同步回写（当时机制=跟踪 issue；现行=看板 Draft item，2027-01-02 迁移）。
 - 2026-12-25（深夜·续）：13.2 线 grid_constant 回灌 + randomFog 取证 + sdk-patches 0.2.0。
   **回灌图谱**（grid_constant recipe 适用面）：12.8/12.9/13.2/main 各有 LargeKernelParameter
   用 `__grid_constant__`（同款 `unknown type name` 错误）；cmath 兼容头仅 main 适用（3 样例用

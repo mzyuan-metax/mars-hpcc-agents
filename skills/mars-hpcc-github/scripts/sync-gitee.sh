@@ -2,8 +2,8 @@
 # sync-gitee.sh —— GitHub → Gitee 双仓库同步（代码分支 + tag + Release + Release 附件）
 #
 # 范围（用户约定 2026-12-23）：Gitee 侧只同步**普通仓库内容**——分支、tag、Release
-# （标题/正文/附件）；**不同步项目管理**（GitHub Projects 看板 / issues / 跟踪 issue
-# 一律不镜像）。内容规范与 GitHub 侧完全一致（同一份树、同一套红线，audit.sh 门禁先跑）。
+# （标题/正文/附件）；**不同步项目管理**（GitHub Projects 看板（含跟踪 Draft item）/
+# issues 一律不镜像）。内容规范与 GitHub 侧完全一致（同一份树、同一套红线，audit.sh 门禁先跑）。
 #
 # 用法:
 #   bash sync-gitee.sh [仓库目录] [选项]        # 目录缺省为当前目录
