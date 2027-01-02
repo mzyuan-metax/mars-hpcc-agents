@@ -761,6 +761,18 @@ README 只呈现面向用户的能力、验证结论与入口命令，保持门�
         已覆盖服务长度域。
       - **(c) 可选 follow-up**：默认自动启用（无 flag 开箱即用，~10-20 行/线小改，
         需上游 diverge 权衡——老板若要再立项）。
+      - **(d) A3 实证（item 76 已收口，2026-12-31 入册）**：A3AUTO（正式配置：
+        自动启用 warmup、无 harness 段）fresh-server 首请求（run1）TTFT——
+        0.5.23 线 256²/1K²/3K1K = **190/171/328 ms**（itl_med 6.66-6.76、run1 tp
+        即温级）、1.0.0 线 = **154/163/313 ms**；冷启动对照 3K1K 冷 = 4023-4933 ms
+        （item 71 run1 记录）→ **首请求 13-16x 改善**；稳态（3×max）0523 =
+        117.04/144.72/143.47、1.0.0 = 114.35/135.52/143.64 tok/s；A3F（flag 版
+        预热）run1 = 0523 204/204/328、1.0.0 156/159/310 ms（机制等价佐证）；
+        镜像级同证（A3 镜像内 auto-warmup、RC291935/RC292102）：首请求温级 +
+        ③ 门 ratio 1.00-1.01/0.99。数据源：mars-hpcc-data
+        `projects/sglang-mars/data/item76-warmup-rerun/`（commits
+        3581ec7/be84e3d/c216777，run1 TTFT 逐 run 明细在 a3auto-*.jsonl 每文件首行）
+        + `item85-image-release/`（78bc1df/d22ad5e，镜像级数据）。
       - **首调税三类结构（warmup 三类全消）**：per-process 首调（上条）+ per-shape
         triton JIT（冷缓存首遇 ~4-5s）+ fi GDN 模块级 JIT（一次性、shape 无关、
         磁盘缓存跨会话）——三类均被预热吸收。
