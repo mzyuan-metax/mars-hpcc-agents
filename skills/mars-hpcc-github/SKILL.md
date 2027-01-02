@@ -834,7 +834,7 @@ S=~/.dsh/skills/mars-hpcc-github
 # 3) Release（POST releases，标题=tag、正文≤3句无版本）+ wheel 附件（幂等重试；
 #    wheel 本地版本段=mars 版本标识 §3——PEP 440 例外保留 `+`）
 # 4) 验证：release 数核对、禁串复审计、secret-scan 误报清洗（Mistral 类名拆行等）
-# 5) Projects 回写（§11，强制）：看板与三个跟踪 issue 在位（缺失则 ensure+seed）；
+# 5) Projects 回写（§11，强制）：看板与三个跟踪 Draft item 在位（新仓按 §11.5；不重建跟踪 issue）；
 #    更新「版本状态」（tag/Release/wheel/镜像）、「待执行计划」勾选并附证据
 ```
 
@@ -955,8 +955,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 - [ ] 无运维信息（IP/密码/内网路径/凭据）
 - [ ] tag 与上游同名、force 重打；Release 正文从简；附件上传成功且大小核对
 - [ ] force-push 场景：forks=0 已确认、双分支+tag 同步、release 重复项已清
-- [ ] **Projects 看板三个跟踪 issue 在位**（版本状态 `version-status` / 已知问题 `known-issue` /
-      待执行计划 `plan`，已挂看板，§11）
+- [ ] **Projects 看板三个跟踪 Draft item 在位**（版本状态 / 已知问题 / 待执行计划，
+      §11；issue 回归 bug/特性专用）
 - [ ] **本次写入动作已回写 Projects**（版本状态已更新 / 待执行计划已勾选并附证据 commit/tag/wheel/镜像；§0.8）
 
 ## 9. 已知坑（GitHub 工具链，全部实测）
@@ -993,9 +993,9 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
     先比对再决定——发现并发开发内容（新补丁/新提交）时**不得盲目覆盖**，停下与用户确认
     （vllm-omni-mars 实例：main 与 v0.34.0-dev 在规范化推送后被外部推入新 KV-cache 补丁内容）。
 14. **ProjectsV2 挂载瞬态错误**（2026-12-21 实测）：`addProjectV2ItemById` 偶发
-    UNPROCESSABLE「created a temporarily...」→ 间隔数秒重试即成功（projects.sh seed 已内置
-    一次重试）；若目标仓库 **issues 被禁用**（REST 410）→ 先
-    `PATCH repos/{org}/{repo} {"has_issues":true}` 再建跟踪 issue（tvm-ffi-mars 实例）。
+    UNPROCESSABLE「created a temporarily...」→ 间隔数秒重试即成功；若目标仓库
+    **issues 被禁用**（REST 410）→ 先 `PATCH repos/{org}/{repo} {"has_issues":true}`
+    再建 issue（仅 bug/特性；跟踪内容走看板 Draft item、不依赖仓库 issues——tvm-ffi-mars 实例）。
 15. **org 级残留扫描**：`GET /search/code?q=<串>+org:mzyuan-metax` 可用于全组织代码残留扫描
     （2026-12-21 实测 X201/X203 命中 0）。
 16. **ProjectsV2 单选字段 mutation 名**（2026-12-21 实测）：schema 中**不存在**
@@ -1025,38 +1025,40 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 
 > 2026-12-21 已完成：模板描述仓统一移除 GPU 型号（§4.2 新模板，回读核验、org 代码搜索
 > X201/X203 零命中；含当日新发布的 onnxruntime-mars / triton-inference-server-mars 二次修正，
-> §9.17）；45 个看板按 §11 就位（44 描述仓 + mars-hpcc-docker，每板三个跟踪 issue）；
-> tvm-ffi-mars 已启用 issues。新增仓照 §11.5 ensure + seed 即可。
+> §9.17）；45 个看板按 §11 就位（44 描述仓 + mars-hpcc-docker，每板三个跟踪 Draft item
+> ——2027-01-02 迁移）；tvm-ffi-mars 已启用 issues。新增仓照 §11.5 即可。
 
 ## 11. GitHub Projects 维护规范（2026-12-21 确立，所有 agents 必须遵守）
 
 **定位**：org Projects（ProjectsV2）是 `mzyuan-metax` 下全部技能维护仓库的**写台账与
 工作分派板**：一仓一看板（标题=仓库名），承载**项目进展和待做清单**。任何写入动作
-必须回写（§0.8）；读对所有人开放（§11.3）。
+必须回写（§0.8）；读对所有人开放（§11.3）。**跟踪机制（2027-01-02 老板令迁移）**：
+版本状态/已知问题/待执行计划跟踪内容 = 各仓 Project **Draft item**（原 222 条跟踪
+issue 已关闭、内容并入 Draft item）；**issue 回归 bug/特性专用**。
 
-### 11.1 看板固定结构（每板三个跟踪 issue）
+### 11.1 看板固定结构（每板三个跟踪 Draft item；2027-01-02 迁移）
 
-| Issue | 标签 | 内容 | 更新时机 |
-|---|---|---|---|
-| 版本状态 | `version-status` | 当前版本基线：已支持版本、SDK、最新 tag/Release/wheel/镜像 | **任何发布/tag/wheel/镜像发布后必须更新** |
-| 已知问题 | `known-issue` | bug/限制/待修复（逐条：现象→位置→状态） | 任何 agent 可追加（评论或仓内新建 issue 打此标签）；修复后更新状态 |
-| 待执行计划 | `plan` | 待做清单：功能/优化/待决策（checkbox 列表） | **多工作区 agent 提交**；项目维护 agent 读取后迭代，完成勾选并附证据 |
+| Draft item | 内容 | 更新时机 |
+|---|---|---|
+| 版本状态 | 当前版本基线：已支持版本、SDK、最新 tag/Release/wheel/镜像 | **任何发布/tag/wheel/镜像发布后必须更新** |
+| 已知问题 | bug/限制/待修复（逐条：现象→位置→状态） | 修复后更新状态；新 bug 可仓库建 issue（bug）或追加本 Draft item |
+| 待执行计划 | 待做清单：功能/优化/待决策（checkbox 列表） | **多工作区 agent 提交**；项目维护 agent 读取后迭代，完成勾选并附证据 |
 
-- 三个 issue 建在对应仓库内（便于标签过滤与讨论），经 `addProjectV2ItemById` 挂到看板；
-  看板条目 `Status` 字段（Todo / In Progress / Done）管条目状态。
-- 标签缺失先建：`version-status` / `known-issue` / `plan`（`projects.sh seed` 自动处理）。
+- Draft item 为看板独立内容（不挂仓库 issue）；看板条目 `Status` 字段
+  （Todo / In Progress / Done）管条目状态；
+- 原 `version-status` / `known-issue` / `plan` 标签与跟踪 issue 已废止——**不再重建**。
 
 ### 11.2 agent 协作流程（读→提交→执行→回写）
 
-1. **读取（读开放，无需权限）**：干活前先读目标仓库看板的三个跟踪 issue + 仓内新增
-   issue/评论，获取工作项；多个工作区的 agent 都可读、都可提交。
-2. **提交**：发现 bug / 需要功能 / 有待决策 → 在「已知问题」/「待执行计划」issue 追加
-   评论，或在仓库新建 issue 打 `known-issue` / `plan` / `bug` 标签并挂看板。
+1. **读取（读开放，无需权限）**：干活前先读目标仓库看板的三个跟踪 Draft item + 仓内
+   新增 bug/特性 issue，获取工作项；多个工作区的 agent 都可读、都可提交。
+2. **提交**：bug/特性 → 仓库新建 issue（issue 仅 bug/特性）；跟踪内容（版本/已知问题/
+   计划）→ 更新对应看板 Draft item。
 3. **执行**：项目维护 agent 从待做清单领取条目 → 仓库迭代（commit / tag / Release /
    镜像均按本技能对应章节执行）。
-4. **回写（强制，无回写即不合规）**：每次写入动作完成后更新对应跟踪 issue——待办勾选
+4. **回写（强制，无回写即不合规）**：每次写入动作完成后更新对应 Draft item——待办勾选
    + 附证据（commit SHA / tag / wheel 文件名 / 镜像 tag）；版本类写入必更新「版本状态」；
-   issue 修复同步更新「已知问题」。
+   bug 修复同步更新「已知问题」Draft item。
 
 ### 11.3 权限
 
@@ -1068,8 +1070,8 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 
 - `scripts/gh_graphql.sh <query文件> [vars文件]`：GraphQL 调用（token 脚本内部读取）。
 - `scripts/projects.sh <子命令>`：`list` / `show <repo>` / `ensure <repo>` / `items <repo>` /
-  `link-issue <repo> <issue编号>` / `status <repo> <item-id> <Todo|In Progress|Done>` /
-  `seed <repo>`（建三个跟踪 issue 并挂看板）。
+  `status <repo> <item-id> <Todo|In Progress|Done>` 有效；**`seed` / `link-issue` 已废止**
+  （跟踪内容已迁 Draft item、不再创建跟踪 issue；`link-issue` 仅 bug/特性 issue 挂看板时用）。
 - ProjectsV2 **仅 GraphQL**（REST 无写入端点）；issue 的 `node_id` 经 REST
   `GET repos/{org}/{repo}/issues/{n}` 获取；新建看板 `createProjectV2` 需 org node_id。
 - 单选字段更新：`updateProjectV2ItemFieldValue`（input 含 projectId/itemId/fieldId +
@@ -1082,10 +1084,11 @@ API 辅助脚本：`scripts/gh_api.sh`（REST 调用）、`scripts/gh_upload.sh`
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
 bash $S/scripts/projects.sh ensure <repo>     # 缺看板则建（标题=仓库名）
-bash $S/scripts/projects.sh seed <repo>       # 建三个跟踪 issue（含标签）并挂看板、置 Todo
 ```
 
-存量仓库首次纳入时同样执行 `ensure` + `seed`（已有看板/issue 会跳过，幂等）。
+随后在看板建三个跟踪 Draft item（版本状态 / 已知问题 / 待执行计划）——与 2027-01-02
+迁移同流程（`scripts/bootstrap-tracking-issues.py` 已 DEPRECATED、**不再创建跟踪
+issue**）。存量仓库首次纳入时同样执行 `ensure`（已有看板会跳过，幂等）。
 
 ## 12. Gitee 镜像发布（双仓库，2026-12-23 确立）
 
@@ -1096,10 +1099,10 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（本技能全文规范
 
 | 同步 | 不同步 |
 |---|---|
-| 代码分支（全部 refs/heads）、tag、Release（标题/正文） | **项目管理相关**：GitHub Projects 看板、跟踪 issue（version-status / known-issue / plan）、issues——一律不镜像到 Gitee |
+| 代码分支（全部 refs/heads）、tag、Release（标题/正文） | **项目管理相关**：GitHub Projects 看板（含跟踪 Draft item）、issues——一律不镜像到 Gitee |
 
 - §0.8 / §11 的 Projects 回写约定**仅 GitHub 侧生效**；Gitee 侧无对应动作，也不得在
-  Gitee 建跟踪 issue / 看板类内容。
+  Gitee 建跟踪 Draft item / 看板类内容。
 - 内容规范与 GitHub 完全一致：同一份树、同一套 commit / notes / README 红线
   （§0–§6 同等适用，audit.sh 门禁同等先跑）。
 

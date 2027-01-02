@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""bootstrap-projects.py —— 为每个已发布 mars 仓库建组织 Project 并挂跟踪 issue（幂等）。
+"""bootstrap-projects.py —— 为每个已发布 mars 仓库建组织 Project（幂等）。
 
-结构：Projects v2 仅组织级 → 每仓库一个组织 Project（以仓库名命名），
-该仓库的 3 个跟踪 issue（版本状态/已知问题/待执行计划）经 GraphQL 挂为 item。
-token 经 git credential fill 读取。
+结构：Projects v2 仅组织级 → 每仓库一个组织 Project（以仓库名命名）。
+[2027-01-02 机制迁移] 跟踪内容（版本状态/已知问题/待执行计划）已迁至各仓
+Project Draft item（原 222 条跟踪 issue 已关闭）；issue 仅 bug/特性。
+本脚本原「挂 3 跟踪 issue」步骤已被 Draft item 取代（下方仅挂 open 跟踪
+issue=事实 no-op，不再回挂已关闭的跟踪 issue）；项目创建（createProjectV2）
+对新仓仍有效。token 经 git credential fill 读取。
 """
 import json, subprocess, sys, urllib.request, urllib.error
 
@@ -96,7 +99,9 @@ def main():
                 existing[repo] = pid
                 made += 1
             # 2) 该仓库跟踪 issue（title -> node_id/number）
-            st, issues = rest("GET", f"repos/{ORG}/{repo}/issues?state=all&per_page=100")
+            # [2027-01-02] 跟踪 issue 已迁 Draft item（原 222 条已关闭）——只挂
+            # open 跟踪 issue（事实 no-op）；不回挂已关闭的跟踪 issue。
+            st, issues = rest("GET", f"repos/{ORG}/{repo}/issues?state=open&per_page=100")
             if st != 200:
                 failed.append((repo, f"issues {st}: {issues.get('message','')}"))
                 continue

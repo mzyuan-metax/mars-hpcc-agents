@@ -18,7 +18,8 @@
 4. 运维信息复核：`grep -rn "RH=\|RU=\|RP=\|password\|sshpass" <repo>` 类自查 + 人工过一遍。
 5. 仓库描述使用新模板（`<名称> on Mars HTHPCC Platform`，**无 GPU 型号**，SKILL.md §4.2 /
    templates.md §5）；org 默认 `mzyuan-metax`（§0.7）。
-6. Projects 看板与三个跟踪 issue 在位（版本状态/已知问题/待执行计划，SKILL.md §11）。
+6. Projects 看板与三个跟踪 Draft item 在位（版本状态/已知问题/待执行计划；issue 回归
+   bug/特性，SKILL.md §11）。
 
 ## 1. 孤儿单提交（标准序列）
 
@@ -95,7 +96,7 @@ bash $S/scripts/gh_upload.sh <org>/$REPO "$RID" <wheel路径>
 4. **描述回读门禁**：`bash ~/.dsh/skills/mars-hpcc-github/scripts/audit.sh --desc <repo>`
    （X 系型号/厂商标识/模板核验；2026-12-21 两仓旧模板复发教训见 SKILL.md §9.17）。
 5. **Projects 回写核验**：`bash ~/.dsh/skills/mars-hpcc-github/scripts/projects.sh items <repo>`
-   三个跟踪 issue 在位（缺失则 §8 ensure + seed）。
+   三个跟踪 Draft item 在位（新仓按 SKILL.md §11.5；不重建跟踪 issue）。
 
 ## 6. force-push 修正 SOP（已推送内容要改时）
 
@@ -129,13 +130,13 @@ bash $S/scripts/gh_upload.sh <org>/$REPO "$RID" <wheel路径>
 ```bash
 S=~/.dsh/skills/mars-hpcc-github
 bash $S/scripts/projects.sh ensure <repo>     # 缺看板则建（标题=仓库名，org=mzyuan-metax）
-bash $S/scripts/projects.sh seed <repo>       # 首次：建三个跟踪 issue（含标签）并挂看板（幂等）
-bash $S/scripts/projects.sh items <repo>      # 核对三个跟踪 issue 已挂看板
+bash $S/scripts/projects.sh items <repo>      # 核对看板条目（Draft item + bug/特性 issue）
+# seed 已废止（2027-01-02）：跟踪内容已迁 Draft item、不再创建跟踪 issue
 ```
 
-- 版本类写入（tag/Release/wheel/镜像）：更新「版本状态」issue 正文（最新 tag、Release、
-  附件 wheel、镜像 tag）；「待执行计划」对应条目勾选并附证据。
-- bug/功能类写入：修复后更新「已知问题」状态；新发现 bug/需求由任何 agent 提交
-  （评论或仓内新建 issue 打 `known-issue` / `plan` / `bug` 标签并挂看板）。
+- 版本类写入（tag/Release/wheel/镜像）：更新「版本状态」Draft item 正文（最新 tag、
+  Release、附件 wheel、镜像 tag）；「待执行计划」对应条目勾选并附证据。
+- bug/功能类写入：修复后更新「已知问题」Draft item 状态；新发现 bug/需求由任何 agent
+  提交仓库 issue（**issue 仅 bug/特性**；跟踪内容走看板 Draft item）。
 - **无回写即不合规**（SKILL.md §0.8）；读对所有人开放，写经项目写权限（token 需
   `project` + `repo` scopes）。

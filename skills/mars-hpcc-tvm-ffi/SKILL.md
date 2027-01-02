@@ -86,7 +86,7 @@ SETUPTOOLS_SCM_PRETEND_VERSION=<version> pip wheel . --no-deps --no-build-isolat
    kDLHPCC 设备类型，torch 侧 kDLCUDA 张量经兼容断言进入 kernel。
 3. **Rust 绑定未扩展 hpcc 枚举**：`rust/tvm-ffi-sys/src/dlpack.rs` 枚举止于
    kDLTrn=18（移植面为 C++/Python 两侧）；Rust 侧可经整数 device_type 走 C ABI，
-   仅名字映射缺失——如需 Rust 一等支持属后续增量（已记 Projects known-issue）。
+   仅名字映射缺失——如需 Rust 一等支持属后续增量（已记 Projects「已知问题」Draft item）。
 4. **`Device('hpcc_host')` 名字构造不支持**：与上游一致（name→type 表无
    `cuda_host`/`rocm_host` 等 host 变体）；经 `Device(int(kDLHPCCHost), i)`
    或类型→名字方向可达。

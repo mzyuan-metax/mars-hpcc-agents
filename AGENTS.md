@@ -84,19 +84,22 @@ cp -a <技能名> ~/.dsh/skills/
   registry 无 manifest 即推送未完成；
 - **状态文档时效**：快照类文档（PLAN/STATUS/README 快速状态）在里程碑变更时同步刷新，过期快照须标注。
 
-## 8. 发布跟踪自动化（2026-12-21 建立）
+## 8. 发布跟踪自动化（2026-12-21 建立；2027-01-02 跟踪机制迁移）
 
-每个已发布仓库在 GitHub 侧有固定跟踪结构（新仓库发布后跑两个脚本即可初始化）：
+每个已发布仓库在 GitHub 侧有固定跟踪结构：
 
-- **3 个跟踪 issue**（标签过滤）：`版本状态`（version-status）/ `已知问题`（known-issue）/
-  `待执行计划`（plan）——内容来源于维护技能；
-- **1 个组织 Project**（以仓库名命名，Projects v2 仅组织级）：该仓库 3 个 issue 挂为 item；
-- 脚本：`scripts/bootstrap-tracking-issues.py`（issue 初始化，幂等）、
-  `scripts/bootstrap-projects.py`（项目创建 + item 挂载，幂等；项目创建必须走 GraphQL
-  `createProjectV2`——REST 端点已废弃返回 404）；
+- **3 个跟踪 Draft item**（GitHub Projects，以仓库名命名）：`版本状态` / `已知问题` /
+  `待执行计划`——**跟踪内容由各仓 Project Draft item 承载**（2027-01-02 老板令迁移：
+  原 222 条跟踪 issue 已关闭、内容并入同名 Draft item〔标题+正文+历史评论合并〕；
+  **issue 回归 bug/特性专用**，全 org open issue 仅存真 issue）；
+- **1 个组织 Project**（以仓库名命名，Projects v2 仅组织级）：看板条目 `Status` 字段
+  （Todo / In Progress / Done）管条目状态；Draft item 不挂仓库 issue（看板独立内容）；
+- 脚本：`scripts/bootstrap-projects.py`（项目创建，幂等；项目创建必须走 GraphQL
+  `createProjectV2`——REST 端点已废弃返回 404；原「挂跟踪 issue」步骤已被 Draft item
+  取代）；`scripts/bootstrap-tracking-issues.py` **DEPRECATED**（不再创建跟踪 issue）；
 - token 经 `git credential fill` 读取（classic PAT，需 repo + project scope）；
-  维护约定：新版本发布 → 更新该仓库「版本状态」issue；发现 bug → 「已知问题」追加；
-  计划变更 → 「待执行计划」勾选/追加。
+  维护约定：新版本发布 → 更新该仓库「版本状态」Draft item；发现 bug → 仓库建 issue
+  （bug）或「已知问题」Draft item 追加；计划变更 → 「待执行计划」Draft item 勾选/追加。
 
 ## 9. 双仓库发布（GitHub + Gitee 镜像，2026-12-23 建立）
 
@@ -104,7 +107,7 @@ mars-hpcc 生态仓库一律**双仓库提交**：GitHub（`github.com/mzyuan-me
 `skills/mars-hpcc-github`）+ Gitee 镜像（`gitee.com/mzyuan-metax`，同名同源）。
 
 1. **Gitee 同步范围**：只同步普通仓库内容——代码分支、tag、Release（标题/正文）；
-   **项目管理相关不同步**：GitHub Projects 看板、跟踪 issue（§8 结构）一律不镜像到
+   **项目管理相关不同步**：GitHub Projects 看板（含跟踪 Draft item，§8 结构）一律不镜像到
    Gitee，§8 的 Projects 回写约定仅 GitHub 侧生效。
 2. **工具**：`skills/mars-hpcc-github/scripts/sync-gitee.sh [仓库目录]`——自动补
    `gitee` remote（SSH）、仓库不存在时自动创建（描述取 GitHub About）、推全部分支+tag、
