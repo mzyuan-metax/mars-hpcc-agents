@@ -32,10 +32,14 @@
 
 FP_FILTER="macaw|macaque|macarena|macabre|macaron|obamacare|ocamare|semacam|macaulay|macademia|MACaddress|gpuDirectRDMA|TMACache|MmaCallback|mmaCall|vmaCalculate|SchemaCalculate|amacare|macam|macarthur|macau|vmacache|mzyuan-metax"
 B64_LINE='[A-Za-z0-9+/=]{60,}'
-OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\[|ATP_PASSWORD|DASHBOARD_PASSWORD|oracle_password|YourPassword123|password="secret"|assword=\$\{'
+#   password=password（上游 populate_clickhouse_owners.py:65 关键字参数同名变量传递、
+#           非凭据——pytorch-mars 2.16 移植全树审计实证 2027-01-02，老板批加白）
+OPS_FP='ssl_keyfile_password|ssl_key_password|APPLE_PASSWORD|CLICKHOUSE_PASSWORD|AIBRIX_KV_CACHE_OL_PRIS_PASSWORD|password=os\.environ|password=\w+\.\w+|password=None|password=\w+\[|ATP_PASSWORD|DASHBOARD_PASSWORD|oracle_password|YourPassword123|password="secret"|assword=\$\{|password=password'
 GPU_RE="X[0-9]{3}|htcore[0-9]+"
 # GPU 型号误报过滤（行级上下文；仅排除上游图像格式/布局/数据类型记号行，真实型号命中不受影响）
-GPU_FP='NVCV_DETAIL_MAKE|NVCV_IMAGE_FORMAT|NVCV_DATA_TYPE|MAKE_PIX_TYPE|swizzle|MAKE_DATA_TYPE_ABBREV|FMT_IMAGE_PARAMS|DEF_PLANE_SWIZZLE|NVCV_PACKING'
+#   flake8_linter.py（上游 pytorch tools/linter/adapters 的 X000 linting 占位码正则、
+#           非 GPU 型号——判例库在册 2026-12-24 全版本分支复现；2027-01-02 老板批加白）
+GPU_FP='NVCV_DETAIL_MAKE|NVCV_IMAGE_FORMAT|NVCV_DATA_TYPE|MAKE_PIX_TYPE|swizzle|MAKE_DATA_TYPE_ABBREV|FMT_IMAGE_PARAMS|DEF_PLANE_SWIZZLE|NVCV_PACKING|flake8_linter\.py'
 
 check_forbidden() {  # $1=目标（文件或目录）→ 0=干净
   local out real
