@@ -128,12 +128,12 @@
 
 ## Disclaimer / 免责声明
 
-本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
+本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。
 
-The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer. Contact: labelnet@foxmail.com.
+The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer.
 ````
 
-> **免责条款为固定文案**（置 README 最末，**含联系邮箱 labelnet@foxmail.com**）：
+> **免责条款为固定文案**（置 README 最末，**不含联系邮箱**）：
 > 措辞不得增删改、不得移除；已核验不含厂商标识/GPU 型号/版本号，不违反总铁律。
 
 **专项文档引用**：算子相关内容可新建 `OPS.md`（算子清单/性能/使用），README「运行（Demo）」节引用之；
