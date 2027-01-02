@@ -441,7 +441,7 @@ commit/release notes 零版本号红线（§0.2）——commit 与 notes 正文�
      `mars/scripts/install_deps.sh`；完整精确版本锁定在依赖文件。
 9. **Release 情况**：tag + 预编译 wheel 附件说明、Releases 页链接；许可与引用（LICENSE + 上游 bibtex 可留）在此带一句。
 10. **免责声明**（置底、固定文案逐字见 `references/templates.md` §1，
-    **含联系邮箱 labelnet@foxmail.com**；措辞不得增删改）。
+    **不含联系邮箱**（2027-01-02 老板清理令，模板源头同步）；措辞不得增删改）。
 
 ### 5.2 禁止事项（README）
 
