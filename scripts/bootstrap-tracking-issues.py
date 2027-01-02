@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""bootstrap-tracking-issues.py —— 为每个已发布 mars 仓库初始化跟踪 issue（幂等）。
+"""bootstrap-tracking-issues.py —— [DEPRECATED 2027-01-02] 跟踪内容已迁至各仓 GitHub Project draft items。
+
+原用途（已废止）：为每个已发布 mars 仓库初始化跟踪 issue（幂等）。
 
 每仓库 3 个 issue（标签 version-status / known-issue / plan）：
   1. 版本状态   —— 当前版本线、SDK、维护技能、最近核实时间
@@ -282,4 +284,4 @@ def main():
         print("FAIL:", f)
 
 if __name__ == "__main__":
-    main()
+    sys.exit("DEPRECATED (2027-01-02): tracking issues are replaced by per-repo GitHub Project draft items (版本状态/已知问题/待执行计划); issues are for bugs/features only. Do not create tracking issues.")
